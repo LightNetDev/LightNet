@@ -48,28 +48,29 @@ export default function SearchListItem({
       className="group flex h-52 overflow-hidden py-2"
     >
       {/*
-        Covers have any aspect ratio, so a fixed frame gives every row the same
-        rhythm. On hover the cover grows slightly inside its frame and the
-        chevron nudges forward; the row keeps no background, so it never
-        touches the search field and adds no extra edges.
+        Covers have any aspect ratio, so they sit start-aligned in a fixed-width
+        column without a frame: text starts at the same place in every row and
+        the space around a cover reads as whitespace. The column is wide enough
+        for landscape video thumbnails to stay large. On hover the cover grows
+        slightly from its start edge, so it is not clipped, and the chevron
+        nudges forward; the row keeps no background, so it never touches the
+        search field.
       */}
-      <div className="flex h-full w-36 shrink-0 items-center">
-        <div className="flex h-40 w-36 items-center justify-center rounded-lg bg-gray-100 p-1">
-          <CoverImageDecorator
-            style={coverImageStyle}
-            className="transition-transform duration-300 ease-out motion-reduce:transition-none md:group-hover:scale-[1.04]"
-          >
-            <img
-              className={`max-h-[9.5rem] w-auto max-w-[8.5rem] object-cover ${coverImageStyle === "video" ? "aspect-video" : ""}`}
-              src={item.image.src}
-              width={item.image.width}
-              height={item.image.height}
-              alt=""
-              decoding="async"
-              loading="eager"
-            />
-          </CoverImageDecorator>
-        </div>
+      <div className="flex h-full w-36 shrink-0 items-center sm:w-40">
+        <CoverImageDecorator
+          style={coverImageStyle}
+          className="origin-left transition-transform duration-300 ease-out motion-reduce:transition-none md:group-hover:scale-[1.02] rtl:origin-right"
+        >
+          <img
+            className={`max-h-40 w-auto max-w-36 object-cover sm:max-w-40 ${coverImageStyle === "video" ? "aspect-video" : ""}`}
+            src={item.image.src}
+            width={item.image.width}
+            height={item.image.height}
+            alt=""
+            decoding="async"
+            loading="eager"
+          />
+        </CoverImageDecorator>
       </div>
 
       <div className="ms-5 flex min-w-0 grow flex-col justify-center text-xs sm:ms-8">
