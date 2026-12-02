@@ -56,7 +56,7 @@ const createTranslationStore = async () => {
   try {
     await unlink(translationStorePath)
   } catch {
-    // catch error if file has not been existing
+    // The store does not exist on the first build.
   }
 
   const store = createWriteStream(translationStorePath, {
@@ -73,7 +73,6 @@ const createTranslationStore = async () => {
 
 export async function recordTranslation(translation: Translation) {
   if (!import.meta.env.PROD) {
-    // only record during build
     return
   }
 
