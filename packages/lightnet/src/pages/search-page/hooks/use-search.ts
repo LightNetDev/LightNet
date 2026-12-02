@@ -1,9 +1,9 @@
 import Fuse from "fuse.js"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import type { SearchItem } from "../api/search-response"
-import { loadSearchItems } from "../utils/load-search-items"
 import { observeSearchQuery, type SearchQuery } from "../utils/search-query"
+import { useSearchItems } from "./use-search-items"
 
 interface Context {
   categories: Record<string, string>
@@ -18,12 +18,10 @@ type EnrichedSearchItem = SearchItem & {
 }
 
 export function useSearch({ categories, mediaTypes, languages }: Context) {
-  const fuse = useRef<Fuse<EnrichedSearchItem>>(undefined)
-  const [allItems, setAllItems] = useState<SearchItem[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const { items, isLoading } = useSearchItems()
   const [query, setQuery] = useState<Partial<SearchQuery>>({})
   useEffect(() => {
-    const removeSearchQueryObserver = observeSearchQuery((newQuery) => {
+    return observeSearchQuery((newQuery) => {
       const queryIsUpdated = (
         ["search", "category", "language", "type"] as const
       ).find((key) => newQuery[key] !== query[key])
@@ -33,49 +31,38 @@ export function useSearch({ categories, mediaTypes, languages }: Context) {
       }
       setQuery(newQuery)
     })
-    const fetchData = async () => {
-      try {
-        const items = await loadSearchItems()
-        const enrichedItems = items.map((item) => {
-          const translatedCategories =
-            item.categories &&
-            item.categories.map((categoryId) => categories[categoryId])
-          const translatedType = mediaTypes[item.type].labelText
-          const translatedLanguage = languages[item.language].labelText
-
-          return {
-            ...item,
-            translatedCategories,
-            translatedType,
-            translatedLanguage,
-          }
-        })
-        fuse.current = new Fuse(enrichedItems, {
-          keys: [
-            { name: "title", weight: 3 },
-            "language",
-            { name: "authors", weight: 2 },
-            { name: "translatedCategories", weight: 2 },
-            { name: "translatedType", weight: 2 },
-            { name: "translatedLanguage", weight: 2 },
-            "description",
-            "type",
-            "categories",
-            "id",
-          ],
-          useExtendedSearch: true,
-          threshold: 0.3,
-          ignoreLocation: true,
-        })
-        setAllItems(items)
-      } catch (error) {
-        console.error(error)
-      }
-      setIsLoading(false)
-    }
-    fetchData()
-    return removeSearchQueryObserver
   }, [])
+
+  const fuse = useMemo(() => {
+    if (!items) {
+      return undefined
+    }
+    const enrichedItems: EnrichedSearchItem[] = items.map((item) => ({
+      ...item,
+      translatedCategories: item.categories?.map(
+        (categoryId) => categories[categoryId],
+      ),
+      translatedType: mediaTypes[item.type].labelText,
+      translatedLanguage: languages[item.language].labelText,
+    }))
+    return new Fuse(enrichedItems, {
+      keys: [
+        { name: "title", weight: 3 },
+        "language",
+        { name: "authors", weight: 2 },
+        { name: "translatedCategories", weight: 2 },
+        { name: "translatedType", weight: 2 },
+        { name: "translatedLanguage", weight: 2 },
+        "description",
+        "type",
+        "categories",
+        "id",
+      ],
+      useExtendedSearch: true,
+      threshold: 0.3,
+      ignoreLocation: true,
+    })
+  }, [items, categories, mediaTypes, languages])
 
   const results = useMemo(() => {
     const { language, type, category, search } = query
@@ -105,14 +92,12 @@ export function useSearch({ categories, mediaTypes, languages }: Context) {
       })
     }
 
-    if (!fuse.current || !fuseQuery.length) {
-      return allItems
+    if (!fuse || !fuseQuery.length) {
+      return items ?? []
     }
 
-    return fuse.current
-      .search({ $and: fuseQuery })
-      .map((fuseItem) => fuseItem.item)
-  }, [query, allItems])
+    return fuse.search({ $and: fuseQuery }).map((fuseItem) => fuseItem.item)
+  }, [query, items, fuse])
 
   return {
     results,

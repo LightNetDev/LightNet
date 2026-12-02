@@ -87,7 +87,7 @@ test("Preserves an incompatible selection so it can be cleared", () => {
   ).toEqual(languages)
 })
 
-test("Preserves unknown URL values without mutating the original options", () => {
+test("Ignores unknown URL values without mutating the original options", () => {
   expect(
     availableFilterOptions(
       languages,
@@ -95,7 +95,7 @@ test("Preserves unknown URL values without mutating the original options", () =>
       { language: "unknown" },
       "language",
     ),
-  ).toEqual([...languages, { id: "unknown", labelText: "unknown" }])
+  ).toEqual(languages)
   expect(languages).toHaveLength(3)
 })
 

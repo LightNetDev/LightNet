@@ -1,230 +1,180 @@
 import SlidersHorizontalIcon from "lucide-react/icons/sliders-horizontal"
 import XIcon from "lucide-react/icons/x"
-import { type ReactNode, useId, useRef, useState } from "react"
+import { useId, useRef, useState } from "react"
 
 import { createI18n, type I18nConfig } from "../../../i18n/react/i18n-context"
 import { useDebounce } from "../hooks/use-debounce"
 import { useSearchItems } from "../hooks/use-search-items"
 import { useSearchQueryParam } from "../hooks/use-search-query-param"
-import { availableFilterOptions } from "../utils/available-filter-options"
+import {
+  availableFilterOptions,
+  type Filter,
+  type FilterOption,
+} from "../utils/available-filter-options"
 import { CATEGORY, LANGUAGE, SEARCH, TYPE } from "../utils/search-query"
 import Select from "./Select"
 
-type FilterValue = { id: string; labelText: string }
-
 interface Props {
-  languages: FilterValue[]
-  categories: FilterValue[]
-  mediaTypes: FilterValue[]
+  categories: FilterOption[]
+  mediaTypes: FilterOption[]
+  languages: FilterOption[]
   i18nConfig: I18nConfig
   languageFilterEnabled: boolean
   typesFilterEnabled: boolean
   categoriesFilterEnabled: boolean
   initialLanguage?: string
-  sidebar?: boolean
-  children?: ReactNode
 }
 
+/**
+ * Renders the search input, the filters and the active filter chips.
+ * The elements are placed into the grid areas `search`, `filters`
+ * and `chips` defined by Search.astro.
+ */
 export default function SearchFilter({
   categories,
   mediaTypes,
-  i18nConfig,
   languages,
+  i18nConfig,
   languageFilterEnabled,
   typesFilterEnabled,
   categoriesFilterEnabled,
   initialLanguage,
-  sidebar = false,
-  children,
 }: Props) {
+  const { t } = createI18n(i18nConfig)
   const [search, setSearch] = useSearchQueryParam(SEARCH)
   const [language, setLanguage] = useSearchQueryParam(LANGUAGE, initialLanguage)
   const [type, setType] = useSearchQueryParam(TYPE)
   const [category, setCategory] = useSearchQueryParam(CATEGORY)
-
-  const items = useSearchItems()
   const query = { language, type, category }
+  const { items } = useSearchItems()
 
   const [filtersExpanded, setFiltersExpanded] = useState(false)
   const filtersId = useId()
-  const searchInputId = useId()
-  const filtersEnabled =
-    languageFilterEnabled || typesFilterEnabled || categoriesFilterEnabled
-
   const searchInput = useRef<HTMLInputElement | null>(null)
-
-  const { t } = createI18n(i18nConfig)
-
   const debouncedSetSearch = useDebounce((value: string) => {
     setSearch(value)
   }, 300)
 
-  const activeFilters = [
+  const filters: {
+    id: Filter
+    enabled: boolean
+    label: string
+    allLabel: string
+    options: FilterOption[]
+    value: string | undefined
+    setValue: (value: string) => void
+  }[] = [
     {
       id: LANGUAGE,
       enabled: languageFilterEnabled,
       label: t("ln.language"),
-      value: language,
+      allLabel: t("ln.search.all-languages"),
       options: languages,
-      clear: () => setLanguage(""),
+      value: language,
+      setValue: setLanguage,
     },
     {
       id: TYPE,
       enabled: typesFilterEnabled,
       label: t("ln.type"),
-      value: type,
+      allLabel: t("ln.search.all-types"),
       options: mediaTypes,
-      clear: () => setType(""),
+      value: type,
+      setValue: setType,
     },
     {
       id: CATEGORY,
       enabled: categoriesFilterEnabled,
       label: t("ln.category"),
-      value: category,
+      allLabel: t("ln.search.all-categories"),
       options: categories,
-      clear: () => setCategory(""),
+      value: category,
+      setValue: setCategory,
     },
-  ].filter(({ enabled, value }) => enabled && value)
+  ]
+  const enabledFilters = filters.filter(({ enabled }) => enabled)
+  const activeFilters = enabledFilters.filter(({ value }) => value)
 
   return (
-    <div
-      className={
-        sidebar
-          ? "md:grid md:grid-cols-[minmax(16rem,1fr)_minmax(0,3fr)]"
-          : "mb-8 md:mb-10"
-      }
-    >
-      <div
-        className={
-          sidebar
-            ? "mx-4 min-w-0 md:mx-0 md:border-e md:border-gray-200 md:px-8"
-            : undefined
-        }
-      >
-        <div className={sidebar ? "md:sticky md:top-32" : undefined}>
-          {sidebar && (
-            <h1 className="mb-4 text-balance text-4xl md:mb-2 md:text-xs md:font-bold md:uppercase md:text-gray-600">
-              <label htmlFor={searchInputId}>{t("ln.search.title")}</label>
-            </h1>
-          )}
-          <div className="flex items-stretch gap-2">
-            <label className="flex min-w-0 grow items-center rounded-2xl border border-gray-300 bg-white px-3 py-2 outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300">
-              <input
-                id={searchInputId}
-                type="search"
-                className="h-6 min-w-0 grow bg-white text-base leading-6 placeholder-gray-500 focus:outline-none md:text-sm"
-                name="search"
-                aria-label={t("ln.search.title")}
-                ref={searchInput}
-                placeholder={t("ln.search.placeholder")}
-                enterKeyHint="search"
-                defaultValue={search}
-                onInput={(e) => debouncedSetSearch(e.currentTarget.value)}
-                onKeyDown={(e) =>
-                  e.key === "Enter" && searchInput.current?.blur()
-                }
-              />
-            </label>
-            {filtersEnabled && (
-              <button
-                type="button"
-                aria-expanded={filtersExpanded}
-                aria-controls={filtersId}
-                onClick={() => setFiltersExpanded((expanded) => !expanded)}
-                className={`flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 ${sidebar ? "md:hidden" : ""}`}
-              >
-                <SlidersHorizontalIcon size={20} aria-hidden="true" />
-                {t("ln.search.filters")}
-              </button>
-            )}
-          </div>
-          <div
-            id={filtersId}
-            className={`${filtersExpanded ? "" : "hidden"} ${sidebar ? "md:block" : ""}`}
+    <>
+      <div className="flex items-stretch gap-2 px-4 [grid-area:search] md:px-8">
+        <label className="flex min-w-0 grow items-center rounded-2xl border border-gray-300 bg-white px-3 py-2 outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300">
+          <span className="sr-only">{t("ln.search.title")}</span>
+          <input
+            type="search"
+            className="h-6 min-w-0 grow bg-white text-base leading-6 placeholder-gray-500 focus:outline-none md:text-sm"
+            name="search"
+            ref={searchInput}
+            placeholder={t("ln.search.placeholder")}
+            enterKeyHint="search"
+            defaultValue={search}
+            onInput={(e) => debouncedSetSearch(e.currentTarget.value)}
+            onKeyDown={(e) => e.key === "Enter" && searchInput.current?.blur()}
+          />
+        </label>
+        {enabledFilters.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={filtersExpanded}
+            aria-controls={filtersId}
+            onClick={() => setFiltersExpanded((expanded) => !expanded)}
+            className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 @4xl:hidden"
           >
-            {filtersEnabled && (
-              <div
-                className={`mt-3 grid grid-cols-1 gap-2 rounded-2xl border border-gray-200 bg-gray-50 p-4 sm:grid-cols-3 sm:gap-6 ${sidebar ? "md:mt-6 md:grid-cols-1 md:rounded-none md:border-0 md:bg-transparent md:p-0" : ""}`}
-              >
-                {languageFilterEnabled && (
-                  <Select
-                    label={t("ln.language")}
-                    initialValue={language ?? ""}
-                    valueChange={(val) => setLanguage(val)}
-                    options={[
-                      { id: "", labelText: t("ln.search.all-languages") },
-                      ...availableFilterOptions(
-                        languages,
-                        items,
-                        query,
-                        LANGUAGE,
-                      ),
-                    ]}
-                  />
-                )}
-
-                {typesFilterEnabled && (
-                  <Select
-                    label={t("ln.type")}
-                    initialValue={type ?? ""}
-                    valueChange={(val) => setType(val)}
-                    options={[
-                      { id: "", labelText: t("ln.search.all-types") },
-                      ...availableFilterOptions(mediaTypes, items, query, TYPE),
-                    ]}
-                  />
-                )}
-
-                {categoriesFilterEnabled && (
-                  <Select
-                    label={t("ln.category")}
-                    initialValue={category ?? ""}
-                    valueChange={(val) => setCategory(val)}
-                    options={[
-                      { id: "", labelText: t("ln.search.all-categories") },
-                      ...availableFilterOptions(
-                        categories,
-                        items,
-                        query,
-                        CATEGORY,
-                      ),
-                    ]}
-                  />
-                )}
-              </div>
-            )}
-          </div>
-          {activeFilters.length > 0 && (
-            <ul
-              className={`mt-3 flex flex-wrap gap-2 border-gray-200 md:border-t ${sidebar ? "md:mt-8 md:pt-6" : "md:mt-6 md:pt-4"}`}
-            >
-              {activeFilters.map(({ id, label, value, options, clear }) => {
-                const text = `${label}: ${options.find(({ id }) => id === value)?.labelText ?? value}`
-                return (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      onClick={clear}
-                      aria-label={t("ln.search.remove-filter", {
-                        filter: text,
-                      })}
-                      className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
-                    >
-                      {text}
-                      <XIcon
-                        size={16}
-                        className="shrink-0"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </div>
+            <SlidersHorizontalIcon size={20} aria-hidden="true" />
+            {t("ln.search.filters")}
+          </button>
+        )}
       </div>
-      {sidebar && <div className="mt-8 min-w-0 md:mt-0">{children}</div>}
-    </div>
+
+      {enabledFilters.length > 0 && (
+        <div
+          id={filtersId}
+          className={`mt-3 px-4 [grid-area:filters] @4xl:mt-0 @4xl:block @4xl:border-e @4xl:border-gray-200 md:px-8 ${filtersExpanded ? "" : "hidden"}`}
+        >
+          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:sticky @4xl:top-28 @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:p-0">
+            <h2 className="mb-6 hidden font-bold text-gray-900 @4xl:block">
+              {t("ln.search.filters")}
+            </h2>
+            <div className="grid grid-cols-1 gap-4 @xl:grid-cols-3 @4xl:grid-cols-1 @4xl:gap-6">
+              {enabledFilters.map(
+                ({ id, label, allLabel, options, value, setValue }) => (
+                  <Select
+                    key={id}
+                    label={label}
+                    initialValue={value ?? ""}
+                    valueChange={setValue}
+                    options={[
+                      { id: "", labelText: allLabel },
+                      ...availableFilterOptions(options, items, query, id),
+                    ]}
+                  />
+                ),
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeFilters.length > 0 && (
+        <ul className="mx-4 mt-4 flex flex-wrap gap-2 [grid-area:chips] md:mx-8">
+          {activeFilters.map(({ id, label, options, value, setValue }) => {
+            const text = `${label}: ${options.find((option) => option.id === value)?.labelText ?? value}`
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  onClick={() => setValue("")}
+                  aria-label={t("ln.search.remove-filter", { filter: text })}
+                  className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
+                >
+                  {text}
+                  <XIcon size={16} className="shrink-0" aria-hidden="true" />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </>
   )
 }
