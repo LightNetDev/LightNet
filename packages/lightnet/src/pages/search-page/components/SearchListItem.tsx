@@ -34,7 +34,11 @@ export default function SearchListItem({
 }: Props) {
   const { currentLocale, direction } = useI18n()
   const coverImageStyle = mediaTypes[item.type].coverImageStyle
-  const iconDirectionClass = direction === "rtl" ? "scale-x-[-1]" : ""
+  // The chevron points, and nudges on hover, in the reading direction.
+  const chevronDirectionClass =
+    direction === "rtl"
+      ? "scale-x-[-1] md:group-hover:-translate-x-1"
+      : "md:group-hover:translate-x-1"
   return (
     <a
       href={detailsPagePath(currentLocale, {
@@ -45,12 +49,16 @@ export default function SearchListItem({
     >
       {/*
         Covers have any aspect ratio, so a fixed frame gives every row the same
-        rhythm. On hover the frame darkens and the title is underlined; the row
-        itself keeps no background, so it never merges with the search field.
+        rhythm. On hover the cover grows slightly inside its frame and the
+        chevron nudges forward; the row keeps no background, so it never
+        touches the search field and adds no extra edges.
       */}
       <div className="flex h-full w-36 shrink-0 items-center">
-        <div className="flex h-40 w-36 items-center justify-center rounded-lg bg-gray-100 p-1 transition-colors ease-in-out md:group-hover:bg-gray-200">
-          <CoverImageDecorator style={coverImageStyle}>
+        <div className="flex h-40 w-36 items-center justify-center rounded-lg bg-gray-100 p-1">
+          <CoverImageDecorator
+            style={coverImageStyle}
+            className="transition-transform duration-300 ease-out motion-reduce:transition-none md:group-hover:scale-[1.04]"
+          >
             <img
               className={`max-h-[9.5rem] w-auto max-w-[8.5rem] object-cover ${coverImageStyle === "video" ? "aspect-video" : ""}`}
               src={item.image.src}
@@ -70,9 +78,7 @@ export default function SearchListItem({
             className={`${mediaTypes[item.type].icon} me-2 align-bottom text-2xl text-gray-700`}
             ariaLabel={mediaTypes[item.type].labelText}
           />
-          <span className="underline-offset-4 md:group-hover:underline">
-            {item.title}
-          </span>
+          <span>{item.title}</span>
         </h2>
         <div className="flex flex-col flex-wrap items-start gap-2 sm:mb-3 md:flex-row md:items-center md:gap-3">
           {!!item.authors?.length && (
@@ -112,7 +118,7 @@ export default function SearchListItem({
         </div>
       </div>
       <ChevronRightIcon
-        className={`my-auto me-4 ms-2 hidden shrink-0 text-gray-300 sm:block md:group-hover:text-primary ${iconDirectionClass}`}
+        className={`my-auto me-4 ms-2 hidden shrink-0 text-gray-300 transition duration-300 ease-out motion-reduce:transition-none sm:block md:group-hover:text-primary ${chevronDirectionClass}`}
       />
     </a>
   )
