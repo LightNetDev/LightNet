@@ -43,18 +43,24 @@ export default function SearchListItem({
       lang={item.language}
       className="group flex h-52 overflow-hidden py-2 transition-colors ease-in-out md:rounded-sm md:hover:bg-gray-100"
     >
-      <div className="flex h-full w-36 shrink-0 flex-col items-start justify-center">
-        <CoverImageDecorator style={coverImageStyle}>
-          <img
-            className={`max-h-40 w-auto max-w-36 object-cover ${coverImageStyle === "video" ? "aspect-video" : ""}`}
-            src={item.image.src}
-            width={item.image.width}
-            height={item.image.height}
-            alt=""
-            decoding="async"
-            loading="eager"
-          />
-        </CoverImageDecorator>
+      {/*
+        Covers have any aspect ratio, so a fixed frame gives every row the same
+        rhythm. The frame darkens on hover, because the row turns gray-100 too.
+      */}
+      <div className="flex h-full w-36 shrink-0 items-center">
+        <div className="flex h-40 w-36 items-center justify-center rounded-lg bg-gray-100 p-1 transition-colors ease-in-out md:group-hover:bg-gray-200">
+          <CoverImageDecorator style={coverImageStyle}>
+            <img
+              className={`max-h-[9.5rem] w-auto max-w-[8.5rem] object-cover ${coverImageStyle === "video" ? "aspect-video" : ""}`}
+              src={item.image.src}
+              width={item.image.width}
+              height={item.image.height}
+              alt=""
+              decoding="async"
+              loading="eager"
+            />
+          </CoverImageDecorator>
+        </div>
       </div>
 
       <div className="ms-5 flex grow flex-col justify-center text-xs sm:ms-8">

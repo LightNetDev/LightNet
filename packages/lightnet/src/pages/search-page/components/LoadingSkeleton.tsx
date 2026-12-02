@@ -13,7 +13,7 @@ export default function LoadingSkeleton() {
           key={index}
           className="flex h-52 animate-pulse items-center overflow-hidden py-2"
         >
-          <div className="h-36 w-36 shrink-0 rounded-md bg-gray-200"></div>
+          <div className="h-40 w-36 shrink-0 rounded-lg bg-gray-200"></div>
           <div className="ms-5 flex grow flex-col gap-3">
             <div className="h-4 w-1/2 rounded-md bg-gray-200 md:h-6"></div>
             <div className="h-4 w-3/4 rounded-md bg-gray-200 md:h-6"></div>
