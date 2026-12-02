@@ -1,5 +1,25 @@
 # @lightnet/sveltia-admin
 
+## 4.5.0
+
+### Minor Changes
+
+- [#496](https://github.com/LightNetDev/LightNet/pull/496) [`95b0dd5`](https://github.com/LightNetDev/LightNet/commit/95b0dd520c5062c0bf6d70b97e684e8b133939c7) - The GitHub backend's `baseUrl` now defaults to `<site origin>/_auth`, where `@lightnet/sveltia-github-auth` serves sign-in when it runs in the site's own Worker. Sites with a separate authenticator keep setting `baseUrl`. Before, an unset `baseUrl` used Sveltia CMS's default, Netlify's authentication service at `https://api.netlify.com`; sites that rely on it must now set `baseUrl: "https://api.netlify.com"`.
+
+## 4.4.4
+
+### Patch Changes
+
+- [#488](https://github.com/LightNetDev/LightNet/pull/488) [`0579eaf`](https://github.com/LightNetDev/LightNet/commit/0579eafa34b8b61434f0db601ca10a6aed4d1e34) - Update dependencies.
+- Updated dependencies [[`0579eaf`](https://github.com/LightNetDev/LightNet/commit/0579eafa34b8b61434f0db601ca10a6aed4d1e34), [`0579eaf`](https://github.com/LightNetDev/LightNet/commit/0579eafa34b8b61434f0db601ca10a6aed4d1e34)]:
+  - lightnet@4.12.0
+
+## 4.4.3
+
+### Patch Changes
+
+- [#486](https://github.com/LightNetDev/LightNet/pull/486) [`6c2ae46`](https://github.com/LightNetDev/LightNet/commit/6c2ae46332451bec3760f1619f06081d526cd7fd) - Update dependencies.
+
 ## 4.4.2
 
 ### Patch Changes

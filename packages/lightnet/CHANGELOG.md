@@ -1,5 +1,37 @@
 # lightnet
 
+## 4.13.0
+
+### Minor Changes
+
+- [#508](https://github.com/LightNetDev/LightNet/pull/508) [`e65d6f0`](https://github.com/LightNetDev/LightNet/commit/e65d6f01815312bd1800fc1dc622c3b63455c2fd) - Link translations of a media item for search engines. When search indexing is allowed, details pages add `hreflang` alternate links to all media items that share their `commonId`, and their JSON-LD lists the other translations as `workTranslation`. If media items with the same `commonId` share a language, the alternate links are skipped for that group.
+  
+  The sitemap now only lists the default locale version of details pages. The other locale versions point their canonical URL at it, so search engines no longer receive conflicting language alternates for details pages.
+
+## 4.12.2
+
+### Patch Changes
+
+- [#500](https://github.com/LightNetDev/LightNet/pull/500) [`995eddd`](https://github.com/LightNetDev/LightNet/commit/995eddd7a5061a558cb51f5ef02da3235d9d7be1) - Open Graph images now use the text direction of the media item's language instead of the site's default language. For example, a Farsi media item gets a right-to-left layout on an English site.
+
+## 4.12.1
+
+### Patch Changes
+
+- [#498](https://github.com/LightNetDev/LightNet/pull/498) [`9a232ab`](https://github.com/LightNetDev/LightNet/commit/9a232abb5b3cf5370f631216ec5646441e8bfd2e) - Make the `frontmatter` prop of `MarkdownPage` optional again. Custom layouts that use `MarkdownPage` from `lightnet/components` no longer fail `astro check` when they don't pass `frontmatter`.
+
+## 4.12.0
+
+### Minor Changes
+
+- [#488](https://github.com/LightNetDev/LightNet/pull/488) [`0579eaf`](https://github.com/LightNetDev/LightNet/commit/0579eafa34b8b61434f0db601ca10a6aed4d1e34) - Add `override.footer` to replace the footer component. Deprecate `footerComponent` while continuing to support it: its value is copied to `override.footer` unless the new setting is provided.
+  
+  Add `inject.head` to inject a component into the HTML head. Deprecate `headComponent` while continuing to support it: its value is copied to `inject.head` unless the new setting is provided.
+
+### Patch Changes
+
+- [#488](https://github.com/LightNetDev/LightNet/pull/488) [`0579eaf`](https://github.com/LightNetDev/LightNet/commit/0579eafa34b8b61434f0db601ca10a6aed4d1e34) - Update dependencies.
+
 ## 4.11.2
 
 ### Patch Changes

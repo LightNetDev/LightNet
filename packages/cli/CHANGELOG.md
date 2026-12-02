@@ -1,5 +1,29 @@
 # @lightnet/cli
 
+## 4.11.1
+
+### Patch Changes
+
+- [#504](https://github.com/LightNetDev/LightNet/pull/504) [`d1624cd`](https://github.com/LightNetDev/LightNet/commit/d1624cd43be6d1e8ed0d9d2f19f97c948d6c3506) - Show numbered step headings in `lightnet setup-github-auth`, such as "2/6 Create GitHub App", so you can see where you are in the setup.
+
+## 4.11.0
+
+### Minor Changes
+
+- [#502](https://github.com/LightNetDev/LightNet/pull/502) [`338bd54`](https://github.com/LightNetDev/LightNet/commit/338bd5482e96b32cde0e8572aea0220d6595d5da) - Improve `lightnet setup-github-auth`. The command now reads the site URL from the `site` option of your Astro config and the repository from `backend.repo`, and asks only for the app name instead of taking options. It explains each step before you open GitHub in your browser, names the app after your repository, such as "my-library Authentication", keeps the site URL out of the app's name, description, and homepage so it doesn't go stale when the site moves to its own domain, preselects your site's repository when you install the app, and adds `@lightnet/sveltia-github-auth` to your site. It no longer stores the client secret with Wrangler. Instead, it waits until you have deployed your site, because Cloudflare can't store secrets for a Worker that only serves static files, then shows the secret and waits until you have added it to your Worker.
+
+## 4.10.0
+
+### Minor Changes
+
+- [#496](https://github.com/LightNetDev/LightNet/pull/496) [`95b0dd5`](https://github.com/LightNetDev/LightNet/commit/95b0dd520c5062c0bf6d70b97e684e8b133939c7) - Add `lightnet setup-github-auth`, which creates the GitHub App for a site's Administration UI with GitHub's app manifest flow and configures the site's Worker to serve sign-in under `/_auth`. It fills in the callback URL, permissions, and other app settings, writes the client ID to `wrangler.jsonc`, and can store the client secret in the Worker with Wrangler.
+
+## 4.9.5
+
+### Patch Changes
+
+- [#488](https://github.com/LightNetDev/LightNet/pull/488) [`0579eaf`](https://github.com/LightNetDev/LightNet/commit/0579eafa34b8b61434f0db601ca10a6aed4d1e34) - Update dependencies.
+
 ## 4.9.4
 
 ### Patch Changes

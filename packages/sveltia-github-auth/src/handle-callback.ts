@@ -1,7 +1,11 @@
 import { z } from "zod"
 
-import { hasConfiguredAllowedOrigins } from "./shared/allowed-origins"
+import {
+  hasConfiguredAllowedOrigins,
+  withDefaultAllowedOrigins,
+} from "./shared/allowed-origins"
 import type { Env } from "./shared/env"
+import { getClientCredentials, requestToken } from "./shared/github"
 import { outputHTML } from "./shared/output-html"
 
 const callbackQuerySchema = z.object({
@@ -15,22 +19,11 @@ const csrfCookieSchema = z.object({
   codeVerifier: z.string().regex(/^[A-Za-z0-9\-._~]{43,128}$/),
 })
 
-const tokenResponseSchema = z
-  .looseObject({
-    access_token: z
-      .string()
-      .min(1)
-      .max(4096)
-      .regex(/^[\x21-\x7E]+$/)
-      .optional(),
-    error: z.string().min(1).max(1024).optional(),
-  })
-  .refine(({ access_token, error }) => Boolean(access_token || error))
-
 export const handleCallback = async (
   request: Request,
-  env: Env,
+  configuredEnv: Env,
 ): Promise<Response> => {
+  const env = withDefaultAllowedOrigins(request, configuredEnv)
   const { searchParams } = new URL(request.url)
   const query = callbackQuerySchema.safeParse({
     code: searchParams.get("code"),
@@ -62,7 +55,7 @@ export const handleCallback = async (
     return outputHTML({
       env,
       error:
-        "Allowed origins are not configured. Set ALLOWED_ORIGINS to your site origin.",
+        "Allowed origins are misconfigured. Set ALLOWED_ORIGINS to your site's HTTPS origin, or leave it empty to allow only this authenticator's origin.",
       errorCode: "MISCONFIGURED_ORIGINS",
     })
   }
@@ -83,60 +76,39 @@ export const handleCallback = async (
     })
   }
 
-  const { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET } = env
-  if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET) {
+  const credentials = getClientCredentials(env)
+  if (!credentials) {
     return outputHTML({
       env,
-      error: "OAuth app client ID or secret is not configured.",
+      error: "GitHub client ID or secret is not configured.",
       errorCode: "MISCONFIGURED_CLIENT",
     })
   }
 
-  let response: Response | undefined
-  try {
-    response = await fetch("https://github.com/login/oauth/access_token", {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        code: query.data.code,
-        client_id: GITHUB_CLIENT_ID,
-        client_secret: GITHUB_CLIENT_SECRET,
-        code_verifier: codeVerifier,
-      }),
-    })
-  } catch {
-    // The authorization server was unreachable.
-  }
+  const result = await requestToken(
+    { code: query.data.code, code_verifier: codeVerifier },
+    credentials,
+  )
 
-  if (!response) {
-    return outputHTML({
-      env,
-      error: "Failed to request an access token. Please try again later.",
-      errorCode: "TOKEN_REQUEST_FAILED",
-    })
-  }
-
-  let tokenResponse
-  try {
-    tokenResponse = tokenResponseSchema.safeParse(await response.json())
-  } catch {
-    tokenResponse = { success: false }
-  }
-
-  if (!tokenResponse.success || !tokenResponse.data) {
-    return outputHTML({
-      env,
-      error: "Server responded with malformed data. Please try again later.",
-      errorCode: "MALFORMED_RESPONSE",
-    })
+  if (!result.ok) {
+    return result.reason === "unreachable"
+      ? outputHTML({
+          env,
+          error: "Failed to request an access token. Please try again later.",
+          errorCode: "TOKEN_REQUEST_FAILED",
+        })
+      : outputHTML({
+          env,
+          error:
+            "Server responded with malformed data. Please try again later.",
+          errorCode: "MALFORMED_RESPONSE",
+        })
   }
 
   return outputHTML({
     env,
-    token: tokenResponse.data.access_token,
-    error: tokenResponse.data.error,
+    token: result.data.access_token,
+    refreshToken: result.data.refresh_token,
+    error: result.data.error,
   })
 }

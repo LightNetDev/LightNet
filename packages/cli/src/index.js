@@ -8,6 +8,7 @@ import { checkFiles } from "./check-files.js"
 import { checkLinks } from "./check-links.js"
 import { checkTranslations } from "./check-translations.js"
 import { copyR2, listR2, moveR2, removeR2 } from "./r2.js"
+import { setupGithubAuth } from "./setup-github-auth.js"
 import { CliError } from "./support/cli-error.js"
 import { PromptCancelled } from "./support/prompt-cancel.js"
 const { version } = pkg
@@ -155,6 +156,19 @@ r2Command
   .action(async (paths, options) => {
     try {
       await moveR2(paths, options)
+    } catch (error) {
+      handleCommandError(error)
+    }
+  })
+
+program
+  .command("setup-github-auth")
+  .description(
+    "create a GitHub App and serve Administration UI sign-in from the site's Worker",
+  )
+  .action(async () => {
+    try {
+      await setupGithubAuth()
     } catch (error) {
       handleCommandError(error)
     }
