@@ -270,16 +270,21 @@ export default function SearchFilter({
           className={`mx-4 mt-4 flex-wrap gap-2 [grid-area:chips] @4xl:hidden md:mx-8 ${filtersExpanded ? "hidden" : "flex"}`}
         >
           {activeFilters.map(({ id, label, options, value, setValue }) => {
-            const text = `${label}: ${options.find((option) => option.id === value)?.labelText ?? value}`
+            // The chip only shows the value, which is clear on its own and keeps
+            // chips short on small screens. The label is part of the accessible name.
+            const valueText =
+              options.find((option) => option.id === value)?.labelText ?? value
             return (
               <li key={id}>
                 <button
                   type="button"
                   onClick={() => setValue("")}
-                  aria-label={t("ln.search.remove-filter", { filter: text })}
+                  aria-label={t("ln.search.remove-filter", {
+                    filter: `${label}: ${valueText}`,
+                  })}
                   className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
                 >
-                  {text}
+                  {valueText}
                   <XIcon size={16} className="shrink-0" aria-hidden="true" />
                 </button>
               </li>

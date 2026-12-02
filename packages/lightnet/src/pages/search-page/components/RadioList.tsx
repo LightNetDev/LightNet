@@ -42,19 +42,21 @@ export default function RadioList({
     (a, b) => (b.itemCount ?? 0) - (a.itemCount ?? 0),
   )
   const collapsible = ranked.length > MAX_EXPANDED_OPTIONS
-  let visible = ranked
-  if (collapsible && !expanded) {
-    // The order stays fixed by item count, but the collapsed rows skip
-    // disabled options, so they only show options the user can choose.
-    visible = ranked
-      .filter(({ id }) => id === value || availableIds.has(id))
-      .slice(0, COLLAPSED_OPTIONS)
-    // Keep the selected option visible, so the list shows what is filtered.
-    const selected = ranked.find(({ id }) => id === value)
-    if (selected && !visible.includes(selected)) {
-      visible = [...visible.slice(0, COLLAPSED_OPTIONS - 1), selected]
-    }
+  // The order stays fixed by item count, but the collapsed rows skip
+  // disabled options, so they only show options the user can choose.
+  const selectable = ranked.filter(
+    ({ id }) => id === value || availableIds.has(id),
+  )
+  let collapsed = selectable.slice(0, COLLAPSED_OPTIONS)
+  // Keep the selected option visible, so the list shows what is filtered.
+  const selected = ranked.find(({ id }) => id === value)
+  if (selected && !collapsed.includes(selected)) {
+    collapsed = [...collapsed.slice(0, COLLAPSED_OPTIONS - 1), selected]
   }
+  const visible = collapsible && !expanded ? collapsed : ranked
+  // "Show all" is only offered when it adds options the user can choose.
+  const showToggle =
+    collapsible && (expanded || selectable.length > collapsed.length)
 
   return (
     <fieldset className="min-w-0">
@@ -81,7 +83,7 @@ export default function RadioList({
           </label>
         )
       })}
-      {collapsible && (
+      {showToggle && (
         <button
           type="button"
           aria-expanded={expanded}
