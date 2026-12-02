@@ -11,7 +11,7 @@ export default function LoadingSkeleton() {
       {Array.from({ length: 8 }, (_, index) => (
         <li
           key={index}
-          className="flex h-52 animate-pulse items-center overflow-hidden py-2 sm:h-64"
+          className="flex h-52 animate-pulse items-center overflow-hidden py-2"
         >
           <div className="h-36 w-36 shrink-0 rounded-md bg-gray-200"></div>
           <div className="ms-5 flex grow flex-col gap-3">

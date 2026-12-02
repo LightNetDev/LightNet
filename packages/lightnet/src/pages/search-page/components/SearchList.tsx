@@ -1,5 +1,5 @@
 import { useWindowVirtualizer } from "@tanstack/react-virtual"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useRef } from "react"
 
 import {
   createI18n,
@@ -31,7 +31,6 @@ export default function SearchList({
   mediaItemsTotal,
 }: Props) {
   const listRef = useRef<HTMLDivElement | null>(null)
-  const [rowHeight, setRowHeight] = useState(256)
   const { results, isLoading } = useSearch({
     categories,
     languages,
@@ -45,28 +44,13 @@ export default function SearchList({
 
   const virtualizer = useWindowVirtualizer({
     count,
-    estimateSize: () => rowHeight,
+    // Must match the fixed row height (h-52) in SearchListItem and LoadingSkeleton.
+    estimateSize: () => 208,
     getItemKey,
     overscan: 2,
     scrollMargin: listRef.current?.offsetTop ?? 0,
   })
 
-  useEffect(() => {
-    const updateRowHeight = () => {
-      // This is the fixed row heights that have a responsive breakpoint
-      // If you update here, also update the initial height
-      const newRowHeight = window.matchMedia("(min-width: 640px)").matches
-        ? 256
-        : 208
-      setRowHeight(newRowHeight)
-    }
-    const observer = new ResizeObserver(() => updateRowHeight())
-    observer.observe(document.body)
-    updateRowHeight()
-    return () => {
-      observer.disconnect()
-    }
-  }, [])
   const i18n = createI18n(i18nConfig)
 
   return (

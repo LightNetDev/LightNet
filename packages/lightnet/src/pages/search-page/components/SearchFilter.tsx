@@ -137,9 +137,9 @@ export default function SearchFilter({
       {enabledFilters.length > 0 && (
         <div
           id={filtersId}
-          className={`mt-3 px-4 [grid-area:filters] @4xl:mt-0 @4xl:block @4xl:border-e @4xl:border-gray-200 md:px-8 ${filtersExpanded ? "" : "hidden"}`}
+          className={`mt-3 px-4 [grid-area:filters] @4xl:mt-0 @4xl:block md:px-8 ${filtersExpanded ? "" : "hidden"}`}
         >
-          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:sticky @4xl:top-28 @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:p-0">
+          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:sticky @4xl:top-32 @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:p-0">
             <h2 className="mb-6 hidden font-bold text-gray-900 @4xl:block">
               {t("ln.search.filters")}
             </h2>

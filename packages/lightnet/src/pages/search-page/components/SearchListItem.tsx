@@ -41,7 +41,7 @@ export default function SearchListItem({
         id: item.id,
       })}
       lang={item.language}
-      className="group flex h-52 overflow-hidden py-2 transition-colors ease-in-out sm:h-64 md:rounded-sm md:hover:bg-gray-100"
+      className="group flex h-52 overflow-hidden py-2 transition-colors ease-in-out md:rounded-sm md:hover:bg-gray-100"
     >
       <div className="flex h-full w-36 shrink-0 flex-col items-start justify-center">
         <CoverImageDecorator style={coverImageStyle}>
@@ -58,7 +58,7 @@ export default function SearchListItem({
       </div>
 
       <div className="ms-5 flex grow flex-col justify-center text-xs sm:ms-8">
-        <h2 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-700 md:mb-3 md:text-base">
+        <h2 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-900 md:mb-3 md:text-base">
           <Icon
             className={`${mediaTypes[item.type].icon} me-2 align-bottom text-2xl text-gray-700`}
             ariaLabel={mediaTypes[item.type].labelText}
@@ -67,7 +67,7 @@ export default function SearchListItem({
         </h2>
         <div className="flex flex-col flex-wrap items-start gap-2 sm:mb-3 md:flex-row md:items-center md:gap-3">
           {!!item.authors?.length && (
-            <p className="mb-1 line-clamp-2 sm:line-clamp-1 md:mb-0 md:text-base">
+            <p className="mb-1 line-clamp-2 text-gray-600 sm:line-clamp-1 md:mb-0 md:text-sm">
               {item.authors.join(", ")}
             </p>
           )}
@@ -93,7 +93,7 @@ export default function SearchListItem({
 
         <div className="hidden sm:block">
           <p
-            className="line-clamp-3 max-w-screen-sm text-xs"
+            className="line-clamp-3 max-w-screen-sm text-sm text-gray-600"
             lang={item.language}
             dir={languages[item.language].direction}
           >
