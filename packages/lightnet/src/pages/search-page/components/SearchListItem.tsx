@@ -48,13 +48,10 @@ export default function SearchListItem({
       className="group flex h-52 overflow-hidden py-2"
     >
       {/*
-        Covers have any aspect ratio, so they sit start-aligned in a fixed-width
-        column without a frame: text starts at the same place in every row and
-        the space around a cover reads as whitespace. The column is wide enough
-        for landscape video thumbnails to stay large. On hover the cover grows
-        slightly from its start edge, so it is not clipped, and the chevron
-        nudges forward; the row keeps no background, so it never touches the
-        search field.
+        Covers vary in aspect ratio, so a fixed-width column, wide enough for
+        landscape video thumbnails, keeps text starting at the same place in
+        every row. Covers grow from their start edge so they are not clipped.
+        Rows get no hover background, which would touch the search field.
       */}
       <div className="flex h-full w-36 shrink-0 items-center sm:w-40">
         <CoverImageDecorator
@@ -102,7 +99,6 @@ export default function SearchListItem({
             {item.categories?.map((category) => (
               <li
                 key={category}
-                // Long labels are truncated instead of wrapping inside the label.
                 className="max-w-full truncate rounded-lg bg-gray-200 px-2 py-1 text-gray-600"
               >
                 {categories[category]?.labelText}

@@ -44,8 +44,7 @@ export default function RadioList({
     [options],
   )
   const collapsible = ranked.length > MAX_EXPANDED_OPTIONS
-  // The order stays fixed by item count, but the collapsed rows skip
-  // disabled options, so they only show options the user can choose.
+  // Collapsed rows skip disabled options but keep the ranked order.
   const selectable = ranked.filter(
     ({ id }) => id === value || availableIds.has(id),
   )

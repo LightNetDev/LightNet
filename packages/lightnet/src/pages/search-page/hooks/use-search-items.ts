@@ -4,7 +4,7 @@ import type { SearchItem, SearchResponse } from "../api/search-response"
 
 const SEARCH_API_PATH = "/api/internal/search.json"
 
-// Shared by the filter and result islands, so the index is fetched once.
+// Cached per page load, so remounting the island does not fetch the index again.
 let request: Promise<SearchItem[]> | undefined
 
 /**

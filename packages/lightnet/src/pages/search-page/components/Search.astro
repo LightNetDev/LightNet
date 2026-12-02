@@ -57,8 +57,7 @@ const languages = (await getContentLanguages(currentLocale, tConfigField)).map(
 
 const languageFilterEnabled = languages.length > 1
 const typesFilterEnabled = mediaTypes.length > 1
-// Not every media item has a category. So it makes
-// sense to have the filter when there is only one category.
+// Some media items have no category, so even a single category can narrow results.
 const categoriesFilterEnabled = categories.length > 0
 const filtersEnabled =
   languageFilterEnabled || typesFilterEnabled || categoriesFilterEnabled

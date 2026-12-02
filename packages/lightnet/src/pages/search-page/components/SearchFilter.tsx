@@ -28,7 +28,7 @@ const MAX_LIST_OPTIONS = 20
 
 interface Props {
   query: SearchQuery
-  /** The search index, undefined while loading. */
+  /** The search index, undefined while loading or if it could not load. */
   items: SearchItem[] | undefined
   /** Number of results, undefined while loading. */
   resultCount: number | undefined
@@ -72,8 +72,8 @@ export default function SearchFilter({
   const [filtersExpanded, setFiltersExpanded] = useState(false)
   const filtersId = useId()
   const searchRow = useRef<HTMLDivElement | null>(null)
-  // Closes the filters and brings the search row, the chips
-  // and the first results to the top of the viewport.
+  // Scrolls after the filters have collapsed, so the search row, the chips
+  // and the first results start at the top of the viewport.
   const showResults = () => {
     setFiltersExpanded(false)
     requestAnimationFrame(() =>
@@ -168,26 +168,22 @@ export default function SearchFilter({
       {enabledFilters.length > 0 && (
         <div
           id={filtersId}
-          // In the sidebar this column sticks directly below the fixed header
-          // (`sm:h-20`), where it already starts, so it never moves while the
-          // results scroll; near the footer it scrolls away with the page.
+          // `top-20` matches the fixed header (`sm:h-20`), where the sidebar
+          // already starts, so it stays still while the results scroll.
           className={`mt-3 px-4 [grid-area:filters] @4xl:sticky @4xl:top-20 @4xl:mt-0 @4xl:block @4xl:self-start md:px-8 ${filtersExpanded ? "" : "hidden"}`}
         >
           <div
-            // In the sidebar the panel fills the viewport below the header at
-            // most, so its scrollbar runs from the header to the viewport bottom
-            // (or the footer). Longer filter lists scroll inside it. The space
-            // above and below the filters is padding inside the scroll box.
-            // -mx-1/px-1 leave room for focus rings inside the scroll box.
-            // -me-4/pe-4 move the scrollbar into the column gap, so it has room
-            // next to the filters without narrowing them.
+            // In the sidebar, long filter lists scroll inside this panel. Its
+            // spacing is padding, so the scrollbar spans from the header down.
+            // -mx-1/px-1 keep focus rings from being clipped by the scroll box.
+            // -me-4/pe-4 move the scrollbar into the column gap instead of
+            // narrowing the filters.
             className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:-mx-1 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_5rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:px-1 @4xl:pb-6 @4xl:pe-4 @4xl:pt-16"
           >
             {/*
-              In the sidebar, "Clear all" sits next to the heading. It keeps its
-              space while hidden, so selecting the first filter does not shift
-              the options. Narrow layouts only remove filters one by one from the chips,
-              which keeps the chip row short.
+              "Clear all" is invisible rather than removed, so selecting the first
+              filter does not shift the options. Narrow layouts leave it out to
+              keep the chip row short; the chips remove filters one by one.
             */}
             <div className="@4xl:mb-6 @4xl:flex @4xl:items-baseline @4xl:justify-between @4xl:gap-4">
               <h2 className="sr-only font-bold text-gray-900 @4xl:not-sr-only">
@@ -235,8 +231,7 @@ export default function SearchFilter({
             </div>
             {/*
               Narrow layouts show the filters above the results, so choosing an
-              option changes results out of view. The button stays at the bottom
-              of the screen while the filters are in view.
+              option changes results out of view. This button leads to them.
             */}
             <div className="sticky bottom-0 -mx-4 -mb-4 rounded-b-2xl bg-gray-50 px-4 pb-4 pt-4 @4xl:hidden">
               <button
