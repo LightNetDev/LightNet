@@ -125,6 +125,7 @@ export type LightNetTranslationKey =
   | "ln.search.show-less"
   | "ln.search.show-results"
   | "ln.search.no-results"
+  | "ln.search.no-results-hint"
   | "ln.search.placeholder"
   | "ln.search.title"
   | "ln.share.url-copied-to-clipboard"

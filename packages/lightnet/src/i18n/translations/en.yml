@@ -123,6 +123,9 @@ ln.search.all-categories: All categories
 # Used on: https://kuuluu.org/en/media/?language=de&type=book
 ln.search.no-results: No results
 
+# Hint below "No results" on the search page, suggesting how to find media items.
+ln.search.no-results-hint: Try different words or fewer filters.
+
 # Button label to open a media item's main content.
 #
 # English: Open

@@ -100,6 +100,7 @@ export function useSearch({ categories, mediaTypes, languages }: Context) {
   }, [query, items, fuse])
 
   return {
+    query,
     results,
     isLoading,
   }
