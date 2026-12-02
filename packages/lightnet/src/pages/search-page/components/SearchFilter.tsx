@@ -175,10 +175,11 @@ export default function SearchFilter({
           <div
             // In the sidebar, long filter lists scroll inside this panel. Its
             // spacing is padding, so the scrollbar spans from the header down.
-            // -mx-1/px-1 keep focus rings from being clipped by the scroll box.
+            // -mx-2/px-2 keep focus rings and the set filter highlight from being
+            // clipped by the scroll box.
             // -me-4/pe-4 move the scrollbar into the column gap instead of
             // narrowing the filters.
-            className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:-mx-1 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_5rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:px-1 @4xl:pb-6 @4xl:pe-4 @4xl:pt-16"
+            className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:-mx-2 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_5rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:px-2 @4xl:pb-6 @4xl:pe-4 @4xl:pt-16"
           >
             {/*
               "Clear all" is invisible rather than removed, so selecting the first
@@ -197,7 +198,9 @@ export default function SearchFilter({
                 {t("ln.search.clear-filters")}
               </button>
             </div>
-            <div className="grid grid-cols-1 gap-4 @xl:grid-cols-3 @4xl:grid-cols-1 @4xl:gap-6">
+            <div // Narrow layouts have taller, tappable options, so groups need a larger gap to read as separate.
+              className="grid grid-cols-1 gap-8 @xl:grid-cols-3 @4xl:grid-cols-1 @4xl:gap-6"
+            >
               {enabledFilters.map(
                 ({ id, label, allLabel, options, value, setValue }) => {
                   const allOption = { id: "", labelText: allLabel }
