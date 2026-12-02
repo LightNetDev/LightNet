@@ -13,7 +13,10 @@ type Props = {
   /** The "All …" option, always shown first. */
   allOption: FilterOption
   options: FilterOption[]
-  /** Options not in this set are shown disabled, so the list does not shift. */
+  /**
+   * Options not in this set are shown disabled, so the list does not shift.
+   * The collapsed list leaves them out.
+   */
   availableIds: Set<string>
   showAllLabel: string
   showLessLabel: string
@@ -41,7 +44,11 @@ export default function RadioList({
   const collapsible = ranked.length > MAX_EXPANDED_OPTIONS
   let visible = ranked
   if (collapsible && !expanded) {
-    visible = ranked.slice(0, COLLAPSED_OPTIONS)
+    // The order stays fixed by item count, but the collapsed rows skip
+    // disabled options, so they only show options the user can choose.
+    visible = ranked
+      .filter(({ id }) => id === value || availableIds.has(id))
+      .slice(0, COLLAPSED_OPTIONS)
     // Keep the selected option visible, so the list shows what is filtered.
     const selected = ranked.find(({ id }) => id === value)
     if (selected && !visible.includes(selected)) {
