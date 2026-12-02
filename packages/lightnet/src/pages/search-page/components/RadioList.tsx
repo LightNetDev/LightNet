@@ -19,7 +19,6 @@ type Props = {
    */
   availableIds: Set<string>
   showAllLabel: string
-  showLessLabel: string
 }
 
 /**
@@ -34,7 +33,6 @@ export default function RadioList({
   options,
   availableIds,
   showAllLabel,
-  showLessLabel,
 }: Props) {
   const name = useId()
   const [expanded, setExpanded] = useState(false)
@@ -55,9 +53,10 @@ export default function RadioList({
     collapsed = [...collapsed.slice(0, COLLAPSED_OPTIONS - 1), selected]
   }
   const visible = collapsible && !expanded ? collapsed : ranked
-  // "Show all" is only offered when it adds options the user can choose.
+  // "Show all" is only offered when it adds options the user can choose. Once
+  // expanded, the list stays expanded, which saves a "Show less" translation.
   const showToggle =
-    collapsible && (expanded || selectable.length > collapsed.length)
+    collapsible && !expanded && selectable.length > collapsed.length
 
   return (
     <fieldset className="min-w-0">
@@ -90,11 +89,10 @@ export default function RadioList({
       {showToggle && (
         <button
           type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((isExpanded) => !isExpanded)}
+          onClick={() => setExpanded(true)}
           className="ms-7 rounded-sm py-3 text-sm text-gray-700 underline underline-offset-4 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500 @4xl:py-1.5"
         >
-          {expanded ? showLessLabel : showAllLabel}
+          {showAllLabel}
         </button>
       )}
     </fieldset>

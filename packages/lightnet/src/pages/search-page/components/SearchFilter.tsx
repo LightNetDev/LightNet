@@ -215,7 +215,6 @@ export default function SearchFilter({
                       showAllLabel={t("ln.search.show-all", {
                         count: options.length,
                       })}
-                      showLessLabel={t("ln.search.show-less")}
                       availableIds={
                         new Set(["", ...availableOptions[id].map((o) => o.id)])
                       }
@@ -258,6 +257,8 @@ export default function SearchFilter({
           {activeFilters.map(({ id, label, options, value, setValue }) => {
             // The chip only shows the value, which is clear on its own and keeps
             // chips short on small screens. The label is part of the accessible name.
+            // A pressed toggle announces that pressing it removes the filter,
+            // without a separate "Remove filter" translation.
             const valueText =
               options.find((option) => option.id === value)?.labelText ?? value
             return (
@@ -265,9 +266,8 @@ export default function SearchFilter({
                 <button
                   type="button"
                   onClick={() => setValue("")}
-                  aria-label={t("ln.search.remove-filter", {
-                    filter: `${label}: ${valueText}`,
-                  })}
+                  aria-pressed="true"
+                  aria-label={`${label}: ${valueText}`}
                   className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
                 >
                   {valueText}

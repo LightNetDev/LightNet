@@ -88,9 +88,6 @@ export default function SearchList({
       {!results.length && !isLoading && (
         <div className="mt-24 flex flex-col items-center px-4 text-center">
           <p className="font-bold text-gray-700">{t("ln.search.no-results")}</p>
-          <p className="mt-1 text-sm text-gray-500">
-            {t("ln.search.no-results-hint")}
-          </p>
           {hasFilters && (
             <button
               type="button"
