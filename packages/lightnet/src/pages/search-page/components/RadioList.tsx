@@ -66,10 +66,13 @@ export default function RadioList({
       </legend>
       {[allOption, ...visible].map(({ id, labelText }) => {
         const disabled = id !== value && !availableIds.has(id)
+        // A set filter stands out from groups left at "All …". Its highlight
+        // extends past the radio, so the radio and label stay in place.
+        const isSetFilter = id !== "" && id === value
         return (
           <label
             key={id}
-            className={`flex items-center gap-3 py-3 text-sm @4xl:py-1.5 ${disabled ? "text-gray-400" : "cursor-pointer text-gray-900"}`}
+            className={`flex items-center gap-3 py-3 text-sm @4xl:py-1.5 ${disabled ? "text-gray-400" : "cursor-pointer text-gray-900"} ${isSetFilter ? "-mx-2 rounded-lg bg-gray-200 px-2 font-medium" : ""}`}
           >
             <input
               type="radio"

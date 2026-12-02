@@ -85,7 +85,8 @@ export default function Search({
         <SearchList
           results={results}
           isLoading={isLoading}
-          showLanguage={languageFilterEnabled}
+          // Every result has the filtered language, so its badge adds nothing.
+          showLanguage={languageFilterEnabled && !query.language}
           hasFilters={!!(query.language || query.type || query.category)}
           onClearFilters={clearFilters}
           {...lookups}

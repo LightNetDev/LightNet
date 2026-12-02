@@ -32,31 +32,26 @@ export default function SearchListItem({
   showLanguage,
   mediaTypes,
 }: Props) {
-  const { currentLocale, direction } = useI18n()
+  const { currentLocale } = useI18n()
   const coverImageStyle = mediaTypes[item.type].coverImageStyle
-  // The chevron points, and nudges on hover, in the reading direction.
-  const chevronDirectionClass =
-    direction === "rtl"
-      ? "scale-x-[-1] motion-safe:md:group-hover:-translate-x-1"
-      : "motion-safe:md:group-hover:translate-x-1"
   return (
     <a
       href={detailsPagePath(currentLocale, {
         id: item.id,
       })}
       lang={item.language}
-      className="group flex h-52 overflow-hidden py-2"
+      className="group flex h-52 py-2"
     >
       {/*
         Covers vary in aspect ratio, so a fixed-width column, wide enough for
         landscape video thumbnails, keeps text starting at the same place in
-        every row. Covers grow from their start edge so they are not clipped.
-        Rows get no hover background, which would touch the search field.
+        every row. Rows get no hover background, which would touch the search
+        field; the cover outline matches the media gallery instead.
       */}
       <div className="flex h-full w-36 shrink-0 items-center sm:w-40">
         <CoverImageDecorator
           style={coverImageStyle}
-          className="origin-left transition-transform duration-300 ease-out motion-safe:md:group-hover:scale-[1.02] rtl:origin-right"
+          className="outline-2 outline-gray-400 transition-all duration-75 ease-in-out sm:group-hover:outline"
         >
           <img
             className={`max-h-40 w-auto max-w-36 object-cover sm:max-w-40 ${coverImageStyle === "video" ? "aspect-video" : ""}`}
@@ -70,14 +65,14 @@ export default function SearchListItem({
         </CoverImageDecorator>
       </div>
 
-      <div className="ms-5 flex min-w-0 grow flex-col justify-center text-xs sm:ms-8">
+      {/* Clips here rather than on the row, so the cover outline is not cut off. */}
+      <div className="ms-5 flex min-w-0 grow flex-col justify-center overflow-hidden text-xs sm:ms-8">
         <h2 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-900 md:mb-3 md:text-base">
           <Icon
             className={`${mediaTypes[item.type].icon} me-2 align-bottom text-2xl text-gray-700`}
             ariaLabel={mediaTypes[item.type].labelText}
           />
-          {/* With reduced motion, the underline replaces the cover zoom and chevron nudge. */}
-          <span className="underline-offset-4 motion-reduce:md:group-hover:underline">
+          <span className="underline-offset-4 sm:group-hover:underline">
             {item.title}
           </span>
         </h2>
@@ -118,7 +113,9 @@ export default function SearchListItem({
         </div>
       </div>
       <ChevronRightIcon
-        className={`my-auto me-4 ms-2 hidden shrink-0 text-gray-300 transition duration-300 ease-out sm:block md:group-hover:text-primary ${chevronDirectionClass}`}
+        // The icon box has 8px of empty space after the tip; -me-2 lines the tip
+        // up with the end of the row divider.
+        className="my-auto -me-2 ms-2 hidden shrink-0 text-gray-300 sm:block md:group-hover:text-primary rtl:scale-x-[-1]"
       />
     </a>
   )
