@@ -5,6 +5,7 @@ import { useId, useMemo, useRef, useState } from "react"
 
 import { createI18n, type I18nConfig } from "../../../i18n/react/i18n-context"
 import { useDebounce } from "../hooks/use-debounce"
+import { useSearch } from "../hooks/use-search"
 import { useSearchItems } from "../hooks/use-search-items"
 import { useSearchQueryParam } from "../hooks/use-search-query-param"
 import {
@@ -62,8 +63,33 @@ export default function SearchFilter({
     }
   }, [items, language, type, category, languages, mediaTypes, categories])
 
+  // The result count on the "Show results" button matches the result list.
+  const searchContext = useMemo(() => {
+    const labels = (options: FilterOption[]) =>
+      Object.fromEntries(options.map(({ id, labelText }) => [id, labelText]))
+    const labelObjects = (options: FilterOption[]) =>
+      Object.fromEntries(
+        options.map(({ id, labelText }) => [id, { labelText }]),
+      )
+    return {
+      categories: labels(categories),
+      mediaTypes: labelObjects(mediaTypes),
+      languages: labelObjects(languages),
+    }
+  }, [categories, mediaTypes, languages])
+  const { results, isLoading } = useSearch(searchContext)
+
   const [filtersExpanded, setFiltersExpanded] = useState(false)
   const filtersId = useId()
+  const searchRow = useRef<HTMLDivElement | null>(null)
+  // Closes the filters and brings the search row, the chips
+  // and the first results to the top of the viewport.
+  const showResults = () => {
+    setFiltersExpanded(false)
+    requestAnimationFrame(() =>
+      searchRow.current?.scrollIntoView({ block: "start" }),
+    )
+  }
   const searchInput = useRef<HTMLInputElement | null>(null)
   const debouncedSetSearch = useDebounce((value: string) => {
     setSearch(value)
@@ -115,7 +141,11 @@ export default function SearchFilter({
 
   return (
     <>
-      <div className="flex items-stretch gap-2 px-4 [grid-area:search] md:px-8">
+      <div
+        ref={searchRow}
+        // Keeps the row clear of the fixed header (`h-14 sm:h-20`) when scrolled into view.
+        className="flex scroll-mt-16 items-stretch gap-2 px-4 [grid-area:search] sm:scroll-mt-24 md:px-8"
+      >
         <label className="flex min-w-0 grow items-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 py-3 outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300">
           <SearchIcon
             size={20}
@@ -216,12 +246,30 @@ export default function SearchFilter({
                 },
               )}
             </div>
+            {/*
+              Narrow layouts show the filters above the results, so choosing an
+              option changes results out of view. The button stays at the bottom
+              of the screen while the filters are in view.
+            */}
+            <div className="sticky bottom-0 -mx-4 -mb-4 rounded-b-2xl bg-gray-50 px-4 pb-4 pt-4 @4xl:hidden">
+              <button
+                type="button"
+                onClick={showResults}
+                className="flex w-full items-center justify-center rounded-2xl bg-gray-800 px-6 py-3 font-bold text-gray-100 shadow-sm hover:bg-gray-950 hover:text-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
+              >
+                {isLoading
+                  ? t("ln.search.show-results")
+                  : `${t("ln.search.show-results")} (${results.length})`}
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {activeFilters.length > 0 && (
-        <ul className="mx-4 mt-4 flex flex-wrap gap-2 [grid-area:chips] @4xl:hidden md:mx-8">
+        <ul
+          className={`mx-4 mt-4 flex-wrap gap-2 [grid-area:chips] @4xl:hidden md:mx-8 ${filtersExpanded ? "hidden" : "flex"}`}
+        >
           {activeFilters.map(({ id, label, options, value, setValue }) => {
             const text = `${label}: ${options.find((option) => option.id === value)?.labelText ?? value}`
             return (
