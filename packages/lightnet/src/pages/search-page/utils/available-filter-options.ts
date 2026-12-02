@@ -5,26 +5,15 @@ export type FilterOption = { id: string; labelText: string }
 export type Filter = "language" | "type" | "category"
 type FilterItem = Pick<SearchItem, "language" | "type" | "categories">
 
-const fields: Record<
-  Filter,
-  {
-    matches: (item: FilterItem, value: string) => boolean
-    values: (item: FilterItem) => string[]
-  }
-> = {
-  language: {
-    matches: (item, value) => item.language === value,
-    values: (item) => [item.language],
-  },
-  type: {
-    matches: (item, value) => item.type === value,
-    values: (item) => [item.type],
-  },
-  category: {
-    matches: (item, value) => !!item.categories?.includes(value),
-    values: (item) => item.categories ?? [],
-  },
-}
+const FILTERS: Filter[] = ["language", "type", "category"]
+
+const matches = (item: FilterItem, filter: Filter, value: string) =>
+  filter === "category"
+    ? !!item.categories?.includes(value)
+    : item[filter] === value
+
+const values = (item: FilterItem, filter: Filter) =>
+  filter === "category" ? (item.categories ?? []) : [item[filter]]
 
 /**
  * Limit the options of a filter to values matching the other filters.
@@ -39,15 +28,13 @@ export function availableFilterOptions(
   // Keep the original options while loading, or if the index could not load.
   if (!items) return options
 
-  const otherFilters = (Object.keys(fields) as Filter[]).filter(
+  const otherFilters = FILTERS.filter(
     (other) => other !== filter && query[other],
   )
   const available = new Set<string>()
   for (const item of items) {
-    if (
-      otherFilters.every((other) => fields[other].matches(item, query[other]!))
-    ) {
-      fields[filter].values(item).forEach((value) => available.add(value))
+    if (otherFilters.every((other) => matches(item, other, query[other]!))) {
+      values(item, filter).forEach((value) => available.add(value))
     }
   }
 

@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react"
 
-import type { SearchItem } from "../api/search-response"
-import { loadSearchItems } from "../utils/load-search-items"
+import type { SearchItem, SearchResponse } from "../api/search-response"
+
+const SEARCH_API_PATH = "/api/internal/search.json"
+
+// Shared by the filter and result islands, so the index is fetched once.
+let request: Promise<SearchItem[]> | undefined
 
 /**
  * Load the search index. `items` stays undefined while
@@ -13,7 +17,16 @@ export function useSearchItems() {
 
   useEffect(() => {
     let active = true
-    loadSearchItems()
+    request ??= fetch(SEARCH_API_PATH).then(async (response) => {
+      if (!response.ok) {
+        throw new Error(
+          `Was not able to load search results from ${SEARCH_API_PATH}.`,
+        )
+      }
+      const { items }: SearchResponse = await response.json()
+      return items
+    })
+    request
       .then((items) => active && setItems(items))
       .catch((error) => console.error(error))
       .finally(() => active && setIsLoading(false))

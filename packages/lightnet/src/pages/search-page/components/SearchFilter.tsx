@@ -1,6 +1,6 @@
 import SlidersHorizontalIcon from "lucide-react/icons/sliders-horizontal"
 import XIcon from "lucide-react/icons/x"
-import { useId, useRef, useState } from "react"
+import { useId, useMemo, useRef, useState } from "react"
 
 import { createI18n, type I18nConfig } from "../../../i18n/react/i18n-context"
 import { useDebounce } from "../hooks/use-debounce"
@@ -45,8 +45,16 @@ export default function SearchFilter({
   const [language, setLanguage] = useSearchQueryParam(LANGUAGE, initialLanguage)
   const [type, setType] = useSearchQueryParam(TYPE)
   const [category, setCategory] = useSearchQueryParam(CATEGORY)
-  const query = { language, type, category }
   const { items } = useSearchItems()
+  // Options only depend on the filters, so typing a search does not rescan the index.
+  const availableOptions = useMemo(() => {
+    const query = { language, type, category }
+    return {
+      language: availableFilterOptions(languages, items, query, LANGUAGE),
+      type: availableFilterOptions(mediaTypes, items, query, TYPE),
+      category: availableFilterOptions(categories, items, query, CATEGORY),
+    }
+  }, [items, language, type, category, languages, mediaTypes, categories])
 
   const [filtersExpanded, setFiltersExpanded] = useState(false)
   const filtersId = useId()
@@ -137,7 +145,7 @@ export default function SearchFilter({
             </h2>
             <div className="grid grid-cols-1 gap-4 @xl:grid-cols-3 @4xl:grid-cols-1 @4xl:gap-6">
               {enabledFilters.map(
-                ({ id, label, allLabel, options, value, setValue }) => (
+                ({ id, label, allLabel, value, setValue }) => (
                   <Select
                     key={id}
                     label={label}
@@ -145,7 +153,7 @@ export default function SearchFilter({
                     valueChange={setValue}
                     options={[
                       { id: "", labelText: allLabel },
-                      ...availableFilterOptions(options, items, query, id),
+                      ...availableOptions[id],
                     ]}
                   />
                 ),
