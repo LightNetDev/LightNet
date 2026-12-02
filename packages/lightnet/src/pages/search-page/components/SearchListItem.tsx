@@ -41,11 +41,12 @@ export default function SearchListItem({
         id: item.id,
       })}
       lang={item.language}
-      className="group flex h-52 overflow-hidden py-2 transition-colors ease-in-out md:rounded-sm md:hover:bg-gray-100"
+      className="group flex h-52 overflow-hidden py-2"
     >
       {/*
         Covers have any aspect ratio, so a fixed frame gives every row the same
-        rhythm. The frame darkens on hover, because the row turns gray-100 too.
+        rhythm. On hover the frame darkens and the title is underlined; the row
+        itself keeps no background, so it never merges with the search field.
       */}
       <div className="flex h-full w-36 shrink-0 items-center">
         <div className="flex h-40 w-36 items-center justify-center rounded-lg bg-gray-100 p-1 transition-colors ease-in-out md:group-hover:bg-gray-200">
@@ -63,13 +64,15 @@ export default function SearchListItem({
         </div>
       </div>
 
-      <div className="ms-5 flex grow flex-col justify-center text-xs sm:ms-8">
+      <div className="ms-5 flex min-w-0 grow flex-col justify-center text-xs sm:ms-8">
         <h2 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-900 md:mb-3 md:text-base">
           <Icon
             className={`${mediaTypes[item.type].icon} me-2 align-bottom text-2xl text-gray-700`}
             ariaLabel={mediaTypes[item.type].labelText}
           />
-          <span>{item.title}</span>
+          <span className="underline-offset-4 md:group-hover:underline">
+            {item.title}
+          </span>
         </h2>
         <div className="flex flex-col flex-wrap items-start gap-2 sm:mb-3 md:flex-row md:items-center md:gap-3">
           {!!item.authors?.length && (
@@ -84,12 +87,13 @@ export default function SearchListItem({
           )}
           <ul
             lang={currentLocale}
-            className="flex max-h-14 flex-wrap gap-1 overflow-hidden sm:max-h-6"
+            className="flex max-h-14 max-w-full flex-wrap gap-1 overflow-hidden sm:max-h-6"
           >
             {item.categories?.map((category) => (
               <li
                 key={category}
-                className="rounded-lg bg-gray-200 px-2 py-1 text-gray-600"
+                // Long labels are truncated instead of wrapping inside the label.
+                className="max-w-full truncate rounded-lg bg-gray-200 px-2 py-1 text-gray-600"
               >
                 {categories[category]}
               </li>
