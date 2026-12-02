@@ -136,8 +136,6 @@ export default function SearchFilter({
   const activeFilters = enabledFilters.filter(({ value }) => value)
   const clearFilters = () =>
     activeFilters.forEach(({ setValue }) => setValue(""))
-  const clearFiltersClassName =
-    "rounded-sm text-sm text-gray-600 underline-offset-4 hover:text-gray-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500"
 
   return (
     <>
@@ -200,7 +198,8 @@ export default function SearchFilter({
             {/*
               In the sidebar, "Clear all" sits next to the heading. It keeps its
               space while hidden, so selecting the first filter does not shift
-              the options. Narrow layouts clear filters from the chips instead.
+              the options. Narrow layouts only remove filters one by one from the chips,
+              which keeps the chip row short.
             */}
             <div className="@4xl:mb-6 @4xl:flex @4xl:items-baseline @4xl:justify-between @4xl:gap-4">
               <h2 className="sr-only font-bold text-gray-900 @4xl:not-sr-only">
@@ -209,7 +208,7 @@ export default function SearchFilter({
               <button
                 type="button"
                 onClick={clearFilters}
-                className={`hidden @4xl:block ${activeFilters.length > 0 ? "" : "invisible"} ${clearFiltersClassName}`}
+                className={`hidden rounded-sm text-sm text-gray-600 underline-offset-4 hover:text-gray-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500 @4xl:block ${activeFilters.length > 0 ? "" : "invisible"}`}
               >
                 {t("ln.search.clear-filters")}
               </button>
@@ -286,17 +285,6 @@ export default function SearchFilter({
               </li>
             )
           })}
-          {activeFilters.length > 1 && (
-            <li className="flex items-center">
-              <button
-                type="button"
-                onClick={clearFilters}
-                className={clearFiltersClassName}
-              >
-                {t("ln.search.clear-filters")}
-              </button>
-            </li>
-          )}
         </ul>
       )}
     </>
