@@ -120,6 +120,8 @@ export type LightNetTranslationKey =
   | "ln.search.all-types"
   | "ln.search.filters"
   | "ln.search.remove-filter"
+  | "ln.search.show-all"
+  | "ln.search.show-less"
   | "ln.search.no-results"
   | "ln.search.placeholder"
   | "ln.search.title"
