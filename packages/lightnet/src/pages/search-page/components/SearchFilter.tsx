@@ -152,17 +152,20 @@ export default function SearchFilter({
       {enabledFilters.length > 0 && (
         <div
           id={filtersId}
-          className={`mt-3 px-4 [grid-area:filters] @4xl:mt-4 @4xl:block md:px-8 ${filtersExpanded ? "" : "hidden"}`}
+          // In the sidebar this column sticks directly below the fixed header
+          // (`sm:h-20`), where it already starts, so it never moves while the
+          // results scroll; near the footer it scrolls away with the page.
+          className={`mt-3 px-4 [grid-area:filters] @4xl:sticky @4xl:top-20 @4xl:mt-0 @4xl:block @4xl:self-start md:px-8 ${filtersExpanded ? "" : "hidden"}`}
         >
           <div
-            // In the sidebar the panel sticks 3rem below the fixed header
-            // (`sm:h-20`) and is at most as tall as the viewport, minus a 2rem
-            // gap at the bottom. Longer filter lists scroll inside it; near the
-            // footer the panel scrolls away with the page.
-            // -m-1/p-1 leave room for focus rings inside the scroll box.
+            // In the sidebar the panel fills the viewport below the header at
+            // most, so its scrollbar runs from the header to the viewport bottom
+            // (or the footer). Longer filter lists scroll inside it. The space
+            // above and below the filters is padding inside the scroll box.
+            // -mx-1/px-1 leave room for focus rings inside the scroll box.
             // -me-4/pe-4 move the scrollbar into the column gap, so it has room
             // next to the filters without narrowing them.
-            className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:sticky @4xl:top-[7.75rem] @4xl:-m-1 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_9.75rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:p-1 @4xl:pe-4"
+            className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:-mx-1 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_5rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:px-1 @4xl:pb-6 @4xl:pe-4 @4xl:pt-16"
           >
             {/*
               In the sidebar, "Clear all" sits next to the heading. It keeps its
