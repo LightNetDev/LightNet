@@ -59,7 +59,7 @@ export default function RadioList({
         return (
           <label
             key={id}
-            className={`flex items-center gap-3 py-1.5 text-sm ${disabled ? "text-gray-400" : "cursor-pointer text-gray-900"}`}
+            className={`flex items-center gap-3 py-3 text-sm @4xl:py-1.5 ${disabled ? "text-gray-400" : "cursor-pointer text-gray-900"}`}
           >
             <input
               type="radio"
@@ -79,7 +79,7 @@ export default function RadioList({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((isExpanded) => !isExpanded)}
-          className="ms-7 rounded-sm py-1.5 text-sm text-gray-700 underline underline-offset-4 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500"
+          className="ms-7 rounded-sm py-3 text-sm text-gray-700 underline underline-offset-4 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500 @4xl:py-1.5"
         >
           {expanded ? showLessLabel : showAllLabel}
         </button>
