@@ -17,6 +17,17 @@ const matches = (item: FilterItem, filter: Filter, value: string) =>
     ? !!item.categories?.includes(value)
     : item[filter] === value
 
+/** Whether the item matches every filter set in the query, except `ignored`. */
+export const matchesFilters = (
+  item: FilterItem,
+  query: SearchQuery,
+  ignored?: Filter,
+) =>
+  FILTERS.every((filter) => {
+    const value = query[filter]
+    return filter === ignored || !value || matches(item, filter, value)
+  })
+
 const values = (item: FilterItem, filter: Filter) =>
   filter === "category" ? (item.categories ?? []) : [item[filter]]
 
@@ -33,12 +44,9 @@ export function availableFilterOptions(
   // Keep the original options while loading, or if the index could not load.
   if (!items) return options
 
-  const otherFilters = FILTERS.filter(
-    (other) => other !== filter && query[other],
-  )
   const available = new Set<string>()
   for (const item of items) {
-    if (otherFilters.every((other) => matches(item, other, query[other]!))) {
+    if (matchesFilters(item, query, filter)) {
       values(item, filter).forEach((value) => available.add(value))
     }
   }

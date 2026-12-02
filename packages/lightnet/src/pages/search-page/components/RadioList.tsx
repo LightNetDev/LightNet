@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useId, useMemo, useState } from "react"
 
 import type { FilterOption } from "../utils/available-filter-options"
 
@@ -38,8 +38,10 @@ export default function RadioList({
 }: Props) {
   const name = useId()
   const [expanded, setExpanded] = useState(false)
-  const ranked = options.toSorted(
-    (a, b) => (b.itemCount ?? 0) - (a.itemCount ?? 0),
+  // Options and counts are fixed, so they are only ranked once.
+  const ranked = useMemo(
+    () => options.toSorted((a, b) => (b.itemCount ?? 0) - (a.itemCount ?? 0)),
+    [options],
   )
   const collapsible = ranked.length > MAX_EXPANDED_OPTIONS
   // The order stays fixed by item count, but the collapsed rows skip

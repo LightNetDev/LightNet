@@ -6,8 +6,7 @@ import { getContentLanguages } from "../../../content/get-languages"
 import { getMediaItems } from "../../../content/get-media-items"
 import { getUsedMediaTypes } from "../../../content/get-media-types"
 import { prepareI18nConfig } from "../../../i18n/react/prepare-i18n-config"
-import SearchFilterReact from "./SearchFilter.tsx"
-import SearchList from "./SearchList.astro"
+import SearchReact from "./Search.tsx"
 
 interface Props {
   /**
@@ -38,13 +37,20 @@ const categories = (await getUsedCategories(currentLocale, tContentField)).map(
 )
 
 const mediaTypes = (await getUsedMediaTypes(currentLocale, tContentField)).map(
-  ({ id, labelText }) => ({ id, labelText, itemCount: typeCounts[id] }),
+  ({ id, labelText, icon, coverImageStyle }) => ({
+    id,
+    labelText,
+    icon,
+    coverImageStyle,
+    itemCount: typeCounts[id],
+  }),
 )
 
 const languages = (await getContentLanguages(currentLocale, tConfigField)).map(
-  ({ code: id, labelText }) => ({
+  ({ code: id, labelText, direction }) => ({
     id,
     labelText,
+    direction,
     itemCount: languageCounts[id],
   }),
 )
@@ -83,14 +89,18 @@ const i18nConfig = prepareI18nConfig(Astro.locals.i18n, [
   "ln.search.all-types",
   "ln.category",
   "ln.search.all-categories",
+  "ln.search.no-results",
+  "ln.search.no-results-hint",
 ])
 ---
 
 <!--
   The parent container sets the width. Wide containers show the filters in a
   sidebar. Astro islands use `display: contents`, so the elements rendered by
-  SearchFilter are placed directly into the named grid areas below.
+  Search.tsx are placed directly into the named grid areas below.
 -->
+<!-- Loads the search index in parallel with the scripts, instead of after hydration. -->
+<link rel="preload" href="/api/internal/search.json" as="fetch" crossorigin />
 <div class="@container">
   <div
     class:list={[
@@ -104,7 +114,7 @@ const i18nConfig = prepareI18nConfig(Astro.locals.i18n, [
         <slot name="title" />
       </div>
     )}
-    <SearchFilterReact
+    <SearchReact
       client:load
       languages={languages}
       mediaTypes={mediaTypes}
@@ -114,9 +124,7 @@ const i18nConfig = prepareI18nConfig(Astro.locals.i18n, [
       typesFilterEnabled={typesFilterEnabled}
       categoriesFilterEnabled={categoriesFilterEnabled}
       initialLanguage={initialLanguageFilter}
+      resultsClassName={resultsClassName}
     />
-    <div class:list={["min-w-0 [grid-area:results]", resultsClassName]}>
-      <SearchList />
-    </div>
   </div>
 </div>

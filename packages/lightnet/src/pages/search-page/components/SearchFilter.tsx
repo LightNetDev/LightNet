@@ -3,17 +3,22 @@ import SlidersHorizontalIcon from "lucide-react/icons/sliders-horizontal"
 import XIcon from "lucide-react/icons/x"
 import { useId, useMemo, useRef, useState } from "react"
 
-import { createI18n, type I18nConfig } from "../../../i18n/react/i18n-context"
+import { useI18n } from "../../../i18n/react/use-i18n"
+import type { SearchItem } from "../api/search-response"
 import { useDebounce } from "../hooks/use-debounce"
-import { useSearch } from "../hooks/use-search"
-import { useSearchItems } from "../hooks/use-search-items"
-import { useSearchQueryParam } from "../hooks/use-search-query-param"
 import {
   availableFilterOptions,
   type Filter,
   type FilterOption,
 } from "../utils/available-filter-options"
-import { CATEGORY, LANGUAGE, SEARCH, TYPE } from "../utils/search-query"
+import {
+  CATEGORY,
+  LANGUAGE,
+  SEARCH,
+  type SearchQuery,
+  setSearchQueryParam,
+  TYPE,
+} from "../utils/search-query"
 import RadioList from "./RadioList"
 import Select from "./Select"
 
@@ -22,14 +27,18 @@ import Select from "./Select"
 const MAX_LIST_OPTIONS = 20
 
 interface Props {
+  query: SearchQuery
+  /** The search index, undefined while loading. */
+  items: SearchItem[] | undefined
+  /** Number of results, undefined while loading. */
+  resultCount: number | undefined
   categories: FilterOption[]
   mediaTypes: FilterOption[]
   languages: FilterOption[]
-  i18nConfig: I18nConfig
   languageFilterEnabled: boolean
   typesFilterEnabled: boolean
   categoriesFilterEnabled: boolean
-  initialLanguage?: string
+  onClearFilters: () => void
 }
 
 /**
@@ -38,21 +47,18 @@ interface Props {
  * and `chips` defined by Search.astro.
  */
 export default function SearchFilter({
+  query: { search, language, type, category },
+  items,
+  resultCount,
   categories,
   mediaTypes,
   languages,
-  i18nConfig,
   languageFilterEnabled,
   typesFilterEnabled,
   categoriesFilterEnabled,
-  initialLanguage,
+  onClearFilters,
 }: Props) {
-  const { t } = createI18n(i18nConfig)
-  const [search, setSearch] = useSearchQueryParam(SEARCH)
-  const [language, setLanguage] = useSearchQueryParam(LANGUAGE, initialLanguage)
-  const [type, setType] = useSearchQueryParam(TYPE)
-  const [category, setCategory] = useSearchQueryParam(CATEGORY)
-  const { items } = useSearchItems()
+  const { t } = useI18n()
   // Options only depend on the filters, so typing a search does not rescan the index.
   const availableOptions = useMemo(() => {
     const query = { language, type, category }
@@ -62,22 +68,6 @@ export default function SearchFilter({
       category: availableFilterOptions(categories, items, query, CATEGORY),
     }
   }, [items, language, type, category, languages, mediaTypes, categories])
-
-  // The result count on the "Show results" button matches the result list.
-  const searchContext = useMemo(() => {
-    const labels = (options: FilterOption[]) =>
-      Object.fromEntries(options.map(({ id, labelText }) => [id, labelText]))
-    const labelObjects = (options: FilterOption[]) =>
-      Object.fromEntries(
-        options.map(({ id, labelText }) => [id, { labelText }]),
-      )
-    return {
-      categories: labels(categories),
-      mediaTypes: labelObjects(mediaTypes),
-      languages: labelObjects(languages),
-    }
-  }, [categories, mediaTypes, languages])
-  const { results, isLoading } = useSearch(searchContext)
 
   const [filtersExpanded, setFiltersExpanded] = useState(false)
   const filtersId = useId()
@@ -92,7 +82,7 @@ export default function SearchFilter({
   }
   const searchInput = useRef<HTMLInputElement | null>(null)
   const debouncedSetSearch = useDebounce((value: string) => {
-    setSearch(value)
+    setSearchQueryParam(SEARCH, value)
   }, 300)
 
   const filters: {
@@ -111,7 +101,7 @@ export default function SearchFilter({
       allLabel: t("ln.search.all-languages"),
       options: languages,
       value: language,
-      setValue: setLanguage,
+      setValue: (value) => setSearchQueryParam(LANGUAGE, value),
     },
     {
       id: TYPE,
@@ -120,7 +110,7 @@ export default function SearchFilter({
       allLabel: t("ln.search.all-types"),
       options: mediaTypes,
       value: type,
-      setValue: setType,
+      setValue: (value) => setSearchQueryParam(TYPE, value),
     },
     {
       id: CATEGORY,
@@ -129,13 +119,11 @@ export default function SearchFilter({
       allLabel: t("ln.search.all-categories"),
       options: categories,
       value: category,
-      setValue: setCategory,
+      setValue: (value) => setSearchQueryParam(CATEGORY, value),
     },
   ]
   const enabledFilters = filters.filter(({ enabled }) => enabled)
   const activeFilters = enabledFilters.filter(({ value }) => value)
-  const clearFilters = () =>
-    activeFilters.forEach(({ setValue }) => setValue(""))
 
   return (
     <>
@@ -207,7 +195,7 @@ export default function SearchFilter({
               </h2>
               <button
                 type="button"
-                onClick={clearFilters}
+                onClick={onClearFilters}
                 className={`hidden rounded-sm text-sm text-gray-600 underline-offset-4 hover:text-gray-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500 @4xl:block ${activeFilters.length > 0 ? "" : "invisible"}`}
               >
                 {t("ln.search.clear-filters")}
@@ -256,9 +244,9 @@ export default function SearchFilter({
                 onClick={showResults}
                 className="flex w-full items-center justify-center rounded-2xl bg-gray-800 px-6 py-3 font-bold text-gray-100 shadow-sm hover:bg-gray-950 hover:text-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
               >
-                {isLoading
+                {resultCount === undefined
                   ? t("ln.search.show-results")
-                  : `${t("ln.search.show-results")} (${results.length})`}
+                  : `${t("ln.search.show-results")} (${resultCount})`}
               </button>
             </div>
           </div>

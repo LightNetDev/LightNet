@@ -19,7 +19,7 @@ export type TranslatedLanguage = {
 
 interface Props {
   item: SearchItem
-  categories: Record<string, string>
+  categories: Record<string, { labelText: string }>
   languages: Record<string, TranslatedLanguage>
   showLanguage: boolean
   mediaTypes: Record<string, MediaType>
@@ -95,7 +95,7 @@ export default function SearchListItem({
                 // Long labels are truncated instead of wrapping inside the label.
                 className="max-w-full truncate rounded-lg bg-gray-200 px-2 py-1 text-gray-600"
               >
-                {categories[category]}
+                {categories[category]?.labelText}
               </li>
             ))}
           </ul>
