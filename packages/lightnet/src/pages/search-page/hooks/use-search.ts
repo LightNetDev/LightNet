@@ -1,107 +1,72 @@
 import Fuse from "fuse.js"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import type { SearchItem } from "../api/search-response"
-import { observeSearchQuery, type SearchQuery } from "../utils/search-query"
-import { useSearchItems } from "./use-search-items"
+import { matchesFilters } from "../utils/available-filter-options"
+import type { SearchQuery } from "../utils/search-query"
+
+type Labels = Record<string, { labelText: string }>
 
 interface Context {
-  categories: Record<string, string>
-  mediaTypes: Record<string, { labelText: string }>
-  languages: Record<string, { labelText: string }>
+  categories: Labels
+  mediaTypes: Labels
+  languages: Labels
 }
 
-type EnrichedSearchItem = SearchItem & {
-  translatedCategories: string[] | null | undefined
-  translatedType: string
-  translatedLanguage: string
-}
+const SEARCH_KEYS = [
+  { name: "title", weight: 3 },
+  { name: "authors", weight: 2 },
+  { name: "translatedCategories", weight: 2 },
+  { name: "translatedType", weight: 2 },
+  { name: "translatedLanguage", weight: 2 },
+  { name: "description", weight: 1 },
+  { name: "id", weight: 1 },
+]
 
-export function useSearch({ categories, mediaTypes, languages }: Context) {
-  const { items, isLoading } = useSearchItems()
-  const [query, setQuery] = useState<Partial<SearchQuery>>({})
-  useEffect(() => {
-    return observeSearchQuery((newQuery) => {
-      const queryIsUpdated = (
-        ["search", "category", "language", "type"] as const
-      ).find((key) => newQuery[key] !== query[key])
-
-      if (!queryIsUpdated) {
-        return
-      }
-      setQuery(newQuery)
-    })
-  }, [])
-
+/**
+ * Returns the items matching the query. Fuse only ranks the text search.
+ * The filters are exact and applied afterwards, so changing a filter
+ * does not rerun the text search.
+ */
+export function useSearch(
+  items: SearchItem[] | undefined,
+  { search, language, type, category }: SearchQuery,
+  { categories, mediaTypes, languages }: Context,
+): SearchItem[] {
   const fuse = useMemo(() => {
     if (!items) {
       return undefined
     }
-    const enrichedItems: EnrichedSearchItem[] = items.map((item) => ({
+    const enrichedItems = items.map((item) => ({
       ...item,
       translatedCategories: item.categories?.map(
-        (categoryId) => categories[categoryId],
+        (categoryId) => categories[categoryId]?.labelText,
       ),
       translatedType: mediaTypes[item.type].labelText,
       translatedLanguage: languages[item.language].labelText,
     }))
     return new Fuse(enrichedItems, {
-      keys: [
-        { name: "title", weight: 3 },
-        "language",
-        { name: "authors", weight: 2 },
-        { name: "translatedCategories", weight: 2 },
-        { name: "translatedType", weight: 2 },
-        { name: "translatedLanguage", weight: 2 },
-        "description",
-        "type",
-        "categories",
-        "id",
-      ],
+      keys: SEARCH_KEYS,
       useExtendedSearch: true,
       threshold: 0.3,
       ignoreLocation: true,
     })
   }, [items, categories, mediaTypes, languages])
 
-  const results = useMemo(() => {
-    const { language, type, category, search } = query
-    const fuseQuery = []
-    // order is relevant! query will stop evaluation
-    // when condition is not met.
-    if (language) {
-      fuseQuery.push({ language: `=${language}` })
-    }
-    if (type) {
-      fuseQuery.push({ type: `=${type}` })
-    }
-    if (category) {
-      fuseQuery.push({ categories: `=${category}` })
-    }
-    if (search) {
-      fuseQuery.push({
-        $or: [
-          { title: search },
-          { translatedCategories: search },
-          { translatedType: search },
-          { translatedLanguage: search },
-          { description: search },
-          { authors: search },
-          { id: search },
-        ],
-      })
-    }
-
-    if (!fuse || !fuseQuery.length) {
+  const searchMatches = useMemo(() => {
+    if (!fuse || !search) {
       return items ?? []
     }
+    return fuse
+      .search({ $or: SEARCH_KEYS.map(({ name }) => ({ [name]: search })) })
+      .map(({ item }) => item)
+  }, [items, fuse, search])
 
-    return fuse.search({ $and: fuseQuery }).map((fuseItem) => fuseItem.item)
-  }, [query, items, fuse])
-
-  return {
-    query,
-    results,
-    isLoading,
-  }
+  return useMemo(
+    () =>
+      searchMatches.filter((item) =>
+        matchesFilters(item, { language, type, category }),
+      ),
+    [searchMatches, language, type, category],
+  )
 }
