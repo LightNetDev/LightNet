@@ -86,6 +86,12 @@ ln.search.filters: Filters
 # Accessible label for removing an active search filter. {{filter}} is its label and value.
 ln.search.remove-filter: "Remove filter: {{filter}}"
 
+# Button to show all options of a search filter. {{count}} is the number of options.
+ln.search.show-all: "Show all ({{count}})"
+
+# Button to show fewer options of a search filter again.
+ln.search.show-less: Show less
+
 # Filter option to display content in all languages.
 #
 # English: All languages

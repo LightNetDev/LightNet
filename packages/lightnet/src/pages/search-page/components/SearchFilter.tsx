@@ -12,7 +12,12 @@ import {
   type FilterOption,
 } from "../utils/available-filter-options"
 import { CATEGORY, LANGUAGE, SEARCH, TYPE } from "../utils/search-query"
+import RadioList from "./RadioList"
 import Select from "./Select"
+
+// Filters with up to this many options show them as a list, longer ones use a select.
+// Decided on all options, not the available ones, so a filter never switches control.
+const MAX_LIST_OPTIONS = 20
 
 interface Props {
   categories: FilterOption[]
@@ -139,24 +144,40 @@ export default function SearchFilter({
           id={filtersId}
           className={`mt-3 px-4 [grid-area:filters] @4xl:mt-0 @4xl:block md:px-8 ${filtersExpanded ? "" : "hidden"}`}
         >
-          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:sticky @4xl:top-32 @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:p-0">
+          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:sticky @4xl:top-[7.75rem] @4xl:-m-1 @4xl:max-h-[calc(100vh-8.75rem)] @4xl:overflow-y-auto @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:p-1">
             <h2 className="mb-6 hidden font-bold text-gray-900 @4xl:block">
               {t("ln.search.filters")}
             </h2>
             <div className="grid grid-cols-1 gap-4 @xl:grid-cols-3 @4xl:grid-cols-1 @4xl:gap-6">
               {enabledFilters.map(
-                ({ id, label, allLabel, value, setValue }) => (
-                  <Select
-                    key={id}
-                    label={label}
-                    initialValue={value ?? ""}
-                    valueChange={setValue}
-                    options={[
-                      { id: "", labelText: allLabel },
-                      ...availableOptions[id],
-                    ]}
-                  />
-                ),
+                ({ id, label, allLabel, options, value, setValue }) => {
+                  const allOption = { id: "", labelText: allLabel }
+                  return options.length <= MAX_LIST_OPTIONS ? (
+                    <RadioList
+                      key={id}
+                      label={label}
+                      value={value ?? ""}
+                      onChange={setValue}
+                      allOption={allOption}
+                      options={options}
+                      showAllLabel={t("ln.search.show-all", {
+                        count: options.length,
+                      })}
+                      showLessLabel={t("ln.search.show-less")}
+                      availableIds={
+                        new Set(["", ...availableOptions[id].map((o) => o.id)])
+                      }
+                    />
+                  ) : (
+                    <Select
+                      key={id}
+                      label={label}
+                      value={value ?? ""}
+                      onChange={setValue}
+                      options={[allOption, ...availableOptions[id]]}
+                    />
+                  )
+                },
               )}
             </div>
           </div>
