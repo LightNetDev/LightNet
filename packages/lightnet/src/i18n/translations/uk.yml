@@ -11,6 +11,10 @@ ln.next: Наступний
 ln.external-link: Зовнішнє посилання
 ln.search.title: Пошук
 ln.search.placeholder: Пошук медіа
+ln.search.filters: Фільтри
+ln.search.clear-filters: Скинути всі
+ln.search.show-all: Показати всі ({{count}})
+ln.search.show-results: Показати результати
 ln.search.all-languages: Усі мови
 ln.search.all-types: Усі типи
 ln.search.all-categories: Усі категорії
