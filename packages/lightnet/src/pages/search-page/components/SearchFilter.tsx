@@ -1,3 +1,4 @@
+import SearchIcon from "lucide-react/icons/search"
 import SlidersHorizontalIcon from "lucide-react/icons/sliders-horizontal"
 import XIcon from "lucide-react/icons/x"
 import { useId, useMemo, useRef, useState } from "react"
@@ -115,11 +116,16 @@ export default function SearchFilter({
   return (
     <>
       <div className="flex items-stretch gap-2 px-4 [grid-area:search] md:px-8">
-        <label className="flex min-w-0 grow items-center rounded-2xl border border-gray-300 bg-white px-3 py-2 outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300">
+        <label className="flex min-w-0 grow items-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 py-3 outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300">
+          <SearchIcon
+            size={20}
+            className="shrink-0 text-gray-500"
+            aria-hidden="true"
+          />
           <span className="sr-only">{t("ln.search.title")}</span>
           <input
             type="search"
-            className="h-6 min-w-0 grow bg-white text-base leading-6 placeholder-gray-500 focus:outline-none md:text-sm"
+            className="h-6 min-w-0 grow bg-white text-base leading-6 placeholder-gray-500 focus:outline-none"
             name="search"
             ref={searchInput}
             placeholder={t("ln.search.placeholder")}
@@ -135,7 +141,7 @@ export default function SearchFilter({
             aria-expanded={filtersExpanded}
             aria-controls={filtersId}
             onClick={() => setFiltersExpanded((expanded) => !expanded)}
-            className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 aria-expanded:border-gray-400 aria-expanded:bg-gray-100 @4xl:hidden"
+            className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 aria-expanded:border-gray-400 aria-expanded:bg-gray-100 @4xl:hidden"
           >
             <SlidersHorizontalIcon size={20} aria-hidden="true" />
             {t("ln.search.filters")}
@@ -146,7 +152,7 @@ export default function SearchFilter({
       {enabledFilters.length > 0 && (
         <div
           id={filtersId}
-          className={`mt-3 px-4 [grid-area:filters] @4xl:mt-0 @4xl:block md:px-8 ${filtersExpanded ? "" : "hidden"}`}
+          className={`mt-3 px-4 [grid-area:filters] @4xl:mt-4 @4xl:block md:px-8 ${filtersExpanded ? "" : "hidden"}`}
         >
           <div
             // In the sidebar the panel sticks 3rem below the fixed header
