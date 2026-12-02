@@ -34,6 +34,7 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+.playwright-cli/
 
 .pnpm-store
 lightnet-cli.json
