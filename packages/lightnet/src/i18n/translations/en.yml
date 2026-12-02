@@ -86,14 +86,8 @@ ln.search.filters: Filters
 # Button that removes all active search filters.
 ln.search.clear-filters: "Clear all"
 
-# Accessible label for removing an active search filter. {{filter}} is its label and value.
-ln.search.remove-filter: "Remove filter: {{filter}}"
-
 # Button to show all options of a search filter. {{count}} is the number of options.
 ln.search.show-all: "Show all ({{count}})"
-
-# Button to show fewer options of a search filter again.
-ln.search.show-less: Show less
 
 # Button below the search filters on small screens that closes them and shows the results.
 # The number of results is added in brackets after this text, e.g. "Show results (12)".
@@ -122,9 +116,6 @@ ln.search.all-categories: All categories
 # English: No results
 # Used on: https://kuuluu.org/en/media/?language=de&type=book
 ln.search.no-results: No results
-
-# Hint below "No results" on the search page, suggesting how to find media items.
-ln.search.no-results-hint: Try different words or fewer filters.
 
 # Button label to open a media item's main content.
 #
