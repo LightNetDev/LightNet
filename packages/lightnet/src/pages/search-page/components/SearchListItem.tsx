@@ -37,8 +37,8 @@ export default function SearchListItem({
   // The chevron points, and nudges on hover, in the reading direction.
   const chevronDirectionClass =
     direction === "rtl"
-      ? "scale-x-[-1] md:group-hover:-translate-x-1"
-      : "md:group-hover:translate-x-1"
+      ? "scale-x-[-1] motion-safe:md:group-hover:-translate-x-1"
+      : "motion-safe:md:group-hover:translate-x-1"
   return (
     <a
       href={detailsPagePath(currentLocale, {
@@ -59,7 +59,7 @@ export default function SearchListItem({
       <div className="flex h-full w-36 shrink-0 items-center sm:w-40">
         <CoverImageDecorator
           style={coverImageStyle}
-          className="origin-left transition-transform duration-300 ease-out motion-reduce:transition-none md:group-hover:scale-[1.02] rtl:origin-right"
+          className="origin-left transition-transform duration-300 ease-out motion-safe:md:group-hover:scale-[1.02] rtl:origin-right"
         >
           <img
             className={`max-h-40 w-auto max-w-36 object-cover sm:max-w-40 ${coverImageStyle === "video" ? "aspect-video" : ""}`}
@@ -79,7 +79,10 @@ export default function SearchListItem({
             className={`${mediaTypes[item.type].icon} me-2 align-bottom text-2xl text-gray-700`}
             ariaLabel={mediaTypes[item.type].labelText}
           />
-          <span>{item.title}</span>
+          {/* With reduced motion, the underline replaces the cover zoom and chevron nudge. */}
+          <span className="underline-offset-4 motion-reduce:md:group-hover:underline">
+            {item.title}
+          </span>
         </h2>
         <div className="flex flex-col flex-wrap items-start gap-2 sm:mb-3 md:flex-row md:items-center md:gap-3">
           {!!item.authors?.length && (
@@ -119,7 +122,7 @@ export default function SearchListItem({
         </div>
       </div>
       <ChevronRightIcon
-        className={`my-auto me-4 ms-2 hidden shrink-0 text-gray-300 transition duration-300 ease-out motion-reduce:transition-none sm:block md:group-hover:text-primary ${chevronDirectionClass}`}
+        className={`my-auto me-4 ms-2 hidden shrink-0 text-gray-300 transition duration-300 ease-out sm:block md:group-hover:text-primary ${chevronDirectionClass}`}
       />
     </a>
   )
