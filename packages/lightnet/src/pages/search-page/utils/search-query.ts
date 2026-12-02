@@ -47,7 +47,7 @@ export function setSearchQueryParam(
   value: string,
 ) {
   const url = new URL(window.location.href)
-  // Only update when value before and after are different and both are non empty.
+  // A missing parameter counts as empty, so clearing an unset filter is a no-op.
   if (value === (url.searchParams.get(paramName) ?? "")) {
     return
   }

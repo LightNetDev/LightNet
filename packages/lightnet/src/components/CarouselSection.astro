@@ -120,7 +120,6 @@ const iconDirectionClass = direction === "rtl" ? "scale-x-[-1]" : ""
           })
         }
 
-        // start preloading once the carousel enters the viewport
         const observer = new IntersectionObserver(([target]) => {
           if (!target.isIntersecting) {
             return
