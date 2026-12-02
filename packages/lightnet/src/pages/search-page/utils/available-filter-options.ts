@@ -1,49 +1,56 @@
 import type { SearchItem } from "../api/search-response"
 import type { SearchQuery } from "./search-query"
 
-type FilterOption = { id: string; labelText: string }
-type Filter = "language" | "type" | "category"
+export type FilterOption = { id: string; labelText: string }
+export type Filter = "language" | "type" | "category"
+type FilterItem = Pick<SearchItem, "language" | "type" | "categories">
 
-/** Match the other filters so users can still switch the current filter. */
+const fields: Record<
+  Filter,
+  {
+    matches: (item: FilterItem, value: string) => boolean
+    values: (item: FilterItem) => string[]
+  }
+> = {
+  language: {
+    matches: (item, value) => item.language === value,
+    values: (item) => [item.language],
+  },
+  type: {
+    matches: (item, value) => item.type === value,
+    values: (item) => [item.type],
+  },
+  category: {
+    matches: (item, value) => !!item.categories?.includes(value),
+    values: (item) => item.categories ?? [],
+  },
+}
+
+/**
+ * Limit the options of a filter to values matching the other filters.
+ * The filter's own selection is ignored, so users can still switch it.
+ */
 export function availableFilterOptions(
   options: FilterOption[],
-  items: Pick<SearchItem, "language" | "type" | "categories">[] | undefined,
+  items: FilterItem[] | undefined,
   query: SearchQuery,
   filter: Filter,
 ): FilterOption[] {
   // Keep the original options while loading, or if the index could not load.
   if (!items) return options
 
+  const otherFilters = (Object.keys(fields) as Filter[]).filter(
+    (other) => other !== filter && query[other],
+  )
   const available = new Set<string>()
   for (const item of items) {
     if (
-      filter !== "language" &&
-      query.language &&
-      item.language !== query.language
-    )
-      continue
-    if (filter !== "type" && query.type && item.type !== query.type) continue
-    if (
-      filter !== "category" &&
-      query.category &&
-      !item.categories?.includes(query.category)
-    )
-      continue
-
-    if (filter === "category") {
-      item.categories?.forEach((category) => available.add(category))
-    } else {
-      available.add(item[filter])
+      otherFilters.every((other) => fields[other].matches(item, query[other]!))
+    ) {
+      fields[filter].values(item).forEach((value) => available.add(value))
     }
   }
 
-  const selected = query[filter]
-  const result = options.filter(
-    ({ id }) => available.has(id) || id === selected,
-  )
-  // Preserve even unknown URL values, keeping the select consistent with its tag.
-  if (selected && !result.some(({ id }) => id === selected)) {
-    result.push({ id: selected, labelText: selected })
-  }
-  return result
+  // Keep the current selection, even when incompatible, so it can be cleared.
+  return options.filter(({ id }) => available.has(id) || id === query[filter])
 }

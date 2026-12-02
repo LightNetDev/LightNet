@@ -6,12 +6,8 @@ import { getContentLanguages } from "../../../content/get-languages"
 import { getUsedMediaTypes } from "../../../content/get-media-types"
 import { prepareI18nConfig } from "../../../i18n/react/prepare-i18n-config"
 import SearchFilterReact from "./SearchFilter.tsx"
+import SearchList from "./SearchList.astro"
 
-interface Props {
-  sidebar?: boolean
-}
-
-const { sidebar = false } = Astro.props
 const { currentLocale, tConfigField, tContentField } = Astro.locals.i18n
 
 const categories = (await getUsedCategories(currentLocale, tContentField)).map(
@@ -31,6 +27,8 @@ const typesFilterEnabled = mediaTypes.length > 1
 // Not every media item has a category. So it makes
 // sense to have the filter when there is only one category.
 const categoriesFilterEnabled = categories.length > 0
+const filtersEnabled =
+  languageFilterEnabled || typesFilterEnabled || categoriesFilterEnabled
 
 const filterByLocale = !!config.searchPage?.filterByLocale
 let initialLanguageFilter: string | undefined = undefined
@@ -57,17 +55,37 @@ const i18nConfig = prepareI18nConfig(Astro.locals.i18n, [
 ])
 ---
 
-<SearchFilterReact
-  client:load
-  languages={languages}
-  mediaTypes={mediaTypes}
-  categories={categories}
-  i18nConfig={i18nConfig}
-  languageFilterEnabled={languageFilterEnabled}
-  typesFilterEnabled={typesFilterEnabled}
-  categoriesFilterEnabled={categoriesFilterEnabled}
-  initialLanguage={initialLanguageFilter}
-  sidebar={sidebar}
->
-  <slot />
-</SearchFilterReact>
+<!--
+  The parent container sets the width. Wide containers show the filters in a
+  sidebar. Astro islands use `display: contents`, so the elements rendered by
+  SearchFilter are placed directly into the named grid areas below.
+-->
+<div class="@container">
+  <div
+    class:list={[
+      "grid grid-cols-1 [grid-template-areas:'title'_'search'_'filters'_'chips'_'results']",
+      filtersEnabled &&
+        "@4xl:grid-cols-[16rem_minmax(0,1fr)] @4xl:grid-rows-[auto_auto_auto_1fr] @4xl:[grid-template-areas:'filters_title'_'filters_search'_'filters_chips'_'filters_results']",
+    ]}
+  >
+    {Astro.slots.has("title") && (
+      <div class="px-4 [grid-area:title] md:px-8">
+        <slot name="title" />
+      </div>
+    )}
+    <SearchFilterReact
+      client:load
+      languages={languages}
+      mediaTypes={mediaTypes}
+      categories={categories}
+      i18nConfig={i18nConfig}
+      languageFilterEnabled={languageFilterEnabled}
+      typesFilterEnabled={typesFilterEnabled}
+      categoriesFilterEnabled={categoriesFilterEnabled}
+      initialLanguage={initialLanguageFilter}
+    />
+    <div class="mt-6 min-w-0 [grid-area:results] md:mt-8">
+      <SearchList />
+    </div>
+  </div>
+</div>

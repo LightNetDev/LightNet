@@ -1,15 +1,27 @@
 ---
+import SearchIcon from "lucide-react/icons/search"
+
 import Page from "../../layouts/Page.astro"
-import SearchFilter from "./components/SearchFilter.astro"
-import SearchList from "./components/SearchList.astro"
+import Search from "./components/Search.astro"
 
 export { getLocalePaths as getStaticPaths } from "../../i18n/get-locale-paths"
+
+const { t } = Astro.locals.i18n
 ---
 
 <Page>
   <div class="mx-auto mt-8 max-w-screen-xl md:mt-12">
-    <SearchFilter sidebar>
-      <SearchList />
-    </SearchFilter>
+    <Search>
+      <h1
+        slot="title"
+        class="mb-4 flex items-center gap-3 text-balance text-4xl md:mb-6 md:gap-4 md:text-5xl"
+      >
+        <SearchIcon
+          className="size-8 shrink-0 text-gray-500 md:size-10"
+          aria-hidden="true"
+        />
+        {t("ln.search.title")}
+      </h1>
+    </Search>
   </div>
 </Page>
