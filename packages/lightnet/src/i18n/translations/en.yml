@@ -83,6 +83,9 @@ ln.search.placeholder: Search media
 # Button to expand or collapse search filters.
 ln.search.filters: Filters
 
+# Button that removes all active search filters.
+ln.search.clear-filters: "Clear all"
+
 # Accessible label for removing an active search filter. {{filter}} is its label and value.
 ln.search.remove-filter: "Remove filter: {{filter}}"
 

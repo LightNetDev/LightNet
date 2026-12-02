@@ -107,6 +107,10 @@ export default function SearchFilter({
   ]
   const enabledFilters = filters.filter(({ enabled }) => enabled)
   const activeFilters = enabledFilters.filter(({ value }) => value)
+  const clearFilters = () =>
+    activeFilters.forEach(({ setValue }) => setValue(""))
+  const clearFiltersClassName =
+    "rounded-sm text-sm text-gray-600 underline-offset-4 hover:text-gray-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500"
 
   return (
     <>
@@ -131,7 +135,7 @@ export default function SearchFilter({
             aria-expanded={filtersExpanded}
             aria-controls={filtersId}
             onClick={() => setFiltersExpanded((expanded) => !expanded)}
-            className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 @4xl:hidden"
+            className="flex shrink-0 items-center justify-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 aria-expanded:border-gray-400 aria-expanded:bg-gray-100 @4xl:hidden"
           >
             <SlidersHorizontalIcon size={20} aria-hidden="true" />
             {t("ln.search.filters")}
@@ -144,10 +148,33 @@ export default function SearchFilter({
           id={filtersId}
           className={`mt-3 px-4 [grid-area:filters] @4xl:mt-0 @4xl:block md:px-8 ${filtersExpanded ? "" : "hidden"}`}
         >
-          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:sticky @4xl:top-[7.75rem] @4xl:-m-1 @4xl:max-h-[calc(100vh-8.75rem)] @4xl:overflow-y-auto @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:p-1">
-            <h2 className="mb-6 hidden font-bold text-gray-900 @4xl:block">
-              {t("ln.search.filters")}
-            </h2>
+          <div
+            // In the sidebar the panel sticks 3rem below the fixed header
+            // (`sm:h-20`) and is at most as tall as the viewport, minus a 2rem
+            // gap at the bottom. Longer filter lists scroll inside it; near the
+            // footer the panel scrolls away with the page.
+            // -m-1/p-1 leave room for focus rings inside the scroll box.
+            // -me-4/pe-4 move the scrollbar into the column gap, so it has room
+            // next to the filters without narrowing them.
+            className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:sticky @4xl:top-[7.75rem] @4xl:-m-1 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_9.75rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:p-1 @4xl:pe-4"
+          >
+            {/*
+              In the sidebar, "Clear all" sits next to the heading. It keeps its
+              space while hidden, so selecting the first filter does not shift
+              the options. Narrow layouts clear filters from the chips instead.
+            */}
+            <div className="@4xl:mb-6 @4xl:flex @4xl:items-baseline @4xl:justify-between @4xl:gap-4">
+              <h2 className="sr-only font-bold text-gray-900 @4xl:not-sr-only">
+                {t("ln.search.filters")}
+              </h2>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className={`hidden @4xl:block ${activeFilters.length > 0 ? "" : "invisible"} ${clearFiltersClassName}`}
+              >
+                {t("ln.search.clear-filters")}
+              </button>
+            </div>
             <div className="grid grid-cols-1 gap-4 @xl:grid-cols-3 @4xl:grid-cols-1 @4xl:gap-6">
               {enabledFilters.map(
                 ({ id, label, allLabel, options, value, setValue }) => {
@@ -185,7 +212,7 @@ export default function SearchFilter({
       )}
 
       {activeFilters.length > 0 && (
-        <ul className="mx-4 mt-4 flex flex-wrap gap-2 [grid-area:chips] md:mx-8">
+        <ul className="mx-4 mt-4 flex flex-wrap gap-2 [grid-area:chips] @4xl:hidden md:mx-8">
           {activeFilters.map(({ id, label, options, value, setValue }) => {
             const text = `${label}: ${options.find((option) => option.id === value)?.labelText ?? value}`
             return (
@@ -202,6 +229,17 @@ export default function SearchFilter({
               </li>
             )
           })}
+          {activeFilters.length > 1 && (
+            <li className="flex items-center">
+              <button
+                type="button"
+                onClick={clearFilters}
+                className={clearFiltersClassName}
+              >
+                {t("ln.search.clear-filters")}
+              </button>
+            </li>
+          )}
         </ul>
       )}
     </>

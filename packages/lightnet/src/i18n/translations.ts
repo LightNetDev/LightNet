@@ -119,6 +119,7 @@ export type LightNetTranslationKey =
   | "ln.search.all-languages"
   | "ln.search.all-types"
   | "ln.search.filters"
+  | "ln.search.clear-filters"
   | "ln.search.remove-filter"
   | "ln.search.show-all"
   | "ln.search.show-less"
