@@ -114,8 +114,12 @@ test.each(["ltr", "rtl"] as const)(
       for (let x = textStart; x < textStart + 576; x++) {
         const offset = (y * info.width + x) * 3
         const [r, g, b] = data.subarray(offset, offset + 3)
-        if (r < 40 && g < 50 && b < 60) titleRows.add(y)
-        if (r === 75 && g === 85 && b === 99) authorRows.add(y)
+        if (r < 40 && g < 50 && b < 60) {
+          titleRows.add(y)
+        }
+        if (r === 75 && g === 85 && b === 99) {
+          authorRows.add(y)
+        }
       }
     }
     expect(titleRows.size).toBeGreaterThan(0)

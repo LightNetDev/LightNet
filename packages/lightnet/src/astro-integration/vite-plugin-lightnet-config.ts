@@ -30,7 +30,9 @@ export function vitePluginLightnetConfig(
     name: "vite-plugin-lightnet-config",
     resolveId(id): string | undefined {
       const module = VIRTUAL_MODULES.find((m) => m === id)
-      if (module) return `\0${module}`
+      if (module) {
+        return `\0${module}`
+      }
     },
     handleHotUpdate({ file, server }) {
       const srcPath = resolve(fileURLToPath(root), "src/translations/")

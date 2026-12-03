@@ -44,7 +44,9 @@ function getChromaticColor(pixels: Buffer): number[] | undefined {
     greens[bucket] += g * weight
     blues[bucket] += b * weight
     colorfulWeight += weight
-    if (weights[bucket] > weights[largestBucket]) largestBucket = bucket
+    if (weights[bucket] > weights[largestBucket]) {
+      largestBucket = bucket
+    }
   }
 
   // Tiny colorful accents should not determine an otherwise neutral image.
@@ -79,7 +81,9 @@ export async function getImageTint(
   const tintPath = directory && new URL(`${key}.txt`, directory)
   const memoryKey = `${cacheDir?.href ?? ""}:${key}`
   const cached = tints.get(memoryKey)
-  if (cached) return cached
+  if (cached) {
+    return cached
+  }
 
   const tint = (async () => {
     if (tintPath) {
@@ -135,10 +139,14 @@ export async function getImageTint(
     }
     return value
   })()
-  if (tints.size >= 128) tints.delete(tints.keys().next().value!)
+  if (tints.size >= 128) {
+    tints.delete(tints.keys().next().value!)
+  }
   tints.set(memoryKey, tint)
   void tint.catch(() => {
-    if (tints.get(memoryKey) === tint) tints.delete(memoryKey)
+    if (tints.get(memoryKey) === tint) {
+      tints.delete(memoryKey)
+    }
   })
   return tint
 }

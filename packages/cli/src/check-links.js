@@ -454,7 +454,9 @@ async function fetchStatus(url, options) {
         if (reader) {
           while (true) {
             const { done, value } = await reader.read()
-            if (done) break
+            if (done) {
+              break
+            }
             if (value.byteLength > 0) {
               receivedByte = true
               break

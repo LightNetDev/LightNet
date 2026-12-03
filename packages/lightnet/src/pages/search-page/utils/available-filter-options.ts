@@ -40,7 +40,9 @@ export function availableFilterOptions(
   filter: Filter,
 ): FilterOption[] {
   // Keep the original options while loading, or if the index could not load.
-  if (!items) return options
+  if (!items) {
+    return options
+  }
 
   const available = new Set<string>()
   for (const item of items) {

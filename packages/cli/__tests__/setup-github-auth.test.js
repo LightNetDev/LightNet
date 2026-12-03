@@ -325,7 +325,9 @@ describe("setupGithubAuth", () => {
     const openedUrls = []
     const openUrl = async (url) => {
       openedUrls.push(url)
-      if (!url.startsWith("http://127.0.0.1")) return
+      if (!url.startsWith("http://127.0.0.1")) {
+        return
+      }
       const page = await (await fetch(url)).text()
       const action = page.match(/action="([^"]+)"/)[1]
       const state = new URL(action.replaceAll("&amp;", "&")).searchParams.get(
