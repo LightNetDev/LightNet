@@ -158,11 +158,11 @@ export default function SearchFilter({
           <div
             // In the sidebar, long filter lists scroll inside this panel. Its
             // spacing is padding, so the scrollbar spans from the header down.
-            // -mx-2/px-2 keep focus rings and the set filter highlight from being
-            // clipped by the scroll box.
+            // -mx-3/px-3 keep focus rings, the set filter highlight, and the wider
+            // search input from being clipped by the scroll box.
             // -me-4/pe-4 move the scrollbar into the column gap instead of
             // narrowing the filters.
-            className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:-mx-2 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_5rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:px-2 @4xl:pb-6 @4xl:pe-4 @4xl:pt-6"
+            className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:-mx-3 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_5rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:px-3 @4xl:pb-6 @4xl:pe-4 @4xl:pt-6"
           >
             {/*
               "Clear all" is invisible rather than removed, so selecting the first
