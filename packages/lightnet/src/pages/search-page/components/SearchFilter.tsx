@@ -170,7 +170,7 @@ export default function SearchFilter({
           id={filtersId}
           // `top-20` matches the fixed header (`sm:h-20`), where the sidebar
           // already starts, so it stays still while the results scroll.
-          className={`mt-3 px-4 [grid-area:filters] @4xl:sticky @4xl:top-20 @4xl:mt-0 @4xl:block @4xl:self-start md:px-8 ${filtersExpanded ? "" : "hidden"}`}
+          className={`mt-3 px-4 [grid-area:filters] @4xl:sticky @4xl:top-20 @4xl:mt-0 @4xl:block @4xl:self-start md:px-8 @4xl:!pe-12 ${filtersExpanded ? "" : "hidden"}`}
         >
           <div
             // In the sidebar, long filter lists scroll inside this panel. Its
