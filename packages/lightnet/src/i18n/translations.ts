@@ -122,7 +122,6 @@ export type LightNetTranslationKey =
   | "ln.search.clear-filters"
   | "ln.search.show-all"
   | "ln.search.show-less"
-  | "ln.search.show-results"
   | "ln.search.no-results"
   | "ln.search.placeholder"
   | "ln.search.results"

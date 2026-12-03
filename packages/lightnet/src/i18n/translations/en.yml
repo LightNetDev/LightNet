@@ -93,11 +93,8 @@ ln.search.show-all: Show all
 # Button to show fewer options of a search filter again.
 ln.search.show-less: Show less
 
-# Button below the search filters on small screens that closes them and shows the results.
-# The number of results is added in brackets after this text, e.g. "Show results (12)".
-ln.search.show-results: Show results
-
 # Heading above the search results, next to the search filters on large screens.
+# On small screens, the button below the search filters that closes them and shows the results.
 # The number of results is added in brackets after this text, e.g. "Results (12)".
 ln.search.results: Results
 

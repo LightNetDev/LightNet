@@ -231,8 +231,8 @@ export default function SearchFilter({
                 className="flex w-full items-center justify-center rounded-2xl bg-gray-800 px-6 py-3 font-bold text-gray-100 shadow-sm hover:bg-gray-950 hover:text-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
               >
                 {resultCount === undefined
-                  ? t("ln.search.show-results")
-                  : `${t("ln.search.show-results")} (${resultCount})`}
+                  ? t("ln.search.results")
+                  : `${t("ln.search.results")} (${resultCount})`}
               </button>
             </div>
           </div>
