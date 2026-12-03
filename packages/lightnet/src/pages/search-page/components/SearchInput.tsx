@@ -10,7 +10,6 @@ type Props = {
   placeholder: string
   /** The search from the url. */
   value: string | undefined
-  /** Compact inputs show their label, like the other filters in the sidebar. */
   compact?: boolean
   className?: string
 }
@@ -51,15 +50,7 @@ export default function SearchInput({
 
   return (
     <label className={`block min-w-0 ${className}`}>
-      <span
-        className={
-          compact
-            ? "mb-2 block text-xs font-bold uppercase text-gray-600"
-            : "sr-only"
-        }
-      >
-        {label}
-      </span>
+      <span className="sr-only">{label}</span>
       <div
         className={`flex items-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300 ${compact ? "py-2" : "py-3"}`}
       >
