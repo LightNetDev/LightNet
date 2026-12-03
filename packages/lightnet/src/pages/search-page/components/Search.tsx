@@ -87,7 +87,7 @@ export default function Search({
       <div className={`min-w-0 [grid-area:results] ${resultsClassName}`}>
         {filtersEnabled && (
           // Lines up with the "Filters" heading of the sidebar. Narrow layouts
-          // show the count on the "Show results" button instead.
+          // show the count on the "Results" button instead.
           <h2 className="hidden px-4 pt-16 font-bold text-gray-900 @4xl:block md:px-8">
             {isLoading
               ? i18n.t("ln.search.results")
