@@ -67,7 +67,7 @@ export default function SearchListItem({
 
       {/* Clips here rather than on the row, so the cover outline is not cut off. */}
       <div className="ms-5 flex min-w-0 grow flex-col justify-center overflow-hidden text-xs sm:ms-8">
-        <h2 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-900 md:mb-3 md:text-base">
+        <h2 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-900 md:text-base">
           <Icon
             className={`${mediaTypes[item.type].icon} me-2 align-bottom text-2xl text-gray-700`}
             ariaLabel={mediaTypes[item.type].labelText}
