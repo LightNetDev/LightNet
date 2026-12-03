@@ -34,13 +34,14 @@ export default function SearchListItem({
 }: Props) {
   const { currentLocale } = useI18n()
   const coverImageStyle = mediaTypes[item.type].coverImageStyle
+  const authors = item.authors?.join(", ")
   return (
     <a
       href={detailsPagePath(currentLocale, {
         id: item.id,
       })}
       lang={item.language}
-      className="group flex h-52 py-2"
+      className="group flex h-36 py-2 sm:h-52"
     >
       {/*
         Covers vary in aspect ratio, so a fixed-width column, wide enough for
@@ -48,13 +49,13 @@ export default function SearchListItem({
         every row. Rows get no hover background, which would touch the search
         field; the cover outline matches the media gallery instead.
       */}
-      <div className="flex h-full w-36 shrink-0 items-center sm:w-40">
+      <div className="flex h-full w-28 shrink-0 items-center justify-center sm:w-40">
         <CoverImageDecorator
           style={coverImageStyle}
           className="outline-2 outline-gray-400 transition-all duration-75 ease-in-out sm:group-hover:outline"
         >
           <img
-            className={`max-h-40 w-auto max-w-36 object-cover sm:max-w-40 ${coverImageStyle === "video" ? "aspect-video" : ""}`}
+            className={`max-h-28 w-auto max-w-28 object-cover sm:max-h-40 sm:max-w-40 ${coverImageStyle === "video" ? "aspect-video" : ""}`}
             src={item.image.src}
             width={item.image.width}
             height={item.image.height}
@@ -77,19 +78,22 @@ export default function SearchListItem({
           </span>
         </h2>
         <div className="flex flex-col flex-wrap items-start gap-2 sm:mb-3 md:flex-row md:items-center md:gap-3">
-          {!!item.authors?.length && (
+          {(authors || showLanguage) && (
+            // Isolating authors and language keeps them in reading order when
+            // both are written in the other direction than the page.
             <p className="mb-1 line-clamp-2 text-gray-600 sm:line-clamp-1 md:mb-0 md:text-sm">
-              {item.authors.join(", ")}
+              {authors && <bdi>{authors}</bdi>}
+              {authors && showLanguage && " · "}
+              {showLanguage && (
+                <bdi lang={currentLocale}>
+                  {languages[item.language].labelText}
+                </bdi>
+              )}
             </p>
-          )}
-          {showLanguage && (
-            <span className="rounded-lg border border-gray-300 px-2 py-1 text-gray-500">
-              {languages[item.language].labelText}
-            </span>
           )}
           <ul
             lang={currentLocale}
-            className="flex max-h-14 max-w-full flex-wrap gap-1 overflow-hidden sm:max-h-6"
+            className="flex max-h-6 max-w-full flex-wrap gap-1 overflow-hidden"
           >
             {item.categories?.map((category) => (
               <li

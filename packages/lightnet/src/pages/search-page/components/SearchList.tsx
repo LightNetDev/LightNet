@@ -2,9 +2,11 @@ import { useWindowVirtualizer } from "@tanstack/react-virtual"
 import {
   type RefObject,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react"
 
 import { useI18n } from "../../../i18n/react/use-i18n"
@@ -45,14 +47,16 @@ export default function SearchList({
     [results],
   )
 
+  const rowHeight = useRowHeight()
   const virtualizer = useWindowVirtualizer({
     count: results.length,
-    // Must match the fixed row height (h-52) in SearchListItem and LoadingSkeleton.
-    estimateSize: () => 208,
+    estimateSize: () => rowHeight,
     getItemKey,
     overscan: 2,
     scrollMargin,
   })
+  // The virtualizer caches row sizes, so a new breakpoint needs a re-measure.
+  useEffect(() => virtualizer.measure(), [virtualizer, rowHeight])
 
   return (
     <>
@@ -130,4 +134,23 @@ function useListOffset(listRef: RefObject<HTMLElement | null>) {
     return () => observer.disconnect()
   }, [listRef])
   return offset
+}
+
+// Must match the fixed row heights (h-36 sm:h-52) in SearchListItem and LoadingSkeleton.
+const SM_QUERY = "(min-width: 640px)"
+const ROW_HEIGHT = 144
+const SM_ROW_HEIGHT = 208
+
+function useRowHeight() {
+  const isSm = useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(SM_QUERY)
+      query.addEventListener("change", onChange)
+      return () => query.removeEventListener("change", onChange)
+    },
+    () => window.matchMedia(SM_QUERY).matches,
+    // The server renders the loading skeleton, which sizes itself with css.
+    () => true,
+  )
+  return isSm ? SM_ROW_HEIGHT : ROW_HEIGHT
 }
