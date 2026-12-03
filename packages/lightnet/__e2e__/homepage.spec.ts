@@ -57,7 +57,10 @@ test("Should navigate to search page from main menu", async ({
   await page.getByRole("navigation").getByText("Search").click()
 
   await expect(page).toHaveURL(ln.resolveURL("/en/media/"))
-  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible()
+  // The title is visually hidden next to the filter sidebar, so only check it exists.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Search" }),
+  ).toBeAttached()
 })
 
 test("Should switch languages", async ({ page, lightnet }) => {
