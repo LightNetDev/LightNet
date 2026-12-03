@@ -23,7 +23,8 @@ ln.search.clear-filters: Alle zurücksetzen
 ln.search.filters: Filter
 ln.search.no-results: Keine Ergebnisse
 ln.search.placeholder: Suche Medien
-ln.search.show-all: Alle anzeigen ({{count}})
+ln.search.results: Ergebnisse
+ln.search.show-all: Alle anzeigen
 ln.search.show-less: Weniger anzeigen
 ln.search.show-results: Ergebnisse anzeigen
 ln.search.title: Suche

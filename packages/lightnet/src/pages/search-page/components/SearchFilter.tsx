@@ -202,9 +202,7 @@ export default function SearchFilter({
                       onChange={setValue}
                       allOption={allOption}
                       options={options}
-                      showAllLabel={t("ln.search.show-all", {
-                        count: options.length,
-                      })}
+                      showAllLabel={`${t("ln.search.show-all")} (${options.length})`}
                       showLessLabel={t("ln.search.show-less")}
                       availableIds={
                         new Set(["", ...availableOptions[id].map((o) => o.id)])
