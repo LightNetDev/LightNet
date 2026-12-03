@@ -11,6 +11,11 @@ ln.next: পরবর্তী
 ln.external-link: বহিরাগত লিঙ্ক
 ln.search.title: অনুসন্ধান
 ln.search.placeholder: মিডিয়া অনুসন্ধান করুন
+ln.search.results: ফলাফল
+ln.search.filters: ফিল্টার
+ln.search.clear-filters: সব মুছুন
+ln.search.show-all: সব দেখুন
+ln.search.show-less: কম দেখুন
 ln.search.all-languages: সকল ভাষা
 ln.search.all-types: সকল ধরন
 ln.search.all-categories: সকল বিভাগ

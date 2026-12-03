@@ -8,9 +8,7 @@ import { localizePath } from "../../../utils/paths"
 
 function getWidth(logo: ImageMetadata) {
   const size = config.logo?.size ?? 28
-  // Calculate width to use for the logo.
-  // This based on the size that should measure the shorter side
-  // of the image
+  // `size` sets the shorter side, so wide logos are not shrunk to fit it.
   return Math.floor(size * Math.max(1, logo.width / logo.height))
 }
 

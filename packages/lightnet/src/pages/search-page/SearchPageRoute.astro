@@ -1,21 +1,21 @@
 ---
 import Page from "../../layouts/Page.astro"
-import SearchFilter from "./components/SearchFilter.astro"
-import SearchList from "./components/SearchList.astro"
+import Search from "./components/Search.astro"
 
 export { getLocalePaths as getStaticPaths } from "../../i18n/get-locale-paths"
 
 const { t } = Astro.locals.i18n
 ---
 
-<Page>
-  <div class="mx-auto max-w-screen-md">
-    <div class="px-4 md:px-8">
-      <h1 class="mb-4 mt-8 text-balance text-4xl md:mb-8 md:mt-12 md:text-5xl">
+<Page mainClass="!pb-0">
+  <div class="mx-auto max-w-screen-xl">
+    <Search resultsClassName="pb-8 sm:pb-12">
+      <h1
+        slot="title"
+        class="mb-4 text-balance text-3xl md:mb-6 md:text-4xl @4xl:!mb-6 @4xl:!text-3xl"
+      >
         {t("ln.search.title")}
       </h1>
-      <SearchFilter />
-    </div>
-    <SearchList />
+    </Search>
   </div>
 </Page>

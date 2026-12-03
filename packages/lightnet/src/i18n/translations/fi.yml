@@ -11,6 +11,11 @@ ln.next: Seuraava
 ln.external-link: Ulkoinen linkki
 ln.search.title: Haku
 ln.search.placeholder: Hae mediaa
+ln.search.results: Tulokset
+ln.search.filters: Suodattimet
+ln.search.clear-filters: Tyhjennä kaikki
+ln.search.show-all: Näytä kaikki
+ln.search.show-less: Näytä vähemmän
 ln.search.all-languages: Kaikki kielet
 ln.search.all-types: Kaikki mediatyypit
 ln.search.all-categories: Kaikki kategoriat

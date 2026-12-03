@@ -11,16 +11,16 @@ export default function LoadingSkeleton() {
       {Array.from({ length: 8 }, (_, index) => (
         <li
           key={index}
-          className="flex h-52 animate-pulse items-center overflow-hidden py-2 sm:h-64"
+          className="flex h-36 animate-pulse items-center overflow-hidden py-2 sm:h-52"
         >
-          <div className="h-36 w-36 shrink-0 rounded-md bg-gray-200"></div>
-          <div className="ms-5 flex grow flex-col gap-3">
+          <div className="size-28 shrink-0 rounded-lg bg-gray-200 sm:size-40"></div>
+          <div className="ms-5 flex grow flex-col gap-3 sm:ms-10">
             <div className="h-4 w-1/2 rounded-md bg-gray-200 md:h-6"></div>
             <div className="h-4 w-3/4 rounded-md bg-gray-200 md:h-6"></div>
             <div className="h-4 w-5/6 rounded-md bg-gray-200 md:h-6"></div>
           </div>
           <ChevronRightIcon
-            className={`my-auto me-4 ms-2 hidden shrink-0 text-gray-300 sm:block ${iconDirectionClass}`}
+            className={`my-auto -me-2 ms-2 hidden shrink-0 text-gray-300 sm:block ${iconDirectionClass}`}
           />
         </li>
       ))}

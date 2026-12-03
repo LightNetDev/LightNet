@@ -508,7 +508,6 @@ function parseScopes(rawScope) {
 
   if (values.length === 0) {
     throw new CliError(
-      // intentionally kept as a CLI-facing validation error
       'Expected "--scope" to include at least one of "content-files" or "images".',
     )
   }

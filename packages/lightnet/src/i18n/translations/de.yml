@@ -19,8 +19,13 @@ ln.home.title: Startseite
 ln.search.all-categories: Alle Kategorien
 ln.search.all-languages: Alle Sprachen
 ln.search.all-types: Alle Typen
+ln.search.clear-filters: Alle zurücksetzen
+ln.search.filters: Filter
 ln.search.no-results: Keine Ergebnisse
 ln.search.placeholder: Suche Medien
+ln.search.results: Ergebnisse
+ln.search.show-all: Alle anzeigen
+ln.search.show-less: Weniger anzeigen
 ln.search.title: Suche
 ln.share.url-copied-to-clipboard: Link in die Zwischenablage kopiert
 ln.footer.powered-by-lightnet: Ermöglicht durch LightNet

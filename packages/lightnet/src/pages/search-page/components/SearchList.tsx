@@ -1,12 +1,16 @@
 import { useWindowVirtualizer } from "@tanstack/react-virtual"
-import { useCallback, useEffect, useRef, useState } from "react"
-
 import {
-  createI18n,
-  type I18nConfig,
-  I18nContext,
-} from "../../../i18n/react/i18n-context"
-import { useSearch } from "../hooks/use-search"
+  type RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
+
+import { useI18n } from "../../../i18n/react/use-i18n"
+import type { SearchItem } from "../api/search-response"
 import LoadingSkeleton from "./LoadingSkeleton"
 import SearchListItem, {
   type MediaType,
@@ -14,63 +18,48 @@ import SearchListItem, {
 } from "./SearchListItem"
 
 interface Props {
-  i18nConfig: I18nConfig
-  categories: Record<string, string>
+  results: SearchItem[]
+  isLoading: boolean
+  categories: Record<string, { labelText: string }>
   languages: Record<string, TranslatedLanguage>
-  showLanguage: boolean
   mediaTypes: Record<string, MediaType>
-  mediaItemsTotal: number
+  showLanguage: boolean
+  /** With no results, the search and filters are the likely cause, so they can be cleared here. */
+  hasQuery: boolean
+  onClearAll: () => void
 }
 
 export default function SearchList({
+  results,
+  isLoading,
   categories,
-  i18nConfig,
   languages,
-  showLanguage,
   mediaTypes,
-  mediaItemsTotal,
+  showLanguage,
+  hasQuery,
+  onClearAll,
 }: Props) {
+  const { t } = useI18n()
   const listRef = useRef<HTMLDivElement | null>(null)
-  const [rowHeight, setRowHeight] = useState(256)
-  const { results, isLoading } = useSearch({
-    categories,
-    languages,
-    mediaTypes,
-  })
-  const count = isLoading ? mediaItemsTotal : results.length
+  const scrollMargin = useListOffset(listRef)
   const getItemKey = useCallback(
-    (index: number) => (isLoading ? index : results[index].id),
-    [isLoading, results],
+    (index: number) => results[index].id,
+    [results],
   )
 
+  const rowHeight = useRowHeight()
   const virtualizer = useWindowVirtualizer({
-    count,
+    count: results.length,
     estimateSize: () => rowHeight,
     getItemKey,
     overscan: 2,
-    scrollMargin: listRef.current?.offsetTop ?? 0,
+    scrollMargin,
   })
-
-  useEffect(() => {
-    const updateRowHeight = () => {
-      // This is the fixed row heights that have a responsive breakpoint
-      // If you update here, also update the initial height
-      const newRowHeight = window.matchMedia("(min-width: 640px)").matches
-        ? 256
-        : 208
-      setRowHeight(newRowHeight)
-    }
-    const observer = new ResizeObserver(() => updateRowHeight())
-    observer.observe(document.body)
-    updateRowHeight()
-    return () => {
-      observer.disconnect()
-    }
-  }, [])
-  const i18n = createI18n(i18nConfig)
+  // The virtualizer caches row sizes, so a new breakpoint needs a re-measure.
+  useEffect(() => virtualizer.measure(), [virtualizer, rowHeight])
 
   return (
-    <I18nContext.Provider value={i18n}>
+    <>
       <div ref={listRef} className="px-4 md:px-8">
         {isLoading ? (
           <LoadingSkeleton />
@@ -108,10 +97,60 @@ export default function SearchList({
         )}
       </div>
       {!results.length && !isLoading && (
-        <div className="mt-24 text-center font-bold text-gray-500">
-          {i18n.t("ln.search.no-results")}
+        <div className="mt-24 flex flex-col items-center px-4 text-center">
+          <p className="font-bold text-gray-700">{t("ln.search.no-results")}</p>
+          {hasQuery && (
+            <button
+              type="button"
+              onClick={onClearAll}
+              className="mt-6 rounded-2xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
+            >
+              {t("ln.search.clear-filters")}
+            </button>
+          )}
         </div>
       )}
-    </I18nContext.Provider>
+    </>
   )
+}
+
+/**
+ * Distance from the top of the document to the list. Content above the list
+ * (filter panel, chips) can change height without re-rendering the list, so
+ * re-measure whenever the page resizes.
+ */
+function useListOffset(listRef: RefObject<HTMLElement | null>) {
+  const [offset, setOffset] = useState(0)
+  useLayoutEffect(() => {
+    const measure = () => {
+      const list = listRef.current
+      if (list) {
+        setOffset(list.getBoundingClientRect().top + window.scrollY)
+      }
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(document.body)
+    return () => observer.disconnect()
+  }, [listRef])
+  return offset
+}
+
+// Must match the fixed row heights (h-36 sm:h-52) in SearchListItem and LoadingSkeleton.
+const SM_QUERY = "(min-width: 640px)"
+const ROW_HEIGHT = 144
+const SM_ROW_HEIGHT = 208
+
+function useRowHeight() {
+  const isSm = useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(SM_QUERY)
+      query.addEventListener("change", onChange)
+      return () => query.removeEventListener("change", onChange)
+    },
+    () => window.matchMedia(SM_QUERY).matches,
+    // The server renders the loading skeleton, which sizes itself with css.
+    () => true,
+  )
+  return isSm ? SM_ROW_HEIGHT : ROW_HEIGHT
 }
