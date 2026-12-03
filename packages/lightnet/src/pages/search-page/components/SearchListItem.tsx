@@ -49,7 +49,7 @@ export default function SearchListItem({
         every row. Rows get no hover background, which would touch the search
         field; the cover outline matches the media gallery instead.
       */}
-      <div className="flex h-full w-28 shrink-0 items-center justify-center sm:w-40">
+      <div className="flex h-full w-28 shrink-0 items-center justify-end sm:w-40">
         <CoverImageDecorator
           style={coverImageStyle}
           className="outline-2 outline-gray-400 transition-all duration-75 ease-in-out sm:group-hover:outline"
@@ -67,7 +67,7 @@ export default function SearchListItem({
       </div>
 
       {/* Clips here rather than on the row, so the cover outline is not cut off. */}
-      <div className="ms-5 flex min-w-0 grow flex-col justify-center overflow-hidden text-xs sm:ms-8">
+      <div className="ms-5 flex min-w-0 grow flex-col justify-center overflow-hidden text-xs sm:ms-10">
         <h2 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-900 md:text-base">
           <Icon
             className={`${mediaTypes[item.type].icon} me-2 align-bottom text-2xl text-gray-700`}
