@@ -19,7 +19,7 @@ interface Props {
 const { resultsClassName } = Astro.props
 const { currentLocale, tConfigField, tContentField } = Astro.locals.i18n
 
-// Item counts rank the options of filters shown as lists, most used first.
+// Item counts pick the most used options shown by collapsed filter lists.
 const mediaItems = await getMediaItems()
 const countItems = (ids: string[]) => {
   const counts: Record<string, number> = {}
