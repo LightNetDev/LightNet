@@ -87,7 +87,7 @@ const i18nConfig = prepareI18nConfig(Astro.locals.i18n, [
     class:list={[
       "grid grid-cols-1 [grid-template-areas:'title'_'search'_'filters'_'chips'_'results']",
       filtersEnabled &&
-        "@4xl:grid-cols-[17rem_minmax(0,1fr)] @4xl:grid-rows-[auto_auto_auto_1fr] @4xl:[grid-template-areas:'filters_title'_'filters_search'_'filters_chips'_'filters_results']",
+        "@4xl:grid-cols-[17rem_minmax(0,1fr)] @6xl:grid-cols-[19rem_minmax(0,1fr)] @4xl:grid-rows-[auto_auto_auto_1fr] @4xl:[grid-template-areas:'filters_title'_'filters_search'_'filters_chips'_'filters_results']",
     ]}
   >
     {Astro.slots.has("title") && (
