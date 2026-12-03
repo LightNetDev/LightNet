@@ -14,6 +14,7 @@ ln.search.placeholder: মিডিয়া অনুসন্ধান কর�
 ln.search.filters: ফিল্টার
 ln.search.clear-filters: সব মুছুন
 ln.search.show-all: সব দেখুন ({{count}})
+ln.search.show-less: কম দেখুন
 ln.search.show-results: ফলাফল দেখুন
 ln.search.all-languages: সকল ভাষা
 ln.search.all-types: সকল ধরন
