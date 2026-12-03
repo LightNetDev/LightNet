@@ -46,10 +46,13 @@ export default function SearchListItem({
       {/*
         Covers vary in aspect ratio, so a fixed-width column, wide enough for
         landscape video thumbnails, keeps text starting at the same place in
-        every row. Rows get no hover background, which would touch the search
-        field; the cover outline matches the media gallery instead.
+        every row. On small screens covers sit on the page edge, the strongest
+        line there, so narrow book covers do not look indented. From sm they sit
+        next to the text instead, which is far enough away that a book cover on
+        the edge would look detached. Rows get no hover background, which would
+        touch the search field; the cover outline matches the media gallery.
       */}
-      <div className="flex h-full w-28 shrink-0 items-center justify-end sm:w-40">
+      <div className="flex h-full w-28 shrink-0 items-center justify-start sm:w-40 sm:justify-end">
         <CoverImageDecorator
           style={coverImageStyle}
           className="outline-2 outline-gray-400 transition-all duration-75 ease-in-out sm:group-hover:outline"
