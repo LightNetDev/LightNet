@@ -10,11 +10,9 @@ test("Search should have heading section and URL", async ({
 
   await page.getByLabel("Search").click()
   await expect(page).toHaveURL(ln.resolveURL("/en/media/"))
-  // Next to the filter sidebar, the results count replaces the visible title,
-  // but the title stays the page heading for assistive technology.
   await expect(
     page.getByRole("heading", { level: 1, name: "Search" }),
-  ).toBeAttached()
+  ).toBeVisible()
   await expect(page.getByRole("heading", { name: /^Results/ })).toBeVisible()
 })
 

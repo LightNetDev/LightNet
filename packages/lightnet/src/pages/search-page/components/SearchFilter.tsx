@@ -153,7 +153,7 @@ export default function SearchFilter({
           id={filtersId}
           // `top-20` matches the fixed header (`sm:h-20`), where the sidebar
           // already starts, so it stays still while the results scroll.
-          className={`mt-3 px-4 [grid-area:filters] @4xl:sticky @4xl:top-20 @4xl:mt-0 @4xl:block @4xl:self-start @4xl:!pe-12 md:px-8 ${filtersExpanded ? "" : "hidden"}`}
+          className={`mt-3 px-4 [grid-area:filters] @4xl:sticky @4xl:top-20 @4xl:-mt-4 @4xl:block @4xl:self-start @4xl:!pe-12 md:px-8 ${filtersExpanded ? "" : "hidden"}`}
         >
           <div
             // In the sidebar, long filter lists scroll inside this panel. Its
@@ -162,7 +162,7 @@ export default function SearchFilter({
             // clipped by the scroll box.
             // -me-4/pe-4 move the scrollbar into the column gap instead of
             // narrowing the filters.
-            className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:-mx-2 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_5rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:px-2 @4xl:pb-6 @4xl:pe-4 @4xl:pt-16"
+            className="rounded-2xl border border-gray-200 bg-gray-50 p-4 @4xl:-mx-2 @4xl:-me-4 @4xl:max-h-[calc(100dvh_-_5rem)] @4xl:overflow-y-auto @4xl:overscroll-y-contain @4xl:rounded-none @4xl:border-0 @4xl:bg-transparent @4xl:px-2 @4xl:pb-6 @4xl:pe-4 @4xl:pt-6"
           >
             {/*
               "Clear all" is invisible rather than removed, so selecting the first
