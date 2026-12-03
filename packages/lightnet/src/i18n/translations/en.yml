@@ -89,6 +89,9 @@ ln.search.clear-filters: "Clear all"
 # Button to show all options of a search filter. {{count}} is the number of options.
 ln.search.show-all: "Show all ({{count}})"
 
+# Button to show fewer options of a search filter again.
+ln.search.show-less: Show less
+
 # Button below the search filters on small screens that closes them and shows the results.
 # The number of results is added in brackets after this text, e.g. "Show results (12)".
 ln.search.show-results: Show results

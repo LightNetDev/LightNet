@@ -1,8 +1,8 @@
-import { useId, useMemo, useState } from "react"
+import { useId, useState } from "react"
 
 import type { FilterOption } from "../utils/available-filter-options"
 
-// Lists with more options than this are collapsed to the most used ones.
+// Lists with more options than this are collapsed.
 const MAX_EXPANDED_OPTIONS = 5
 const COLLAPSED_OPTIONS = 4
 
@@ -20,11 +20,13 @@ type Props = {
    */
   availableIds: Set<string>
   showAllLabel: string
+  showLessLabel: string
 }
 
 /**
  * Shows filter options directly instead of in a select, alphabetically.
- * Long lists show the most used options until the user expands them.
+ * Long lists show the first options the user can choose until the user
+ * expands them.
  */
 export default function RadioList({
   label,
@@ -34,31 +36,26 @@ export default function RadioList({
   options,
   availableIds,
   showAllLabel,
+  showLessLabel,
 }: Props) {
   const name = useId()
   const [expanded, setExpanded] = useState(false)
-  // Options and counts are fixed, so they are only ranked once.
-  const ranked = useMemo(
-    () => options.toSorted((a, b) => (b.itemCount ?? 0) - (a.itemCount ?? 0)),
-    [options],
-  )
   const collapsible = options.length > MAX_EXPANDED_OPTIONS
-  // Collapsed rows skip disabled options, so they show the most used options
-  // the user can choose.
-  const selectable = ranked.filter(
+  // Collapsed rows skip disabled options, so they show options the user can
+  // choose.
+  const selectable = options.filter(
     ({ id }) => id === value || availableIds.has(id),
   )
   let collapsed = selectable.slice(0, COLLAPSED_OPTIONS)
   // Keep the selected option visible, so the list shows what is filtered.
-  const selected = ranked.find(({ id }) => id === value)
+  const selected = selectable.find(({ id }) => id === value)
   if (selected && !collapsed.includes(selected)) {
     collapsed = [...collapsed.slice(0, COLLAPSED_OPTIONS - 1), selected]
   }
   const visible = collapsible && !expanded ? collapsed : options
-  // "Show all" is only offered when it adds options the user can choose. Once
-  // expanded, the list stays expanded, which saves a "Show less" translation.
+  // "Show all" is only offered when it adds options the user can choose.
   const showToggle =
-    collapsible && !expanded && selectable.length > collapsed.length
+    collapsible && (expanded || selectable.length > collapsed.length)
 
   return (
     <fieldset className="min-w-0">
@@ -91,10 +88,11 @@ export default function RadioList({
       {showToggle && (
         <button
           type="button"
-          onClick={() => setExpanded(true)}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((isExpanded) => !isExpanded)}
           className="ms-7 rounded-sm py-3 text-sm text-gray-700 underline underline-offset-4 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500 @4xl:py-1.5"
         >
-          {showAllLabel}
+          {expanded ? showLessLabel : showAllLabel}
         </button>
       )}
     </fieldset>
