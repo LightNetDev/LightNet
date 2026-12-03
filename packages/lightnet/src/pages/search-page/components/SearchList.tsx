@@ -1,5 +1,11 @@
 import { useWindowVirtualizer } from "@tanstack/react-virtual"
-import { useCallback, useRef } from "react"
+import {
+  type RefObject,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 
 import { useI18n } from "../../../i18n/react/use-i18n"
 import type { SearchItem } from "../api/search-response"
@@ -33,6 +39,7 @@ export default function SearchList({
 }: Props) {
   const { t } = useI18n()
   const listRef = useRef<HTMLDivElement | null>(null)
+  const scrollMargin = useListOffset(listRef)
   const getItemKey = useCallback(
     (index: number) => results[index].id,
     [results],
@@ -44,7 +51,7 @@ export default function SearchList({
     estimateSize: () => 208,
     getItemKey,
     overscan: 2,
-    scrollMargin: listRef.current?.offsetTop ?? 0,
+    scrollMargin,
   })
 
   return (
@@ -101,4 +108,26 @@ export default function SearchList({
       )}
     </>
   )
+}
+
+/**
+ * Distance from the top of the document to the list. Content above the list
+ * (filter panel, chips) can change height without re-rendering the list, so
+ * re-measure whenever the page resizes.
+ */
+function useListOffset(listRef: RefObject<HTMLElement | null>) {
+  const [offset, setOffset] = useState(0)
+  useLayoutEffect(() => {
+    const measure = () => {
+      const list = listRef.current
+      if (list) {
+        setOffset(list.getBoundingClientRect().top + window.scrollY)
+      }
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(document.body)
+    return () => observer.disconnect()
+  }, [listRef])
+  return offset
 }

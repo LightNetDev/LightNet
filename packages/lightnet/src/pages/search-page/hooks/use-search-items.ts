@@ -4,7 +4,7 @@ import type { SearchItem, SearchResponse } from "../api/search-response"
 
 const SEARCH_API_PATH = "/api/internal/search.json"
 
-// Cached per page load, so remounting the island does not fetch the index again.
+// Cached per page load (until it fails), so remounting the island does not fetch the index again.
 let request: Promise<SearchItem[]> | undefined
 
 /**
@@ -25,6 +25,10 @@ export function useSearchItems() {
       }
       const { items }: SearchResponse = await response.json()
       return items
+    })
+    // Forget a failed request so the next mount tries again.
+    request.catch(() => {
+      request = undefined
     })
     request
       .then((items) => active && setItems(items))
