@@ -12,6 +12,7 @@ import type { FilterOption } from "../utils/available-filter-options"
 import {
   CATEGORY,
   LANGUAGE,
+  SEARCH,
   setSearchQueryParam,
   TYPE,
 } from "../utils/search-query"
@@ -34,8 +35,8 @@ interface Props {
 const byId = <T extends { id: string }>(options: T[]) =>
   Object.fromEntries(options.map((option) => [option.id, option]))
 
-const clearFilters = () =>
-  ([LANGUAGE, TYPE, CATEGORY] as const).forEach((param) =>
+const clearAll = () =>
+  ([SEARCH, LANGUAGE, TYPE, CATEGORY] as const).forEach((param) =>
     setSearchQueryParam(param, ""),
   )
 
@@ -79,7 +80,7 @@ export default function Search({
         languageFilterEnabled={languageFilterEnabled}
         typesFilterEnabled={typesFilterEnabled}
         categoriesFilterEnabled={categoriesFilterEnabled}
-        onClearFilters={clearFilters}
+        onClearAll={clearAll}
       />
       <div className={`min-w-0 [grid-area:results] ${resultsClassName}`}>
         <SearchList
@@ -87,8 +88,10 @@ export default function Search({
           isLoading={isLoading}
           // Every result has the filtered language, so its badge adds nothing.
           showLanguage={languageFilterEnabled && !query.language}
-          hasFilters={!!(query.language || query.type || query.category)}
-          onClearFilters={clearFilters}
+          hasQuery={
+            !!(query.search || query.language || query.type || query.category)
+          }
+          onClearAll={clearAll}
           {...lookups}
         />
       </div>

@@ -1,11 +1,9 @@
-import SearchIcon from "lucide-react/icons/search"
 import SlidersHorizontalIcon from "lucide-react/icons/sliders-horizontal"
 import XIcon from "lucide-react/icons/x"
 import { useId, useMemo, useRef, useState } from "react"
 
 import { useI18n } from "../../../i18n/react/use-i18n"
 import type { SearchItem } from "../api/search-response"
-import { useDebounce } from "../hooks/use-debounce"
 import {
   availableFilterOptions,
   type Filter,
@@ -14,12 +12,12 @@ import {
 import {
   CATEGORY,
   LANGUAGE,
-  SEARCH,
   type SearchQuery,
   setSearchQueryParam,
   TYPE,
 } from "../utils/search-query"
 import RadioList from "./RadioList"
+import SearchInput from "./SearchInput"
 import Select from "./Select"
 
 // Filters with up to this many options show them as a list, longer ones use a select.
@@ -38,7 +36,7 @@ interface Props {
   languageFilterEnabled: boolean
   typesFilterEnabled: boolean
   categoriesFilterEnabled: boolean
-  onClearFilters: () => void
+  onClearAll: () => void
 }
 
 /**
@@ -56,7 +54,7 @@ export default function SearchFilter({
   languageFilterEnabled,
   typesFilterEnabled,
   categoriesFilterEnabled,
-  onClearFilters,
+  onClearAll,
 }: Props) {
   const { t } = useI18n()
   // Options only depend on the filters, so typing a search does not rescan the index.
@@ -80,10 +78,6 @@ export default function SearchFilter({
       searchRow.current?.scrollIntoView({ block: "start" }),
     )
   }
-  const searchInput = useRef<HTMLInputElement | null>(null)
-  const debouncedSetSearch = useDebounce((value: string) => {
-    setSearchQueryParam(SEARCH, value)
-  }, 300)
 
   const filters: {
     id: Filter
@@ -124,34 +118,23 @@ export default function SearchFilter({
   ]
   const enabledFilters = filters.filter(({ enabled }) => enabled)
   const activeFilters = enabledFilters.filter(({ value }) => value)
+  const hasFilters = enabledFilters.length > 0
 
   return (
     <>
       <div
         ref={searchRow}
         // Keeps the row clear of the fixed header (`h-14 sm:h-20`) when scrolled into view.
-        className="flex scroll-mt-16 items-stretch gap-2 px-4 [grid-area:search] sm:scroll-mt-24 md:px-8"
+        // With filters, the sidebar holds the search input in wide layouts.
+        className={`flex scroll-mt-16 items-stretch gap-2 px-4 [grid-area:search] sm:scroll-mt-24 md:px-8 ${hasFilters ? "@4xl:hidden" : ""}`}
       >
-        <label className="flex min-w-0 grow items-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 py-3 outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300">
-          <SearchIcon
-            size={20}
-            className="shrink-0 text-gray-500"
-            aria-hidden="true"
-          />
-          <span className="sr-only">{t("ln.search.title")}</span>
-          <input
-            type="search"
-            className="h-6 min-w-0 grow bg-white text-base leading-6 placeholder-gray-500 focus:outline-none"
-            name="search"
-            ref={searchInput}
-            placeholder={t("ln.search.placeholder")}
-            enterKeyHint="search"
-            defaultValue={search}
-            onInput={(e) => debouncedSetSearch(e.currentTarget.value)}
-            onKeyDown={(e) => e.key === "Enter" && searchInput.current?.blur()}
-          />
-        </label>
-        {enabledFilters.length > 0 && (
+        <SearchInput
+          label={t("ln.search.title")}
+          placeholder={t("ln.search.placeholder")}
+          value={search}
+          className="grow"
+        />
+        {hasFilters && (
           <button
             type="button"
             aria-expanded={filtersExpanded}
@@ -165,7 +148,7 @@ export default function SearchFilter({
         )}
       </div>
 
-      {enabledFilters.length > 0 && (
+      {hasFilters && (
         <div
           id={filtersId}
           // `top-20` matches the fixed header (`sm:h-20`), where the sidebar
@@ -192,8 +175,8 @@ export default function SearchFilter({
               </h2>
               <button
                 type="button"
-                onClick={onClearFilters}
-                className={`hidden rounded-sm text-sm text-gray-600 underline-offset-4 hover:text-gray-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500 @4xl:block ${activeFilters.length > 0 ? "" : "invisible"}`}
+                onClick={onClearAll}
+                className={`hidden rounded-sm text-sm text-gray-600 underline-offset-4 hover:text-gray-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500 @4xl:block ${activeFilters.length > 0 || search ? "" : "invisible"}`}
               >
                 {t("ln.search.clear-filters")}
               </button>
@@ -201,6 +184,13 @@ export default function SearchFilter({
             <div // Narrow layouts have taller, tappable options, so groups need a larger gap to read as separate.
               className="grid grid-cols-1 gap-8 @xl:grid-cols-3 @4xl:grid-cols-1 @4xl:gap-6"
             >
+              <SearchInput
+                label={t("ln.search.title")}
+                placeholder={t("ln.search.placeholder")}
+                value={search}
+                compact
+                className="hidden @4xl:block"
+              />
               {enabledFilters.map(
                 ({ id, label, allLabel, options, value, setValue }) => {
                   const allOption = { id: "", labelText: allLabel }

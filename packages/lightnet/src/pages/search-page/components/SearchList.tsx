@@ -16,9 +16,9 @@ interface Props {
   languages: Record<string, TranslatedLanguage>
   mediaTypes: Record<string, MediaType>
   showLanguage: boolean
-  /** With no results, filters are the most likely cause, so they can be cleared here. */
-  hasFilters: boolean
-  onClearFilters: () => void
+  /** With no results, the search and filters are the likely cause, so they can be cleared here. */
+  hasQuery: boolean
+  onClearAll: () => void
 }
 
 export default function SearchList({
@@ -28,8 +28,8 @@ export default function SearchList({
   languages,
   mediaTypes,
   showLanguage,
-  hasFilters,
-  onClearFilters,
+  hasQuery,
+  onClearAll,
 }: Props) {
   const { t } = useI18n()
   const listRef = useRef<HTMLDivElement | null>(null)
@@ -88,10 +88,10 @@ export default function SearchList({
       {!results.length && !isLoading && (
         <div className="mt-24 flex flex-col items-center px-4 text-center">
           <p className="font-bold text-gray-700">{t("ln.search.no-results")}</p>
-          {hasFilters && (
+          {hasQuery && (
             <button
               type="button"
-              onClick={onClearFilters}
+              onClick={onClearAll}
               className="mt-6 rounded-2xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
             >
               {t("ln.search.clear-filters")}
