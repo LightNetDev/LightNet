@@ -12,6 +12,7 @@ type Props = {
   onChange: (value: string) => void
   /** The "All …" option, always shown first. */
   allOption: FilterOption
+  /** Sorted alphabetically, the order of the full list. */
   options: FilterOption[]
   /**
    * Options not in this set are shown disabled, so the list does not shift.
@@ -22,7 +23,7 @@ type Props = {
 }
 
 /**
- * Shows filter options directly instead of in a select, most used first.
+ * Shows filter options directly instead of in a select, alphabetically.
  * Long lists show the most used options until the user expands them.
  */
 export default function RadioList({
@@ -41,8 +42,9 @@ export default function RadioList({
     () => options.toSorted((a, b) => (b.itemCount ?? 0) - (a.itemCount ?? 0)),
     [options],
   )
-  const collapsible = ranked.length > MAX_EXPANDED_OPTIONS
-  // Collapsed rows skip disabled options but keep the ranked order.
+  const collapsible = options.length > MAX_EXPANDED_OPTIONS
+  // Collapsed rows skip disabled options, so they show the most used options
+  // the user can choose.
   const selectable = ranked.filter(
     ({ id }) => id === value || availableIds.has(id),
   )
@@ -52,7 +54,7 @@ export default function RadioList({
   if (selected && !collapsed.includes(selected)) {
     collapsed = [...collapsed.slice(0, COLLAPSED_OPTIONS - 1), selected]
   }
-  const visible = collapsible && !expanded ? collapsed : ranked
+  const visible = collapsible && !expanded ? collapsed : options
   // "Show all" is only offered when it adds options the user can choose. Once
   // expanded, the list stays expanded, which saves a "Show less" translation.
   const showToggle =
