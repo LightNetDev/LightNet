@@ -3,7 +3,6 @@ import config from "virtual:lightnet/config"
 
 import { getUsedCategories } from "../../../content/get-categories"
 import { getContentLanguages } from "../../../content/get-languages"
-import { getMediaItems } from "../../../content/get-media-items"
 import { getUsedMediaTypes } from "../../../content/get-media-types"
 import { prepareI18nConfig } from "../../../i18n/react/prepare-i18n-config"
 import SearchReact from "./Search.tsx"
@@ -19,21 +18,8 @@ interface Props {
 const { resultsClassName } = Astro.props
 const { currentLocale, tConfigField, tContentField } = Astro.locals.i18n
 
-// Item counts pick the most used options shown by collapsed filter lists.
-const mediaItems = await getMediaItems()
-const countItems = (ids: string[]) => {
-  const counts: Record<string, number> = {}
-  ids.forEach((id) => (counts[id] = (counts[id] ?? 0) + 1))
-  return counts
-}
-const categoryCounts = countItems(
-  mediaItems.flatMap(({ data }) => data.categories?.map(({ id }) => id) ?? []),
-)
-const typeCounts = countItems(mediaItems.map(({ data }) => data.type.id))
-const languageCounts = countItems(mediaItems.map(({ data }) => data.language))
-
 const categories = (await getUsedCategories(currentLocale, tContentField)).map(
-  ({ id, labelText }) => ({ id, labelText, itemCount: categoryCounts[id] }),
+  ({ id, labelText }) => ({ id, labelText }),
 )
 
 const mediaTypes = (await getUsedMediaTypes(currentLocale, tContentField)).map(
@@ -42,7 +28,6 @@ const mediaTypes = (await getUsedMediaTypes(currentLocale, tContentField)).map(
     labelText,
     icon,
     coverImageStyle,
-    itemCount: typeCounts[id],
   }),
 )
 
@@ -51,7 +36,6 @@ const languages = (await getContentLanguages(currentLocale, tConfigField)).map(
     id,
     labelText,
     direction,
-    itemCount: languageCounts[id],
   }),
 )
 
@@ -78,6 +62,7 @@ const i18nConfig = prepareI18nConfig(Astro.locals.i18n, [
   "ln.search.filters",
   "ln.search.clear-filters",
   "ln.search.show-all",
+  "ln.search.show-less",
   "ln.search.show-results",
   "ln.language",
   "ln.search.placeholder",

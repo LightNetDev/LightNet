@@ -4,8 +4,6 @@ import type { SearchQuery } from "./search-query"
 export type FilterOption = {
   id: string
   labelText: string
-  /** Number of media items using this option. Used to rank listed options. */
-  itemCount?: number
 }
 export type Filter = "language" | "type" | "category"
 type FilterItem = Pick<SearchItem, "language" | "type" | "categories">
