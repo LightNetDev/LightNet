@@ -14,6 +14,7 @@ ln.search.placeholder: ابحث في الوسائط
 ln.search.filters: الفلاتر
 ln.search.clear-filters: مسح الكل
 ln.search.show-all: عرض الكل ({{count}})
+ln.search.show-less: عرض أقل
 ln.search.show-results: عرض النتائج
 ln.search.all-languages: جميع اللغات
 ln.search.all-types: جميع الأنواع

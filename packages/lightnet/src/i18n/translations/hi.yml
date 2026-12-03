@@ -14,6 +14,7 @@ ln.search.placeholder: मीडिया खोजें
 ln.search.filters: फ़िल्टर
 ln.search.clear-filters: सभी हटाएँ
 ln.search.show-all: सभी दिखाएँ ({{count}})
+ln.search.show-less: कम दिखाएँ
 ln.search.show-results: परिणाम दिखाएँ
 ln.search.all-languages: सभी भाषाएँ
 ln.search.all-types: सभी प्रकार

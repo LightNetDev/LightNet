@@ -14,6 +14,7 @@ ln.search.placeholder: Pesquisar conteúdos
 ln.search.filters: Filtros
 ln.search.clear-filters: Limpar todos
 ln.search.show-all: Mostrar todos ({{count}})
+ln.search.show-less: Mostrar menos
 ln.search.show-results: Mostrar resultados
 ln.search.all-languages: Todos os idiomas
 ln.search.all-types: Todos os tipos

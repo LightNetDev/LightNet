@@ -14,6 +14,7 @@ ln.search.placeholder: Медиа іздеу
 ln.search.filters: Сүзгілер
 ln.search.clear-filters: Барлығын тазалау
 ln.search.show-all: Барлығын көрсету ({{count}})
+ln.search.show-less: Азырақ көрсету
 ln.search.show-results: Нәтижелерді көрсету
 ln.search.all-languages: Барлық тілдер
 ln.search.all-types: Барлық түрлер

@@ -24,6 +24,7 @@ ln.search.filters: Filter
 ln.search.no-results: Keine Ergebnisse
 ln.search.placeholder: Suche Medien
 ln.search.show-all: Alle anzeigen ({{count}})
+ln.search.show-less: Weniger anzeigen
 ln.search.show-results: Ergebnisse anzeigen
 ln.search.title: Suche
 ln.share.url-copied-to-clipboard: Link in die Zwischenablage kopiert

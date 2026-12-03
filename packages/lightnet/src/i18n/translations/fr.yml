@@ -14,6 +14,7 @@ ln.search.placeholder: Rechercher des médias
 ln.search.filters: Filtres
 ln.search.clear-filters: Tout effacer
 ln.search.show-all: Tout afficher ({{count}})
+ln.search.show-less: Afficher moins
 ln.search.show-results: Afficher les résultats
 ln.search.all-languages: Toutes les langues
 ln.search.all-types: Tous les types

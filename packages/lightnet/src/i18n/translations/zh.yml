@@ -14,6 +14,7 @@ ln.search.placeholder: 搜索媒体…
 ln.search.filters: 筛选条件
 ln.search.clear-filters: 清除全部
 ln.search.show-all: 显示全部 ({{count}})
+ln.search.show-less: 显示更少
 ln.search.show-results: 显示结果
 ln.search.all-languages: 所有语言
 ln.search.all-types: 所有类型
