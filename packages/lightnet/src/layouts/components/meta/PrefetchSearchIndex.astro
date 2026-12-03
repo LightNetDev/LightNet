@@ -1,0 +1,19 @@
+---
+// Warms the cache for a later visit to the search. Pages that show the
+// search preload the index themselves, so prefetching it as well would
+// load it twice.
+---
+
+<script is:inline>
+  addEventListener("load", () => {
+    const href = "/api/internal/search.json"
+    if (document.querySelector(`link[rel="preload"][href="${href}"]`)) {
+      return
+    }
+    const link = document.createElement("link")
+    link.rel = "prefetch"
+    link.href = href
+    link.crossOrigin = "anonymous"
+    document.head.append(link)
+  })
+</script>
