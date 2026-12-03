@@ -10,6 +10,10 @@ type Props = {
   placeholder: string
   /** The search from the url. */
   value: string | undefined
+  /**
+   * Compact inputs sit among the sidebar filters: the box spans the set filter
+   * highlight, and the icon and text line up with the radio buttons and labels.
+   */
   compact?: boolean
   className?: string
 }
@@ -52,7 +56,7 @@ export default function SearchInput({
     <label className={`block min-w-0 ${className}`}>
       <span className="sr-only">{label}</span>
       <div
-        className={`flex items-center gap-2 rounded-2xl border border-gray-300 bg-white px-3 outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300 ${compact ? "py-2" : "py-3"}`}
+        className={`flex items-center rounded-2xl border border-gray-300 bg-white outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300 ${compact ? "-mx-2 gap-3 py-2 pe-3 ps-2" : "gap-2 px-3 py-3"}`}
       >
         <SearchIcon
           size={compact ? 16 : 20}
