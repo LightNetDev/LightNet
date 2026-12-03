@@ -140,7 +140,9 @@ export async function createOpenGraphImage(
     color: string,
     bold = false,
   ) => {
-    if (!value.trim()) return 0
+    if (!value.trim()) {
+      return 0
+    }
     const text = await renderText(value, {
       width: 576,
       height,

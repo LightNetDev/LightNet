@@ -43,7 +43,9 @@ export const isAllowedSiteId = (
   siteId: string | undefined,
   allowedOrigins?: string,
 ) => {
-  if (!siteId) return false
+  if (!siteId) {
+    return false
+  }
 
   return getAllowedOrigins(allowedOrigins).some(
     (origin) => new URL(origin).hostname === siteId,

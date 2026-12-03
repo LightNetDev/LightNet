@@ -164,9 +164,12 @@ describe("handleCallback", () => {
       const { callback, cookie } = await startFlow()
       const fetchMock = vi.fn()
       vi.stubGlobal("fetch", fetchMock)
-      if (scenario === "wrong-state")
+      if (scenario === "wrong-state") {
         callback.searchParams.set("state", "0".repeat(32))
-      if (scenario === "missing-code") callback.searchParams.delete("code")
+      }
+      if (scenario === "missing-code") {
+        callback.searchParams.delete("code")
+      }
       const response = await handleCallback(
         new Request(callback, {
           headers: scenario === "missing-cookie" ? {} : { Cookie: cookie },

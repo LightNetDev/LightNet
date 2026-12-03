@@ -164,7 +164,9 @@ function getVideoEmbedUrl(url: URL) {
       : url.pathname === "/watch"
         ? url.searchParams.get("v")
         : undefined
-    if (id) return `https://www.youtube-nocookie.com/embed/${id}`
+    if (id) {
+      return `https://www.youtube-nocookie.com/embed/${id}`
+    }
   }
   if (url.hostname === "youtu.be" && url.pathname.slice(1)) {
     return `https://www.youtube-nocookie.com/embed/${url.pathname.slice(1)}`
