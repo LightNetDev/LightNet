@@ -11,9 +11,10 @@ ln.next: Келесі
 ln.external-link: Сыртқы сілтеме
 ln.search.title: Іздеу
 ln.search.placeholder: Медиа іздеу
+ln.search.results: Нәтижелер
 ln.search.filters: Сүзгілер
 ln.search.clear-filters: Барлығын тазалау
-ln.search.show-all: Барлығын көрсету ({{count}})
+ln.search.show-all: Барлығын көрсету
 ln.search.show-less: Азырақ көрсету
 ln.search.show-results: Нәтижелерді көрсету
 ln.search.all-languages: Барлық тілдер

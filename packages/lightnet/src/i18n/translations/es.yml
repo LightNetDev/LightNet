@@ -11,9 +11,10 @@ ln.next: Siguiente
 ln.external-link: Enlace externo
 ln.search.title: Buscar
 ln.search.placeholder: Buscar medios
+ln.search.results: Resultados
 ln.search.filters: Filtros
 ln.search.clear-filters: Borrar todos
-ln.search.show-all: Mostrar todos ({{count}})
+ln.search.show-all: Mostrar todos
 ln.search.show-less: Mostrar menos
 ln.search.show-results: Mostrar resultados
 ln.search.all-languages: Todos los idiomas
