@@ -1,6 +1,6 @@
 import { expect, test } from "vitest"
 
-import { availableFilterOptions } from "../../../src/pages/search-page/utils/available-filter-options"
+import { availableFilterOptions } from "../../../src/pages/search-page/hooks/use-filters"
 
 const items = [
   { type: "video", language: "en", categories: ["travel", "family"] },

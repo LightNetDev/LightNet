@@ -5,11 +5,11 @@ import {
   type I18nConfig,
   I18nContext,
 } from "../../../i18n/react/i18n-context"
+import type { FilterOption } from "../hooks/use-filters"
 import { useFilters } from "../hooks/use-filters"
 import { useSearch } from "../hooks/use-search"
 import { useSearchItems } from "../hooks/use-search-items"
 import { useSearchQuery } from "../hooks/use-search-query"
-import type { FilterOption } from "../utils/available-filter-options"
 import {
   CATEGORY,
   LANGUAGE,

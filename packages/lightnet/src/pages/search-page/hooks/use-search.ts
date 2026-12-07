@@ -2,9 +2,10 @@ import Fuse from "fuse.js"
 import { useMemo } from "react"
 
 import type { SearchItem } from "../api/search-response"
-import { matchesFilters } from "../utils/available-filter-options"
 import type { SearchQuery } from "../utils/search-query"
 
+export type Filter = "language" | "type" | "category"
+export type FilterItem = Pick<SearchItem, "language" | "type" | "categories">
 type Labels = Record<string, { labelText: string }>
 
 interface Context {
@@ -22,6 +23,24 @@ const SEARCH_KEYS = [
   { name: "description", weight: 1 },
   { name: "id", weight: 1 },
 ]
+
+const FILTERS: Filter[] = ["language", "type", "category"]
+
+const matches = (item: FilterItem, filter: Filter, value: string) =>
+  filter === "category"
+    ? !!item.categories?.includes(value)
+    : item[filter] === value
+
+/** Whether the item matches every filter set in the query, except `ignored`. */
+export const matchesFilters = (
+  item: FilterItem,
+  query: SearchQuery,
+  ignored?: Filter,
+) =>
+  FILTERS.every((filter) => {
+    const value = query[filter]
+    return filter === ignored || !value || matches(item, filter, value)
+  })
 
 /**
  * Returns the items matching the query. Fuse only ranks the text search.

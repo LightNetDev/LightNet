@@ -1,6 +1,6 @@
 import { useId, useState } from "react"
 
-import type { FilterOption } from "../utils/available-filter-options"
+import type { FilterOption } from "../hooks/use-filters"
 
 // Lists with more options than this are collapsed.
 const MAX_EXPANDED_OPTIONS = 5
