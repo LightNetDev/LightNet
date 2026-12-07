@@ -21,6 +21,8 @@ type Props = {
   availableIds: Set<string>
   showAllLabel: string
   showLessLabel: string
+  /** Compact lists sit in the sidebar, where options do not need to be tappable. */
+  compact?: boolean
 }
 
 /**
@@ -37,6 +39,7 @@ export default function RadioList({
   availableIds,
   showAllLabel,
   showLessLabel,
+  compact = false,
 }: Props) {
   const name = useId()
   const [expanded, setExpanded] = useState(false)
@@ -53,6 +56,7 @@ export default function RadioList({
     collapsed = [...collapsed.slice(0, COLLAPSED_OPTIONS - 1), selected]
   }
   const visible = collapsible && !expanded ? collapsed : options
+  const rowPadding = compact ? "py-1.5" : "py-3"
   // "Show all" is only offered when it adds options the user can choose.
   const showToggle =
     collapsible && (expanded || selectable.length > collapsed.length)
@@ -70,7 +74,7 @@ export default function RadioList({
         return (
           <label
             key={id}
-            className={`flex items-center gap-3 py-3 text-sm @4xl:py-1.5 ${disabled ? "text-gray-400" : "cursor-pointer text-gray-900"} ${isSetFilter ? "-mx-2 rounded-lg bg-gray-200 px-2 font-medium" : ""}`}
+            className={`flex items-center gap-3 ${rowPadding} text-sm ${disabled ? "text-gray-400" : "cursor-pointer text-gray-900"} ${isSetFilter ? "-mx-2 rounded-lg bg-gray-200 px-2 font-medium" : ""}`}
           >
             <input
               type="radio"
@@ -90,7 +94,7 @@ export default function RadioList({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((isExpanded) => !isExpanded)}
-          className="ms-7 rounded-sm py-3 text-sm text-gray-700 underline underline-offset-4 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500 @4xl:py-1.5"
+          className={`ms-7 rounded-sm ${rowPadding} text-sm text-gray-700 underline underline-offset-4 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500`}
         >
           {expanded ? showLessLabel : showAllLabel}
         </button>

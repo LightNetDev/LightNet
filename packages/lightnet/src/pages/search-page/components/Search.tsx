@@ -5,6 +5,7 @@ import {
   type I18nConfig,
   I18nContext,
 } from "../../../i18n/react/i18n-context"
+import { useFilters } from "../hooks/use-filters"
 import { useSearch } from "../hooks/use-search"
 import { useSearchItems } from "../hooks/use-search-items"
 import { useSearchQuery } from "../hooks/use-search-query"
@@ -16,7 +17,8 @@ import {
   setSearchQueryParam,
   TYPE,
 } from "../utils/search-query"
-import SearchFilter from "./SearchFilter"
+import FilterSidebar from "./FilterSidebar"
+import SearchBar from "./SearchBar"
 import SearchList from "./SearchList"
 import type { MediaType, TranslatedLanguage } from "./SearchListItem"
 
@@ -41,8 +43,9 @@ const clearAll = () =>
   )
 
 /**
- * Renders the search input, the filters, the active filter chips and the
- * results. The elements are placed into the grid areas defined by Search.astro.
+ * Wide containers show the filters in a sidebar next to the results, narrow
+ * ones in a panel above them. Both layouts are rendered and css shows one, so
+ * the server renders the right layout for a container width it cannot know.
  */
 export default function Search({
   categories,
@@ -67,44 +70,70 @@ export default function Search({
     [categories, mediaTypes, languages],
   )
   const results = useSearch(items, query, lookups)
-  const filtersEnabled =
-    languageFilterEnabled || typesFilterEnabled || categoriesFilterEnabled
+  const filterOptions = useMemo(
+    () => ({
+      [LANGUAGE]: languageFilterEnabled ? languages : undefined,
+      [TYPE]: typesFilterEnabled ? mediaTypes : undefined,
+      [CATEGORY]: categoriesFilterEnabled ? categories : undefined,
+    }),
+    [
+      languages,
+      mediaTypes,
+      categories,
+      languageFilterEnabled,
+      typesFilterEnabled,
+      categoriesFilterEnabled,
+    ],
+  )
+  const filters = useFilters(items, query, filterOptions, i18n.t)
+  const hasFilters = filters.length > 0
 
   return (
     <I18nContext.Provider value={i18n}>
-      <SearchFilter
-        query={query}
-        items={items}
-        resultCount={isLoading ? undefined : results.length}
-        categories={categories}
-        mediaTypes={mediaTypes}
-        languages={languages}
-        languageFilterEnabled={languageFilterEnabled}
-        typesFilterEnabled={typesFilterEnabled}
-        categoriesFilterEnabled={categoriesFilterEnabled}
-        onClearAll={clearAll}
-      />
-      <div className={`min-w-0 [grid-area:results] ${resultsClassName}`}>
-        {filtersEnabled && (
-          // Lines up with the "Filters" heading of the sidebar. Narrow layouts
-          // show the count on the "Results" button instead.
-          <h2 className="hidden px-4 pt-2 font-bold text-gray-900 @4xl:block md:px-8">
-            {isLoading
-              ? i18n.t("ln.search.results")
-              : `${i18n.t("ln.search.results")} (${results.length})`}
-          </h2>
+      <div
+        className={
+          hasFilters
+            ? "grid grid-cols-1 @4xl:grid-cols-[17rem_minmax(0,1fr)] @6xl:grid-cols-[19rem_minmax(0,1fr)]"
+            : ""
+        }
+      >
+        {hasFilters && (
+          <FilterSidebar
+            filters={filters}
+            search={query.search}
+            onClearAll={clearAll}
+            className="hidden @4xl:block"
+          />
         )}
-        <SearchList
-          results={results}
-          isLoading={isLoading}
-          // Every result has the filtered language, so its badge adds nothing.
-          showLanguage={languageFilterEnabled && !query.language}
-          hasQuery={
-            !!(query.search || query.language || query.type || query.category)
-          }
-          onClearAll={clearAll}
-          {...lookups}
-        />
+        {/* The sidebar sticks only as far as this column reaches, so it holds the space below the results. */}
+        <div className={`min-w-0 ${resultsClassName}`}>
+          <SearchBar
+            filters={filters}
+            search={query.search}
+            resultCount={isLoading ? undefined : results.length}
+            className={hasFilters ? "@4xl:hidden" : ""}
+          />
+          {hasFilters && (
+            // Lines up with the "Filters" heading of the sidebar. Narrow layouts
+            // show the count on the "Results" button instead.
+            <h2 className="hidden px-8 pt-2 font-bold text-gray-900 @4xl:block">
+              {isLoading
+                ? i18n.t("ln.search.results")
+                : `${i18n.t("ln.search.results")} (${results.length})`}
+            </h2>
+          )}
+          <SearchList
+            results={results}
+            isLoading={isLoading}
+            // Every result has the filtered language, so its badge adds nothing.
+            showLanguage={languageFilterEnabled && !query.language}
+            hasQuery={
+              !!(query.search || query.language || query.type || query.category)
+            }
+            onClearAll={clearAll}
+            {...lookups}
+          />
+        </div>
       </div>
     </I18nContext.Provider>
   )
