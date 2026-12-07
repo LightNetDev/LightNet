@@ -10,13 +10,7 @@ import { useFilters } from "../hooks/use-filters"
 import { useSearch } from "../hooks/use-search"
 import { useSearchItems } from "../hooks/use-search-items"
 import { useSearchQuery } from "../hooks/use-search-query"
-import {
-  CATEGORY,
-  LANGUAGE,
-  SEARCH,
-  setSearchQueryParam,
-  TYPE,
-} from "../utils/search-query"
+import { CATEGORY, LANGUAGE, TYPE } from "../utils/search-query"
 import FilterSidebar from "./FilterSidebar"
 import SearchBar from "./SearchBar"
 import SearchList from "./SearchList"
@@ -37,11 +31,6 @@ interface Props {
 const byId = <T extends { id: string }>(options: T[]) =>
   Object.fromEntries(options.map((option) => [option.id, option]))
 
-const clearAll = () =>
-  ([SEARCH, LANGUAGE, TYPE, CATEGORY] as const).forEach((param) =>
-    setSearchQueryParam(param, ""),
-  )
-
 /**
  * Wide containers show the filters in a sidebar next to the results, narrow
  * ones in a panel above them. Both layouts are rendered and css shows one, so
@@ -59,7 +48,7 @@ export default function Search({
   resultsClassName = "",
 }: Props) {
   const i18n = createI18n(i18nConfig)
-  const query = useSearchQuery(initialLanguage)
+  const { query, setParam, clearAll } = useSearchQuery(initialLanguage)
   const { items, isLoading } = useSearchItems()
   const lookups = useMemo(
     () => ({
@@ -101,6 +90,7 @@ export default function Search({
           <FilterSidebar
             filters={filters}
             search={query.search}
+            onQueryChange={setParam}
             onClearAll={clearAll}
             className="hidden @4xl:block"
           />
@@ -111,6 +101,7 @@ export default function Search({
             filters={filters}
             search={query.search}
             resultCount={isLoading ? undefined : results.length}
+            onQueryChange={setParam}
             className={hasFilters ? "@4xl:hidden" : ""}
           />
           {/*

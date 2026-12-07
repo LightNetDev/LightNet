@@ -1,6 +1,5 @@
 import { useI18n } from "../../../i18n/react/use-i18n"
 import type { FilterField } from "../hooks/use-filters"
-import { setSearchQueryParam } from "../utils/search-query"
 import RadioList from "./RadioList"
 import Select from "./Select"
 
@@ -10,17 +9,18 @@ const MAX_LIST_OPTIONS = 20
 
 interface Props {
   filter: FilterField
+  onChange: (value: string) => void
   /** Compact controls sit in the sidebar, see `SearchInput`. */
   compact?: boolean
 }
 
 export default function FilterControl({
-  filter: { id, label, allLabel, options, availableOptions, value = "" },
+  filter: { label, allLabel, options, availableOptions, value = "" },
+  onChange,
   compact = false,
 }: Props) {
   const { t } = useI18n()
   const allOption = { id: "", labelText: allLabel }
-  const onChange = (value: string) => setSearchQueryParam(id, value)
 
   return options.length <= MAX_LIST_OPTIONS ? (
     <RadioList

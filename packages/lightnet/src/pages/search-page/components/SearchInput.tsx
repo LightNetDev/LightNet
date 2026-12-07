@@ -1,15 +1,13 @@
 import SearchIcon from "lucide-react/icons/search"
-import { useEffect, useRef } from "react"
-
-import { SEARCH, setSearchQueryParam } from "../utils/search-query"
+import { useEffect, useRef, useState } from "react"
 
 const DEBOUNCE_MS = 300
 
 type Props = {
   label: string
   placeholder: string
-  /** The search from the url. */
   value: string | undefined
+  onChange: (value: string) => void
   /**
    * Compact inputs sit among the sidebar filters: the box spans the set filter
    * highlight, and the icon and text line up with the radio buttons and labels.
@@ -19,37 +17,36 @@ type Props = {
 }
 
 /**
- * Updates the search in the url while typing. The page renders more than one
- * search input, so an input follows changes from elsewhere, like "Clear all",
- * as long as the user is not typing in it.
+ * Applies the search while typing, debounced. The typed draft shows until it
+ * is applied, then the input follows `value` again, so changes from elsewhere,
+ * like "Clear all", show up.
  */
 export default function SearchInput({
   label,
   placeholder,
   value = "",
+  onChange,
   compact = false,
   className = "",
 }: Props) {
-  const input = useRef<HTMLInputElement | null>(null)
+  const [draft, setDraft] = useState<string>()
   const pendingUpdate = useRef<number>(undefined)
 
-  useEffect(() => {
-    if (input.current && document.activeElement !== input.current) {
-      input.current.value = value
-    }
-  }, [value])
+  useEffect(() => () => window.clearTimeout(pendingUpdate.current), [])
 
-  // Applies the typed value right away, so a following "Clear all" is not
-  // overridden by a delayed update.
-  const applyNow = () => {
+  // Applies the draft right away on blur, so a "Clear all" click that
+  // follows is not overridden by a delayed update.
+  const applyNow = (text = draft) => {
     window.clearTimeout(pendingUpdate.current)
-    if (input.current) {
-      setSearchQueryParam(SEARCH, input.current.value)
+    if (text !== undefined) {
+      onChange(text)
+      setDraft(undefined)
     }
   }
-  const applyLater = () => {
+  const applyLater = (text: string) => {
+    setDraft(text)
     window.clearTimeout(pendingUpdate.current)
-    pendingUpdate.current = window.setTimeout(applyNow, DEBOUNCE_MS)
+    pendingUpdate.current = window.setTimeout(() => applyNow(text), DEBOUNCE_MS)
   }
 
   return (
@@ -67,12 +64,11 @@ export default function SearchInput({
           type="search"
           className={`h-6 min-w-0 grow bg-white text-base leading-6 placeholder-gray-500 focus:outline-none ${compact ? "md:text-sm" : ""}`}
           name="search"
-          ref={input}
           placeholder={placeholder}
           enterKeyHint="search"
-          defaultValue={value}
-          onInput={applyLater}
-          onBlur={applyNow}
+          value={draft ?? value}
+          onChange={(e) => applyLater(e.target.value)}
+          onBlur={() => applyNow()}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         />
       </div>

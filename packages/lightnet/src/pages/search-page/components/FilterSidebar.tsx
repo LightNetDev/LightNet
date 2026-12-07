@@ -1,11 +1,13 @@
 import { useI18n } from "../../../i18n/react/use-i18n"
 import type { FilterField } from "../hooks/use-filters"
+import { SEARCH, type SearchQueryParam } from "../utils/search-query"
 import FilterControl from "./FilterControl"
 import SearchInput from "./SearchInput"
 
 interface Props {
   filters: FilterField[]
   search: string | undefined
+  onQueryChange: (param: SearchQueryParam, value: string) => void
   onClearAll: () => void
   className?: string
 }
@@ -17,6 +19,7 @@ interface Props {
 export default function FilterSidebar({
   filters,
   search,
+  onQueryChange,
   onClearAll,
   className = "",
 }: Props) {
@@ -57,10 +60,16 @@ export default function FilterSidebar({
             label={t("ln.search.title")}
             placeholder={t("ln.search.placeholder")}
             value={search}
+            onChange={(value) => onQueryChange(SEARCH, value)}
             compact
           />
           {filters.map((filter) => (
-            <FilterControl key={filter.id} filter={filter} compact />
+            <FilterControl
+              key={filter.id}
+              filter={filter}
+              onChange={(value) => onQueryChange(filter.id, value)}
+              compact
+            />
           ))}
         </div>
       </div>

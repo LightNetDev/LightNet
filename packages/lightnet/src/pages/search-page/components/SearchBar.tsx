@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react"
 
 import { useI18n } from "../../../i18n/react/use-i18n"
 import type { FilterField } from "../hooks/use-filters"
-import { setSearchQueryParam } from "../utils/search-query"
+import { SEARCH, type SearchQueryParam } from "../utils/search-query"
 import FilterControl from "./FilterControl"
 import SearchInput from "./SearchInput"
 
@@ -13,6 +13,7 @@ interface Props {
   search: string | undefined
   /** Number of results, undefined while loading. */
   resultCount: number | undefined
+  onQueryChange: (param: SearchQueryParam, value: string) => void
   className?: string
 }
 
@@ -24,6 +25,7 @@ export default function SearchBar({
   filters,
   search,
   resultCount,
+  onQueryChange,
   className = "",
 }: Props) {
   const { t } = useI18n()
@@ -53,6 +55,7 @@ export default function SearchBar({
           label={t("ln.search.title")}
           placeholder={t("ln.search.placeholder")}
           value={search}
+          onChange={(value) => onQueryChange(SEARCH, value)}
           className="grow"
         />
         {hasFilters && (
@@ -78,7 +81,11 @@ export default function SearchBar({
             <h2 className="sr-only">{t("ln.search.filters")}</h2>
             <div className="grid grid-cols-1 gap-8 @xl:grid-cols-3">
               {filters.map((filter) => (
-                <FilterControl key={filter.id} filter={filter} />
+                <FilterControl
+                  key={filter.id}
+                  filter={filter}
+                  onChange={(value) => onQueryChange(filter.id, value)}
+                />
               ))}
             </div>
             {/*
@@ -114,7 +121,7 @@ export default function SearchBar({
               <li key={id}>
                 <button
                   type="button"
-                  onClick={() => setSearchQueryParam(id, "")}
+                  onClick={() => onQueryChange(id, "")}
                   aria-pressed="true"
                   aria-label={`${label}: ${valueText}`}
                   className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
