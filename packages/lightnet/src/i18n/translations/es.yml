@@ -9,12 +9,12 @@ ln.type: Tipo
 ln.previous: Anterior
 ln.next: Siguiente
 ln.external-link: Enlace externo
+ln.show-all: Mostrar todos
 ln.search.title: Buscar
 ln.search.placeholder: Buscar medios
 ln.search.results: Resultados
 ln.search.filters: Filtros
 ln.search.clear-filters: Borrar todos
-ln.search.show-all: Mostrar todos
 ln.search.show-less: Mostrar menos
 ln.search.all-languages: Todos los idiomas
 ln.search.all-types: Todos los tipos

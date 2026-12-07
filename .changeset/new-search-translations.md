@@ -6,7 +6,7 @@
 
 - `ln.search.filters`: "Filters"
 - `ln.search.clear-filters`: "Clear all"
-- `ln.search.show-all`: "Show all"
+- `ln.show-all`: "Show all"
 - `ln.search.show-less`: "Show less"
 - `ln.search.results`: "Results"
 

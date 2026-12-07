@@ -9,12 +9,12 @@ ln.type: النوع
 ln.previous: السابق
 ln.next: التالي
 ln.external-link: رابط خارجي
+ln.show-all: عرض الكل
 ln.search.title: بحث
 ln.search.placeholder: ابحث في الوسائط
 ln.search.results: النتائج
 ln.search.filters: الفلاتر
 ln.search.clear-filters: مسح الكل
-ln.search.show-all: عرض الكل
 ln.search.show-less: عرض أقل
 ln.search.all-languages: جميع اللغات
 ln.search.all-types: جميع الأنواع

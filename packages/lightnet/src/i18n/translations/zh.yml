@@ -9,12 +9,12 @@ ln.type: 类型
 ln.previous: 上一个
 ln.next: 下一个
 ln.external-link: 外部链接
+ln.show-all: 显示全部
 ln.search.title: 搜索
 ln.search.placeholder: 搜索媒体…
 ln.search.results: 结果
 ln.search.filters: 筛选条件
 ln.search.clear-filters: 清除全部
-ln.search.show-all: 显示全部
 ln.search.show-less: 显示更少
 ln.search.all-languages: 所有语言
 ln.search.all-types: 所有类型
