@@ -71,7 +71,7 @@ export default function SearchListItem({
 
       {/* Clips here rather than on the row, so the cover outline is not cut off. */}
       <div className="ms-5 flex min-w-0 grow flex-col justify-center overflow-hidden text-xs sm:ms-10">
-        <h2 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-900 md:text-base">
+        <h3 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-900 md:text-base">
           <Icon
             className={`${mediaTypes[item.type].icon} me-2 align-bottom text-2xl text-gray-700`}
             ariaLabel={mediaTypes[item.type].labelText}
@@ -79,7 +79,7 @@ export default function SearchListItem({
           <span className="underline-offset-4 sm:group-hover:underline">
             {item.title}
           </span>
-        </h2>
+        </h3>
         <div className="flex flex-col flex-wrap items-start gap-2 sm:mb-3 md:flex-row md:items-center md:gap-3">
           {(authors || showLanguage) && (
             // Isolating authors and language keeps them in reading order when

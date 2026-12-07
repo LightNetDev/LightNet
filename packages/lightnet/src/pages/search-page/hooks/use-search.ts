@@ -43,49 +43,74 @@ export const matchesFilters = (
   })
 
 /**
- * Returns the items matching the query. Fuse only ranks the text search.
- * The filters are exact and applied afterwards, so changing a filter
- * does not rerun the text search.
+ * Splits the search into terms, keeping quoted phrases together. Every term
+ * must match, each in any field, so a search can combine an author with a
+ * title word. A quoted phrase has to match within one field.
+ */
+const searchTerms = (search: string) => search.match(/"[^"]*"|\S+/g) ?? []
+
+/** Returns a text search over the items, ranked by relevance. */
+export function createTextSearch(
+  items: SearchItem[],
+  { categories, mediaTypes, languages }: Context,
+) {
+  const enrichedItems = items.map((item) => ({
+    ...item,
+    translatedCategories: item.categories?.map(
+      (categoryId) => categories[categoryId]?.labelText,
+    ),
+    translatedType: mediaTypes[item.type].labelText,
+    translatedLanguage: languages[item.language].labelText,
+  }))
+  // Extended search makes Fuse group quoted phrases instead of splitting them.
+  const fuse = new Fuse(enrichedItems, {
+    keys: SEARCH_KEYS,
+    useExtendedSearch: true,
+    threshold: 0.3,
+    ignoreLocation: true,
+  })
+  return (search: string): SearchItem[] => {
+    const terms = searchTerms(search)
+    if (!terms.length) {
+      return items
+    }
+    return fuse
+      .search({
+        $and: terms.map((term) => ({
+          $or: SEARCH_KEYS.map(({ name }) => ({ [name]: term })),
+        })),
+      })
+      .map(({ item }) => item)
+  }
+}
+
+/**
+ * Returns the items matching the query, and the items matching only its text
+ * search. Fuse only ranks the text search. The filters are exact and applied
+ * afterwards, so changing a filter does not rerun the text search.
  */
 export function useSearch(
   items: SearchItem[] | undefined,
   { search, language, type, category }: SearchQuery,
-  { categories, mediaTypes, languages }: Context,
-): SearchItem[] {
-  const fuse = useMemo(() => {
-    if (!items) {
-      return undefined
-    }
-    const enrichedItems = items.map((item) => ({
-      ...item,
-      translatedCategories: item.categories?.map(
-        (categoryId) => categories[categoryId]?.labelText,
-      ),
-      translatedType: mediaTypes[item.type].labelText,
-      translatedLanguage: languages[item.language].labelText,
-    }))
-    return new Fuse(enrichedItems, {
-      keys: SEARCH_KEYS,
-      useExtendedSearch: true,
-      threshold: 0.3,
-      ignoreLocation: true,
-    })
-  }, [items, categories, mediaTypes, languages])
+  context: Context,
+): { results: SearchItem[]; searchMatches: SearchItem[] | undefined } {
+  const textSearch = useMemo(
+    () => items && createTextSearch(items, context),
+    [items, context],
+  )
 
-  const searchMatches = useMemo(() => {
-    if (!fuse || !search) {
-      return items ?? []
-    }
-    return fuse
-      .search({ $or: SEARCH_KEYS.map(({ name }) => ({ [name]: search })) })
-      .map(({ item }) => item)
-  }, [items, fuse, search])
+  const searchMatches = useMemo(
+    () => textSearch?.(search ?? ""),
+    [textSearch, search],
+  )
 
-  return useMemo(
+  const results = useMemo(
     () =>
-      searchMatches.filter((item) =>
+      (searchMatches ?? []).filter((item) =>
         matchesFilters(item, { language, type, category }),
       ),
     [searchMatches, language, type, category],
   )
+
+  return { results, searchMatches }
 }

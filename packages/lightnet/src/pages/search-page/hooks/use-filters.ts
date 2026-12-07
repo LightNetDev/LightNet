@@ -20,7 +20,7 @@ export interface FilterField {
   allLabel: string
   /** All options of the filter, alphabetically. */
   options: FilterOption[]
-  /** The options that match the other filters. */
+  /** The options that match the text search and the other filters. */
   availableOptions: FilterOption[]
   value: string | undefined
 }
@@ -62,15 +62,15 @@ export function availableFilterOptions(
 
 /**
  * The filters to show, in display order. Only filters with options
- * in `options` are shown.
+ * in `options` are shown. `searchMatches` are the items matching the
+ * text search, so options that would lead to no results are left out.
  */
 export function useFilters(
-  items: SearchItem[] | undefined,
+  searchMatches: SearchItem[] | undefined,
   { language, type, category }: SearchQuery,
   options: Partial<Record<Filter, FilterOption[]>>,
   t: (key: string) => string,
 ): FilterField[] {
-  // Leaves out the search, so typing a search does not rescan the index.
   return useMemo(() => {
     const query = { language, type, category }
     return FILTERS.flatMap(({ id, label, allLabel }) => {
@@ -85,12 +85,12 @@ export function useFilters(
         options: filterOptions,
         availableOptions: availableFilterOptions(
           filterOptions,
-          items,
+          searchMatches,
           query,
           id,
         ),
         value: query[id],
       }
     })
-  }, [items, language, type, category, options, t])
+  }, [searchMatches, language, type, category, options, t])
 }

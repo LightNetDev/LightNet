@@ -58,7 +58,7 @@ export default function Search({
     }),
     [categories, mediaTypes, languages],
   )
-  const results = useSearch(items, query, lookups)
+  const { results, searchMatches } = useSearch(items, query, lookups)
   const filterOptions = useMemo(
     () => ({
       [LANGUAGE]: languageFilterEnabled ? languages : undefined,
@@ -74,7 +74,7 @@ export default function Search({
       categoriesFilterEnabled,
     ],
   )
-  const filters = useFilters(items, query, filterOptions, i18n.t)
+  const filters = useFilters(searchMatches, query, filterOptions, i18n.t)
   const hasFilters = filters.length > 0
 
   return (
