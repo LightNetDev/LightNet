@@ -16,7 +16,7 @@ test("Search should have heading section and URL", async ({
   await expect(page.getByRole("heading", { name: /^Results/ })).toBeVisible()
 })
 
-test("Search should show the title above the results on narrow screens", async ({
+test("Search should show the title and results count on narrow screens", async ({
   page,
   lightnet,
 }) => {
@@ -26,5 +26,5 @@ test("Search should show the title above the results on narrow screens", async (
   await expect(
     page.getByRole("heading", { level: 1, name: "Search" }),
   ).toBeVisible()
-  await expect(page.getByRole("heading", { name: /^Results/ })).toBeHidden()
+  await expect(page.getByRole("heading", { name: /^Results/ })).toBeVisible()
 })

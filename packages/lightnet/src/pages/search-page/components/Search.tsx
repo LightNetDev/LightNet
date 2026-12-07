@@ -113,15 +113,18 @@ export default function Search({
             resultCount={isLoading ? undefined : results.length}
             className={hasFilters ? "@4xl:hidden" : ""}
           />
-          {hasFilters && (
-            // Lines up with the "Filters" heading of the sidebar. Narrow layouts
-            // show the count on the "Results" button instead.
-            <h2 className="hidden px-8 pt-2 font-bold text-gray-900 @4xl:block">
-              {isLoading
-                ? i18n.t("ln.search.results")
-                : `${i18n.t("ln.search.results")} (${results.length})`}
-            </h2>
-          )}
+          <h2
+            className={`mt-4 px-4 text-sm font-medium text-gray-600 md:px-8 ${
+              // Lines up with the "Filters" heading of the sidebar.
+              hasFilters
+                ? "@4xl:mt-0 @4xl:px-8 @4xl:pt-2 @4xl:text-base @4xl:font-bold @4xl:text-gray-900"
+                : ""
+            }`}
+          >
+            {isLoading
+              ? i18n.t("ln.search.results")
+              : `${i18n.t("ln.search.results")} (${results.length})`}
+          </h2>
           <SearchList
             results={results}
             isLoading={isLoading}
