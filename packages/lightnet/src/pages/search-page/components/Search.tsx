@@ -113,11 +113,16 @@ export default function Search({
             resultCount={isLoading ? undefined : results.length}
             className={hasFilters ? "@4xl:hidden" : ""}
           />
+          {/*
+            The divider makes the label the top of the list, as result covers
+            sit at varying distances below it. Margins keep the divider as wide
+            as the ones between results.
+          */}
           <h2
-            className={`mt-4 px-4 text-sm font-medium text-gray-600 md:px-8 ${
+            className={`mx-4 mt-6 border-b border-gray-200 pb-2 text-sm font-medium text-gray-600 md:mx-8 ${
               // Lines up with the "Filters" heading of the sidebar.
               hasFilters
-                ? "@4xl:mt-0 @4xl:px-8 @4xl:pt-2 @4xl:text-base @4xl:font-bold @4xl:text-gray-900"
+                ? "@4xl:mt-0 @4xl:pt-2 @4xl:text-base @4xl:font-bold @4xl:text-gray-900"
                 : ""
             }`}
           >
