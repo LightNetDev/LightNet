@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useId, useRef, useState } from "react"
 
 import type { FilterOption } from "../hooks/use-filters"
 
@@ -43,6 +43,7 @@ export default function RadioList({
 }: Props) {
   const name = useId()
   const [expanded, setExpanded] = useState(false)
+  const fieldset = useRef<HTMLFieldSetElement | null>(null)
   const collapsible = options.length > MAX_EXPANDED_OPTIONS
   // Collapsed rows skip disabled options, so they show options the user can
   // choose.
@@ -61,8 +62,24 @@ export default function RadioList({
   const showToggle =
     collapsible && (expanded || selectable.length > collapsed.length)
 
+  // Collapsing shortens the page while the scroll position stays, which would
+  // leave the user below the filters. The sidebar scrolls on its own and keeps
+  // short lists in view, so only the panel needs this.
+  const toggleExpanded = () => {
+    setExpanded(!expanded)
+    if (expanded && !compact) {
+      requestAnimationFrame(() =>
+        fieldset.current?.scrollIntoView({ block: "start" }),
+      )
+    }
+  }
+
   return (
-    <fieldset className="min-w-0">
+    <fieldset
+      ref={fieldset}
+      // Keeps the group clear of the fixed header (`h-14 sm:h-20`) when scrolled into view.
+      className="min-w-0 scroll-mt-16 sm:scroll-mt-24"
+    >
       <legend className="mb-2 text-xs font-bold uppercase text-gray-600">
         {label}
       </legend>
@@ -93,7 +110,7 @@ export default function RadioList({
         <button
           type="button"
           aria-expanded={expanded}
-          onClick={() => setExpanded((isExpanded) => !isExpanded)}
+          onClick={toggleExpanded}
           className={`ms-7 rounded-sm ${rowPadding} text-sm text-gray-700 underline underline-offset-4 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-500`}
         >
           {expanded ? showLessLabel : showAllLabel}
