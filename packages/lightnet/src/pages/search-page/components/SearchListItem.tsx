@@ -111,7 +111,7 @@ export default function SearchListItem({
 
         <div className="hidden sm:block">
           <p
-            className="line-clamp-3 max-w-screen-sm text-sm text-gray-600"
+            className="line-clamp-3 text-sm text-gray-600"
             lang={item.language}
             dir={languages[item.language].direction}
           >
@@ -122,7 +122,7 @@ export default function SearchListItem({
       <ChevronRightIcon
         // The icon box has 8px of empty space after the tip; -me-2 lines the tip
         // up with the end of the row divider.
-        className="my-auto -me-2 ms-2 hidden shrink-0 text-gray-300 sm:block md:group-hover:text-primary rtl:scale-x-[-1]"
+        className="my-auto -me-2 ms-6 hidden shrink-0 text-gray-300 sm:block md:group-hover:text-primary rtl:scale-x-[-1]"
       />
     </a>
   )
