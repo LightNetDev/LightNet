@@ -91,10 +91,14 @@ export default function SearchBar({
             {/*
               The filters sit above the results, so choosing an option changes
               results out of view. This button leads to them.
-              will-change-transform gives the footer its own layer: without it,
-              iOS Safari can keep showing the old count until the page scrolls.
+              The key replaces the footer when the count changes: iOS 26 Safari
+              can keep showing the old count in the stuck footer until the page
+              scrolls, and a new element is always painted from scratch.
             */}
-            <div className="sticky bottom-0 -mx-4 -mb-4 rounded-b-2xl bg-gray-50 p-4 will-change-transform">
+            <div
+              key={resultCount}
+              className="sticky bottom-0 -mx-4 -mb-4 rounded-b-2xl bg-gray-50 p-4"
+            >
               <button
                 type="button"
                 onClick={showResults}
