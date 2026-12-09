@@ -1,4 +1,5 @@
-import { mkdir, rm } from "node:fs/promises"
+import { existsSync } from "node:fs"
+import { mkdir, readdir, rm } from "node:fs/promises"
 import { createServer } from "node:net"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -38,6 +39,38 @@ const getAvailablePort = () =>
     })
   })
 
+const removeBuildOutput = (root: string) =>
+  Promise.all([
+    rm(join(root, "dist"), { force: true, recursive: true }),
+    rm(join(root, ".astro"), { force: true, recursive: true }),
+  ])
+
+/**
+ * Builds every fixture once in Playwright's global setup. Workers only start
+ * preview servers, so several workers can share one build without racing to
+ * delete and rewrite the same `dist/`.
+ */
+const buildAstroFixtures = async (fixturesDir: string) => {
+  const entries = await readdir(fixturesDir, { withFileTypes: true })
+  const roots = entries
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        existsSync(join(fixturesDir, entry.name, "astro.config.mjs")),
+    )
+    .map((entry) => join(fixturesDir, entry.name))
+
+  // Astro builds share process-wide state, so build one fixture at a time.
+  for (const root of roots) {
+    await removeBuildOutput(root)
+    await Promise.all([
+      mkdir(join(root, ".astro"), { recursive: true }),
+      mkdir(join(root, "node_modules", ".astro"), { recursive: true }),
+    ])
+    await build({ logLevel: "error", root })
+  }
+}
+
 const ensureServer = async (root: string) => {
   let server = servers.get(root)
 
@@ -47,24 +80,14 @@ const ensureServer = async (root: string) => {
     const port = ports.get(root) ?? (await getAvailablePort())
     ports.set(root, port)
 
-    const config = {
-      logLevel: "error" as const,
+    server = await preview({
+      logLevel: "error",
       root,
       server: {
         host: "127.0.0.1",
         port,
       },
-    }
-
-    await Promise.all([
-      rm(join(root, "dist"), { force: true, recursive: true }),
-      rm(join(root, ".astro"), { force: true, recursive: true }),
-      mkdir(join(root, ".astro"), { recursive: true }),
-      mkdir(join(root, "node_modules", ".astro"), { recursive: true }),
-    ])
-
-    await build(config)
-    server = await preview(config)
+    })
     servers.set(root, server)
   }
 
@@ -102,6 +125,7 @@ const teardownAstroFixtures = async () => {
 
 export {
   AstroFixturePage,
+  buildAstroFixtures,
   createAstroFixturePage,
   resolveFixturePath,
   teardownAstroFixtures,
