@@ -1,5 +1,48 @@
 # lightnet
 
+## 4.14.0
+
+### Minor Changes
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Improve search filters:
+  
+  - Wide layouts show the search input and filters in a sidebar that stays in view while scrolling. Narrow layouts show them behind a "Filters" button.
+  - Filters only offer options that match the other filters and the search. Options that match nothing are disabled.
+  - Filters with up to 20 options list them directly, sorted alphabetically, instead of in a dropdown. Long lists show four options until "Show all" is selected.
+  - Active filters show as removable chips above the results. "Clear all" clears the search and all filters.
+  - A "Results" heading shows the number of results. On small screens, a "Results" button closes the filters and scrolls to the results.
+  - When nothing matches, a "Show all" button clears the search and filters.
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Add translation keys for the search page. LightNet translates them for all built-in languages. If your site translates other languages, add these keys and run `lightnet check-translations` to find missing ones:
+  
+  - `ln.search.filters`: "Filters"
+  - `ln.search.clear-filters`: "Clear all"
+  - `ln.search.results`: "Results"
+  - `ln.show-all`: "Show all"
+  - `ln.show-less`: "Show less"
+
+### Patch Changes
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Make search results easier to scan:
+  
+  - Result rows are more compact, especially on small screens, with larger video thumbnails.
+  - Titles stand out more than authors, and descriptions are easier to read.
+  - Rows show the language next to the authors, unless a language filter is set.
+  - Hovering a row outlines the cover, as in media galleries, and underlines the title.
+  - The search field is larger, with the search icon inside it.
+  - Long category labels are shortened instead of wrapping.
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Make the search page faster:
+  
+  - The search index loads together with the page scripts, and only once.
+  - Changing a filter no longer reruns the text search.
+  - Other pages prefetch the search index after they have loaded.
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Improve search text matching:
+  
+  - Every word must match, but words can match in different fields. For example, an author's name together with a word from the title finds the Media Item.
+  - Put words in quotation marks to search for a phrase, for example `"Gospel of John"`.
+
 ## 4.13.0
 
 ### Minor Changes
