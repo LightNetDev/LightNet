@@ -1,4 +1,5 @@
 import { addIconSelectors } from "@iconify/tailwind"
+import containerQueries from "@tailwindcss/container-queries"
 import typography from "@tailwindcss/typography"
 import type { Config } from "tailwindcss"
 
@@ -26,7 +27,11 @@ export function lightnetStyles({
         },
       },
     },
-    plugins: [typography, addIconSelectors(["mdi", "lucide"])],
+    plugins: [
+      typography,
+      containerQueries,
+      addIconSelectors(["mdi", "lucide"]),
+    ],
   }
 }
 

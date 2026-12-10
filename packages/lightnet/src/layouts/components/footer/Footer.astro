@@ -9,12 +9,10 @@ import LanguageSelectionMenu from "./LanguageSelectionMenu.astro"
 
 const { tConfigField, currentLocale } = Astro.locals.i18n
 
-// Resolve optional footer text for the current locale.
 const footerText = config.footerText
   ? formatFooterText(tConfigField(config.footerText, config))
   : undefined
 
-// Prepare footer links using the same locale rules as the main menu.
 const footerLinks = (config.footerLinks ?? []).map(
   ({ href, label, requiresLocale }) => {
     return {
@@ -26,7 +24,6 @@ const footerLinks = (config.footerLinks ?? []).map(
 
 const shouldShowLanguageSelectionMenu = config.locales.length > 1
 
-// Hide the footer entirely when there is nothing to show.
 const shouldRenderFooter =
   config.credits ||
   !!footerText ||

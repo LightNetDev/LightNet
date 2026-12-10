@@ -73,9 +73,8 @@ export async function useTranslate(
 
   await i18n.init({
     lng: config.defaultLocale,
-    // don't use name spacing
+    // Keys like `ln.header.title` are flat strings, not namespaces or nested paths.
     nsSeparator: false,
-    // only use flat keys
     keySeparator: false,
     resources: translations,
   })

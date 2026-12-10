@@ -68,6 +68,20 @@ ln.next: Next
 # Used on: https://kuuluu.org/en/media/ollie-with-integrity--en/
 ln.external-link: External link - opens in a new tab
 
+# Button that shows everything instead of only a part, for example all options
+# of a search filter, or all media when a search finds no results.
+#
+# English: Show all
+# Used on: https://kuuluu.org/en/media/
+ln.show-all: Show all
+
+# Button that shows only a part again after "Show all" was selected,
+# for example only the first options of a search filter.
+#
+# English: Show less
+# Used on: https://kuuluu.org/en/media/
+ln.show-less: Show less
+
 # Title for the search page.
 #
 # English: Search
@@ -75,10 +89,30 @@ ln.external-link: External link - opens in a new tab
 ln.search.title: Search
 
 # Placeholder text for the search input to search for media items.
-# English: Search media
 #
+# English: Search media
 # Used on: https://kuuluu.org/en/media/
 ln.search.placeholder: Search media
+
+# Heading above the search filters on large screens.
+# On small screens, the button that shows or hides the search filters.
+#
+# English: Filters
+# Used on: https://kuuluu.org/en/media/
+ln.search.filters: Filters
+
+# Button that clears the search and removes all active search filters.
+#
+# English: Clear all
+# Used on: https://kuuluu.org/en/media/
+ln.search.clear-filters: "Clear all"
+
+# Heading above the search results, next to the search filters on large screens.
+# On small screens, the button below the search filters that closes them and shows the results.
+#
+# English: Results
+# Used on: https://kuuluu.org/en/media/
+ln.search.results: Results
 
 # Filter option to display content in all languages.
 #

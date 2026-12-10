@@ -3,7 +3,6 @@ import { afterEach, expect, test, vi } from "vitest"
 
 import { isExternalUrl } from "../../src/utils/is-external-url"
 
-// relative path should be treated as internal
 test("Should treat relative paths as internal", () => {
   expect(isExternalUrl("/page")).toBe(false)
 })

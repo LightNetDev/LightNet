@@ -76,7 +76,9 @@ function vitePluginSveltiaAdminConfig(
     enforce: "pre",
     resolveId(id): string | undefined {
       const module = VIRTUAL_MODULES.find((m) => m === id)
-      if (module) return `\0${module}`
+      if (module) {
+        return `\0${module}`
+      }
     },
     load(id): string | undefined {
       const module = VIRTUAL_MODULES.find((m) => id === `\0${m}`)

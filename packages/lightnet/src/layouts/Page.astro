@@ -9,6 +9,7 @@ import { resolveLanguage } from "../i18n/resolve-language"
 import Footer from "./components/footer/Footer.astro"
 import Header from "./components/header/Header.astro"
 import Favicon from "./components/meta/Favicon.astro"
+import PrefetchSearchIndex from "./components/meta/PrefetchSearchIndex.astro"
 import SearchEngineMetadata from "./components/meta/SearchEngineMetadata.astro"
 import ViewTransition from "./components/meta/ViewTransition.astro"
 
@@ -87,7 +88,7 @@ const { direction } = resolveLanguage(currentLocale)
     <title>{title ? `${title} | ${configTitle}` : configTitle}</title>
     {description && <meta name="description" content={description} />}
     {config.manifest && <link rel="manifest" href={config.manifest} />}
-    <link rel="prefetch" href="/api/internal/search.json" />
+    <PrefetchSearchIndex />
     <Favicon />
     <ViewTransition />
     <SearchEngineMetadata

@@ -1,0 +1,96 @@
+---
+import config from "virtual:lightnet/config"
+
+import { getUsedCategories } from "../../../content/get-categories"
+import { getContentLanguages } from "../../../content/get-languages"
+import { getUsedMediaTypes } from "../../../content/get-media-types"
+import { prepareI18nConfig } from "../../../i18n/react/prepare-i18n-config"
+import SearchReact from "./Search.tsx"
+
+interface Props {
+  /**
+   * Css classes to apply to the results area. The filter sidebar sticks only
+   * as far as the results area reaches, so space below the results belongs here.
+   */
+  resultsClassName?: string
+}
+
+const { resultsClassName } = Astro.props
+const { currentLocale, tConfigField, tContentField } = Astro.locals.i18n
+
+const categories = (await getUsedCategories(currentLocale, tContentField)).map(
+  ({ id, labelText }) => ({ id, labelText }),
+)
+
+const mediaTypes = (await getUsedMediaTypes(currentLocale, tContentField)).map(
+  ({ id, labelText, icon, coverImageStyle }) => ({
+    id,
+    labelText,
+    icon,
+    coverImageStyle,
+  }),
+)
+
+const languages = (await getContentLanguages(currentLocale, tConfigField)).map(
+  ({ code: id, labelText, direction }) => ({
+    id,
+    labelText,
+    direction,
+  }),
+)
+
+const languageFilterEnabled = languages.length > 1
+const typesFilterEnabled = mediaTypes.length > 1
+// Some media items have no category, so even a single category can narrow results.
+const categoriesFilterEnabled = categories.length > 0
+const filterByLocale = !!config.searchPage?.filterByLocale
+let initialLanguageFilter: string | undefined = undefined
+const hasContentLanguage = languages.find(({ id }) => id === currentLocale)
+if (
+  filterByLocale &&
+  currentLocale &&
+  hasContentLanguage &&
+  languageFilterEnabled
+) {
+  initialLanguageFilter = currentLocale
+}
+const i18nConfig = prepareI18nConfig(Astro.locals.i18n, [
+  "ln.search.title",
+  "ln.search.filters",
+  "ln.search.clear-filters",
+  "ln.show-all",
+  "ln.show-less",
+  "ln.search.results",
+  "ln.language",
+  "ln.search.placeholder",
+  "ln.search.all-languages",
+  "ln.type",
+  "ln.search.all-types",
+  "ln.category",
+  "ln.search.all-categories",
+  "ln.search.no-results",
+])
+---
+
+<!-- The parent container sets the width. Wide containers show the filters in a sidebar. -->
+<!-- Loads the search index in parallel with the scripts, instead of after hydration. -->
+<link rel="preload" href="/api/internal/search.json" as="fetch" crossorigin />
+<div class="@container">
+  {Astro.slots.has("title") && (
+    <div class="px-4 pt-8 md:px-8 md:pt-12 @4xl:!pt-10">
+      <slot name="title" />
+    </div>
+  )}
+  <SearchReact
+    client:load
+    languages={languages}
+    mediaTypes={mediaTypes}
+    categories={categories}
+    i18nConfig={i18nConfig}
+    languageFilterEnabled={languageFilterEnabled}
+    typesFilterEnabled={typesFilterEnabled}
+    categoriesFilterEnabled={categoriesFilterEnabled}
+    initialLanguage={initialLanguageFilter}
+    resultsClassName={resultsClassName}
+  />
+</div>

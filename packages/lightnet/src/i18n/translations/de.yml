@@ -8,6 +8,8 @@ ln.type: Typ
 ln.previous: Zurück
 ln.next: Weiter
 ln.external-link: Externer Link
+ln.show-all: Alle anzeigen
+ln.show-less: Weniger anzeigen
 ln.details.open: Öffnen
 ln.details.part-of-collection: Teil der Sammlung
 ln.details.download: Download
@@ -19,8 +21,11 @@ ln.home.title: Startseite
 ln.search.all-categories: Alle Kategorien
 ln.search.all-languages: Alle Sprachen
 ln.search.all-types: Alle Typen
+ln.search.clear-filters: Alle zurücksetzen
+ln.search.filters: Filter
 ln.search.no-results: Keine Ergebnisse
 ln.search.placeholder: Suche Medien
+ln.search.results: Ergebnisse
 ln.search.title: Suche
 ln.share.url-copied-to-clipboard: Link in die Zwischenablage kopiert
 ln.footer.powered-by-lightnet: Ermöglicht durch LightNet

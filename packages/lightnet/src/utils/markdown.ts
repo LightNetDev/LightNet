@@ -15,7 +15,7 @@ export function markdownToText(markdown?: string) {
     markdown
       // line breaks
       .replaceAll(/<br>/g, " ")
-      //headers
+      // headers
       .replaceAll(/^#+ ?/gm, "")
       // lists
       .replaceAll(/^- /gm, "")
