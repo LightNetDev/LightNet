@@ -55,6 +55,12 @@ class GlobalSearch {
     await this.open()
     await this.searchbox().fill(query)
     await expect(this.searchbox()).toHaveValue(query)
+    // Sveltia applies the query after a debounce by navigating to the search
+    // route. Waiting for it keeps that late navigation from replacing an entry
+    // the test opens next.
+    await expect(this.page).toHaveURL(
+      new RegExp(`#/search/${RegExp.escape(encodeURIComponent(query))}$`),
+    )
   }
 
   expectQuery(query: string) {
@@ -74,19 +80,6 @@ class GlobalSearch {
     const saveButton = this.page.getByRole("button", { name: "Save" })
 
     await result.click()
-
-    if (
-      await saveButton
-        .waitFor({ state: "visible", timeout: 1_000 })
-        .then(() => true)
-        .catch(() => false)
-    ) {
-      return
-    }
-
-    const refreshedResult = this.result(summary)
-    await expect(refreshedResult).toBeVisible()
-    await refreshedResult.click()
     await expect(saveButton).toBeVisible()
   }
 
