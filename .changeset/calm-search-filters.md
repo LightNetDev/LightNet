@@ -2,4 +2,11 @@
 "lightnet": minor
 ---
 
-Improve search filters. Filters only show options matching the other selected filters, active filters show as removable chips above the results, and the search page shows the filters in a sidebar when there is enough space. The sidebar also holds the search input as the first filter. On wide layouts, the page title spans the sidebar and the results, followed by a "Filters" heading and a "Results" heading with the number of results. Narrow layouts, including the search section, show filters behind a "Filters" button. Filters with up to 20 options list them directly instead of in a dropdown, sorted alphabetically. Lists with more than five options show the first four options that match the other filters until "Show all" is selected, which is only offered when it adds options that match. "Show less" collapses the list again. Options that match nothing with the other filters are shown disabled. The filter sidebar stays in view while scrolling the results, scrolls on its own when the filters do not fit, and has a "Clear all" button to clear the search and remove all active filters. On small screens, the open filters end with a "Results" button that shows the number of results, closes the filters and scrolls to the results, and filter options are larger to make them easier to tap. When nothing matches, the search page offers a "Show all" button when a search or filters are set, which clears both.
+Improve search filters:
+
+- Wide layouts show the search input and filters in a sidebar that stays in view while scrolling. Narrow layouts show them behind a "Filters" button.
+- Filters only offer options that match the other filters and the search. Options that match nothing are disabled.
+- Filters with up to 20 options list them directly, sorted alphabetically, instead of in a dropdown. Long lists show four options until "Show all" is selected.
+- Active filters show as removable chips above the results. "Clear all" clears the search and all filters.
+- A "Results" heading shows the number of results. On small screens, a "Results" button closes the filters and scrolls to the results.
+- When nothing matches, a "Show all" button clears the search and filters.

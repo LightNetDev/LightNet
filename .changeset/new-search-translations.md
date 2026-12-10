@@ -2,12 +2,10 @@
 "lightnet": minor
 ---
 
-**New translation keys.** The search page adds five translation keys. LightNet includes them for all built-in languages. If your site adds its own translations for other languages, add these keys there too:
+Add translation keys for the search page. LightNet translates them for all built-in languages. If your site translates other languages, add these keys and run `lightnet check-translations` to find missing ones:
 
 - `ln.search.filters`: "Filters"
 - `ln.search.clear-filters`: "Clear all"
+- `ln.search.results`: "Results"
 - `ln.show-all`: "Show all"
 - `ln.show-less`: "Show less"
-- `ln.search.results`: "Results"
-
-Run `lightnet check-translations` to find missing keys.
