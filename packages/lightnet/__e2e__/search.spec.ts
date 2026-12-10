@@ -319,7 +319,12 @@ test.describe("wide layout", () => {
     page,
     lightnet,
   }) => {
+    // Comfortably longer than the search debounce.
+    const pastDebounceMs = 1_000
+    await page.clock.install()
     await openSearch(lightnet, page)
+    // Paused time keeps the debounced search pending until the test runs the clock.
+    await page.clock.pauseAt(await page.evaluate(() => Date.now()))
     const search = page.getByRole("searchbox")
 
     await option(page, "Type", "Book").check()
@@ -329,11 +334,16 @@ test.describe("wide layout", () => {
 
     await expect(search).toHaveValue("")
     await expectResults(page, ALL_ITEMS)
-    // Longer than the debounce, so a pending update would have applied by now.
-    await page.waitForTimeout(500)
+    await page.clock.runFor(pastDebounceMs)
     await expect(search).toHaveValue("")
     await expectResults(page, ALL_ITEMS)
     await expect.poll(() => activeParams(page)).toEqual([])
+
+    // Without Clear all, running the clock applies the search, so the checks
+    // above would have caught a pending update.
+    await search.fill("Kickflip")
+    await page.clock.runFor(pastDebounceMs)
+    await expectResults(page, [KICKFLIP])
   })
 
   test("shows the language after the authors unless a language is filtered", async ({
