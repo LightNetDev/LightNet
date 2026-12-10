@@ -7,7 +7,7 @@
 - `ln.search.filters`: "Filters"
 - `ln.search.clear-filters`: "Clear all"
 - `ln.show-all`: "Show all"
-- `ln.search.show-less`: "Show less"
+- `ln.show-less`: "Show less"
 - `ln.search.results`: "Results"
 
 Run `lightnet check-translations` to find missing keys.

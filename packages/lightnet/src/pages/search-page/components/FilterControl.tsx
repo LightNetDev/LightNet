@@ -31,7 +31,7 @@ export default function FilterControl({
       options={options}
       availableIds={new Set(["", ...availableOptions.map(({ id }) => id)])}
       showAllLabel={`${t("ln.show-all")} (${options.length})`}
-      showLessLabel={t("ln.search.show-less")}
+      showLessLabel={t("ln.show-less")}
       compact={compact}
     />
   ) : (

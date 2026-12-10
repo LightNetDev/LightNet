@@ -75,6 +75,13 @@ ln.external-link: External link - opens in a new tab
 # Used on: https://kuuluu.org/en/media/
 ln.show-all: Show all
 
+# Button that shows only a part again after "Show all" was selected,
+# for example only the first options of a search filter.
+#
+# English: Show less
+# Used on: https://kuuluu.org/en/media/
+ln.show-less: Show less
+
 # Title for the search page.
 #
 # English: Search
@@ -82,22 +89,29 @@ ln.show-all: Show all
 ln.search.title: Search
 
 # Placeholder text for the search input to search for media items.
-# English: Search media
 #
+# English: Search media
 # Used on: https://kuuluu.org/en/media/
 ln.search.placeholder: Search media
 
-# Button to expand or collapse search filters.
+# Heading above the search filters on large screens.
+# On small screens, the button that shows or hides the search filters.
+#
+# English: Filters
+# Used on: https://kuuluu.org/en/media/
 ln.search.filters: Filters
 
-# Button that removes all active search filters.
+# Button that clears the search and removes all active search filters.
+#
+# English: Clear all
+# Used on: https://kuuluu.org/en/media/
 ln.search.clear-filters: "Clear all"
-
-# Button to show fewer options of a search filter again.
-ln.search.show-less: Show less
 
 # Heading above the search results, next to the search filters on large screens.
 # On small screens, the button below the search filters that closes them and shows the results.
+#
+# English: Results
+# Used on: https://kuuluu.org/en/media/
 ln.search.results: Results
 
 # Filter option to display content in all languages.

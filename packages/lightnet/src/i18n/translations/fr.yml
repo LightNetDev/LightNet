@@ -10,12 +10,12 @@ ln.previous: Précédent
 ln.next: Suivant
 ln.external-link: Lien externe
 ln.show-all: Tout afficher
+ln.show-less: Afficher moins
 ln.search.title: Recherche
 ln.search.placeholder: Rechercher des médias
 ln.search.results: Résultats
 ln.search.filters: Filtres
 ln.search.clear-filters: Tout effacer
-ln.search.show-less: Afficher moins
 ln.search.all-languages: Toutes les langues
 ln.search.all-types: Tous les types
 ln.search.all-categories: Toutes les catégories
