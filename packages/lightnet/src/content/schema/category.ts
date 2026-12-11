@@ -4,13 +4,8 @@ import type { SchemaContext } from "astro:content"
 import { translationMapSchema } from "../../i18n/translation-map-schema"
 import { imageSchema } from "../astro-image"
 
-/**
- * Category Schema
- */
 export const categorySchema = z.object({
   /**
-   * Name of the category.
-   *
    * Label translated for the default locale. Other configured site locales are optional.
    */
   label: translationMapSchema,

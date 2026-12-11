@@ -3,13 +3,8 @@ import { reference } from "astro:content"
 
 import { translationMapSchema } from "../../i18n/translation-map-schema"
 
-/**
- * Media Collection Schema
- */
 export const mediaCollectionSchema = z.object({
   /**
-   * Name of the collection.
-   *
    * Label translated for the default locale. Other configured site locales are optional.
    */
   label: translationMapSchema,

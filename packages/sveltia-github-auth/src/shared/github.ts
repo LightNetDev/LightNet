@@ -10,8 +10,8 @@ export const tokenSchema = z
   .regex(/^[\x21-\x7E]+$/)
 
 /**
- * Token endpoint response. GitHub Apps with expiring user tokens also return a
- * refresh token; OAuth apps only return an access token.
+ * GitHub Apps with expiring user tokens also return a refresh token; OAuth
+ * apps only return an access token.
  */
 export const tokenResponseSchema = z
   .looseObject({
@@ -36,11 +36,6 @@ export const getClientCredentials = ({
     ? { client_id: GITHUB_CLIENT_ID, client_secret: GITHUB_CLIENT_SECRET }
     : undefined
 
-/**
- * Requests a token from GitHub, adding the client credentials to the grant
- * parameters. Reports whether GitHub was unreachable or replied with
- * malformed data instead of throwing.
- */
 export const requestToken = async (
   params: Record<string, string>,
   credentials: { client_id: string; client_secret: string },

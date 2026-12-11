@@ -64,7 +64,6 @@ const expectShareImage = async (
   )
 }
 
-/** Fetches an absolute site URL from the local preview server. */
 const fetchFromPreview = async (ln: AstroFixturePage, url: string) => {
   const response = await ln.page.request.get(
     ln.resolveURL(new URL(url).pathname),

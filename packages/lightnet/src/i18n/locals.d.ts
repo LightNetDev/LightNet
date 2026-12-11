@@ -1,8 +1,5 @@
 declare namespace App {
   interface Locals {
-    /**
-     * Provides internationalization helpers.
-     */
     i18n: I18n
   }
 }
@@ -10,8 +7,6 @@ declare namespace App {
 type I18n = {
   /**
    * Translate a key to the language of the current locale.
-   *
-   * @param TranslationKey to be translated.
    */
   t: import("./translate").TranslateFn
 
@@ -64,7 +59,7 @@ type I18n = {
   currentLocale: string
 
   /**
-   * The current text direction. Left-to-right or right-to-left.
+   * Text direction of the current locale.
    */
   direction: "ltr" | "rtl"
 
@@ -78,8 +73,5 @@ type I18n = {
    */
   locales: string[]
 
-  /**
-   * All available translation keys.
-   */
   translationKeys: string[]
 }

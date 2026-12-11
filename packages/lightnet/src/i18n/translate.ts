@@ -6,7 +6,7 @@ import { lazy } from "../utils/lazy"
 import { recordTranslation } from "./record-translation"
 import { type LightNetTranslationKey, loadTranslations } from "./translations"
 
-// We add (string & NonNullable<unknown>) to preserve typescript autocompletion for known keys
+// `string & NonNullable<unknown>` keeps TypeScript autocompletion for the known keys.
 export type TranslationKey =
   LightNetTranslationKey | (string & NonNullable<unknown>)
 
@@ -31,7 +31,6 @@ const languageCodes = [
   ),
 ]
 
-// In dev we avoid memoizing translations so YAML edits are reflected after HMR.
 const cacheInProduction = <TReturn>(compute: () => TReturn) =>
   import.meta.env.DEV ? { get: compute } : lazy(compute)
 

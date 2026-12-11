@@ -1,11 +1,8 @@
 /**
- * Icon Component.
- *
  * @param className containing a lucide icon name prefixed with 'lucide--'
- * @param ariaLabel accessibility label to be added e.g. for people using a screen reader. Empty string will hide the icon from a screen reader.
- * @param flipIcon if set to true this will mirror the icon along its x-axis. Useful for RTL layouts.
+ * @param ariaLabel label for screen readers. An empty string hides the icon from them.
+ * @param flipIcon mirrors the icon horizontally, e.g. for RTL layouts.
  * @see https://lucide.dev/icons/ for available icons
- * @returns icon
  */
 export default function Icon({
   className,

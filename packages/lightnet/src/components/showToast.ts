@@ -9,10 +9,6 @@ type ShowToastOptions = {
   duration?: number
 }
 
-/**
- * Shows a toast element by toggling its opacity and schedules it to hide again.
- * Works with markup rendered by the Toast component but can target any element.
- */
 export function showToast(
   element: HTMLElement,
   options: ShowToastOptions = {},

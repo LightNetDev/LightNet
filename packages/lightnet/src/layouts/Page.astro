@@ -31,26 +31,19 @@ export interface Props {
    */
   locale?: string
   /**
-   * Disables the `should-track` attribute on the root `html` element for
-   * pages that should be excluded from analytics tracking.
-   *
-   * The `should-track`` attribute does not enable tracking on its own; it is intended to be picked up by
-   * analytics providers that choose to respect it. e.g. @lightnet/plausible-analytics
+   * Omits the `data-ln-should-track` attribute from the root `html` element to
+   * exclude the page from analytics. The attribute does not enable tracking itself;
+   * analytics providers such as `@lightnet/plausible-analytics` may respect it.
    */
   disableShouldTrack?: boolean
   /**
-   * Disallow search indexing for this page from search tools like google.
-   * This tells them to not index content on this page.
-   *
-   * There is also a global setting to disable search indexing for all pages.
-   * The page specific setting will take precedence.
-   *
-   * default: false
+   * Asks search engines not to index this page.
+   * Defaults to the global `disallowSearchIndexing` setting and overrides it.
    */
   disallowSearchIndexing?: boolean
   /**
    * Absolute URL of the preferred version of this page, used in the
-   * `<link rel="canonical">` tag to help search engines consolidate duplicate URLs.
+   * `<link rel="canonical">` tag.
    *
    * Defaults to the current pathname with a trailing slash, resolved against
    * Astro's `site` URL, without query parameters or a fragment.

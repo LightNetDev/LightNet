@@ -27,7 +27,6 @@ export const authBasePath = "/_auth"
 export const siteWorkerPath =
   "node_modules/@lightnet/sveltia-github-auth/src/site-worker.ts"
 export const maxAppNameLength = 34
-/** The app's homepage. Not the site's URL, which can change later. */
 export const appHomepageUrl = "https://lightnet.community"
 const authPackage = "@lightnet/sveltia-github-auth"
 const wranglerConfigFile = "wrangler.jsonc"
@@ -64,12 +63,6 @@ const astroConfigFiles = [
  */
 
 /**
- * Creates a GitHub App for the site with GitHub's manifest flow and configures
- * the site's Worker to serve the Sveltia CMS authentication routes.
- *
- * GitHub asks the user to confirm every step in the browser, so the command
- * is always interactive and opens the browser only after the user agrees.
- *
  * @param {SetupGithubAuthRuntime} runtime
  */
 export async function setupGithubAuth(runtime = {}) {
@@ -194,9 +187,7 @@ export async function setupGithubAuth(runtime = {}) {
   })
 
   heading("Deploy your site")
-  // Cloudflare only stores secrets for Workers that run a script, so the
-  // site's Worker has to be deployed with the new `main` before the secret
-  // can be added.
+  // Cloudflare stores secrets only for Workers that run a script.
   const settingsUrl = getAppSettingsUrl(
     app,
     isOrganization ? repo.owner : undefined,
@@ -250,9 +241,6 @@ export async function setupGithubAuth(runtime = {}) {
 }
 
 /**
- * Names the app after the site's repository, which stays the same when the
- * site moves to another domain. Shortens the suffix to fit GitHub's limit.
- *
  * @param {string} repoName
  */
 export function getDefaultAppName(repoName) {
@@ -277,9 +265,6 @@ export function validateAppName(name) {
 }
 
 /**
- * Prints numbered headings, such as "2/6 Create GitHub App", so users can see
- * where they are in the setup.
- *
  * @param {string[]} titles
  */
 function createStepHeadings(titles) {
@@ -291,8 +276,6 @@ function createStepHeadings(titles) {
 }
 
 /**
- * Explains what happens next and opens the URL only after the user agrees.
- *
  * @param {{
  *   message: string
  *   url: string
@@ -342,8 +325,6 @@ export function getRegistrationUrl({ org, state }) {
 }
 
 /**
- * Settings page of the app, where client secrets can be generated.
- *
  * @param {{ slug: string }} app
  * @param {string | undefined} org
  */
@@ -354,9 +335,6 @@ export function getAppSettingsUrl(app, org) {
 }
 
 /**
- * Installation page of the app. Preselects the owner account and the site's
- * repository when their IDs are known.
- *
  * @param {{ slug: string, ownerId?: number, repoId?: number }} options
  */
 export function getInstallationUrl({ slug, ownerId, repoId }) {
@@ -374,9 +352,6 @@ export function getInstallationUrl({ slug, ownerId, repoId }) {
 }
 
 /**
- * Serves a local page that posts the manifest to GitHub, then waits for
- * GitHub to redirect back with the temporary code.
- *
  * @param {{
  *   state: string
  *   registrationUrl: string
@@ -484,9 +459,6 @@ export async function exchangeManifestCode(code, fetchFn) {
 }
 
 /**
- * Configures `wrangler.jsonc` to run the site Worker for `/_auth/*` and sets
- * the GitHub App's client ID. Keeps comments and formatting.
- *
  * @param {string} text
  * @param {string} clientId
  * @returns {{ text: string, warnings: string[] }}
@@ -570,8 +542,6 @@ export function findRepo(astroConfig) {
 }
 
 /**
- * Looks up whether a GitHub account is an organization or a user.
- *
  * @param {string} owner
  * @param {typeof fetch} fetchFn
  * @returns {Promise<string | undefined>}
@@ -585,8 +555,7 @@ export async function lookupOwnerType(owner, fetchFn) {
 }
 
 /**
- * Looks up the repository ID. Only works for public repositories, because
- * the CLI has no GitHub token.
+ * Unauthenticated GitHub API requests see only public repositories.
  *
  * @param {{ owner: string, name: string }} repo
  * @param {typeof fetch} fetchFn
@@ -634,10 +603,11 @@ export function toSiteOrigin(site) {
  */
 async function readAstroConfig(cwd) {
   for (const file of astroConfigFiles) {
-    try {
-      return await readFile(resolve(cwd, file), "utf8")
-    } catch {
-      // Try the next file name.
+    const content = await readFile(resolve(cwd, file), "utf8").catch(
+      () => undefined,
+    )
+    if (content !== undefined) {
+      return content
     }
   }
 }

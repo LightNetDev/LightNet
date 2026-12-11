@@ -1,10 +1,7 @@
 import { routeRequest } from "./route-request"
 import type { Env } from "./shared/env"
 
-/**
- * Path prefix for the authentication routes on a LightNet site. Not exported:
- * Workers treat every export of the main module as an entrypoint.
- */
+// Not exported: Workers treat every export of the main module as an entrypoint.
 const siteAuthBasePath = "/_auth"
 
 export interface SiteWorkerEnv extends Env {

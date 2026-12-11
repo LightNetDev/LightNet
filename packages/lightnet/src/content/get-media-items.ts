@@ -4,8 +4,8 @@ import { verifySchemaAsync } from "../utils/verify-schema"
 import { mediaItemEntrySchema } from "./schema/media-item"
 
 /**
- * Internal API to get media items. Since this package is a Astro integration
- * we cannot rely on Astro's getCollection typings. They are configured outside this package.
+ * Astro generates collection types in the site, not in this package, so
+ * entries are validated here.
  */
 
 export const getMediaItem = async (id: string) => {

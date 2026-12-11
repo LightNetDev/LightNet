@@ -27,7 +27,6 @@ const option = (page: Page, filter: string, label: string) =>
 const searchParam = (page: Page, param: string) =>
   new URL(page.url()).searchParams.get(param)
 
-/** Search params with a value; empty ones count as cleared. */
 const activeParams = (page: Page) =>
   [...new URL(page.url()).searchParams.entries()].filter(([, value]) => value)
 
@@ -49,7 +48,6 @@ async function expectNoResults(page: Page) {
   await expect(resultTitles(page)).toHaveCount(0)
 }
 
-/** Opens a search page and waits until the index has loaded and the island is interactive. */
 async function openSearch(
   lightnet: (path?: string) => Promise<unknown>,
   page: Page,
@@ -111,7 +109,6 @@ test.describe("wide layout", () => {
     await expect(option(page, "Category", "Theology")).toHaveCount(0)
     // Lists with up to five options are never collapsed.
     await expect(page.getByRole("button", { name: /^Show all/ })).toHaveCount(0)
-    // Nothing to clear yet.
     await expect(page.getByRole("button", { name: "Clear all" })).toBeHidden()
 
     await expectResults(page, ALL_ITEMS)
@@ -133,7 +130,6 @@ test.describe("wide layout", () => {
     await search.fill("Video Skiddy")
     await expectResults(page, [KICKFLIP])
 
-    // Every word must match.
     await search.fill("Sk8 Kickflip")
     await expectNoResults(page)
   })
@@ -328,7 +324,6 @@ test.describe("wide layout", () => {
     const search = page.getByRole("searchbox")
 
     await option(page, "Type", "Book").check()
-    // Clicking Clear all blurs the input before the debounced search runs.
     await search.fill("Kickflip")
     await page.getByRole("button", { name: "Clear all" }).click()
 

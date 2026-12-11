@@ -5,8 +5,7 @@ export default defineConfig({
   globalSetup: "./__e2e__/global.setup.ts",
   globalTeardown: "./__e2e__/global.teardown.ts",
   fullyParallel: true,
-  // CI runners do nothing else, so use every core. Locally, keep Playwright's
-  // default of half the cores so the machine stays usable.
+  // `undefined` keeps Playwright's default of half the cores.
   workers: process.env.CI ? "100%" : undefined,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

@@ -4,9 +4,6 @@ import { isBcp47 } from "../i18n/bcp-47"
 import { translationMapSchema } from "../i18n/translation-map-schema"
 import { validateLanguages } from "./validators/validate-languages"
 
-/**
- * Link Schema.
- */
 const linkSchema = z.object({
   /**
    * Address this should link to.
@@ -15,7 +12,6 @@ const linkSchema = z.object({
    */
   href: z.string(),
   /**
-   * Label to be used for the link.
    * Must define a value for the default site locale.
    * Other configured site locales are optional.
    */
@@ -42,17 +38,11 @@ const languageSchema = z
      * BCP-47 code for this language.
      */
     code: bcp47Schema,
-    /**
-     * Display name for this language.
-     */
     label: translationMapSchema,
     /**
      * Whether this language should be exposed as a site UI language.
      */
     isSiteLanguage: z.boolean().default(false),
-    /**
-     * Whether this language is the default site language.
-     */
     isDefaultSiteLanguage: z.boolean().default(false),
     /**
      * Ordered fallback language codes used when a translation key is missing.
@@ -68,13 +58,10 @@ const absolutePath = (path: string) =>
   `${path.startsWith("/") ? "" : "/"}${path}`
 
 /**
- * This API for setting a favicon uses the
- * HTML standard attributes.
+ * Favicon link with standard HTML attributes. The `type` attribute is
+ * inferred from the `href` file extension.
  *
  * @see https://en.wikipedia.org/wiki/Favicon
- *
- * We automatically infer the "type" of the icon. So you
- * do not have to set this.
  */
 const faviconSchema = z.object({
   /**
@@ -83,35 +70,17 @@ const faviconSchema = z.object({
    * @example "/favicon.svg"
    */
   href: z.string().transform(absolutePath),
-  /**
-   * See HTML standard.
-   */
   rel: z.enum(["icon", "apple-touch-icon"]).default("icon"),
-  /**
-   * See HTML standard.
-   */
   sizes: z.string().optional(),
 })
 
-/**
- * LightNet Config Schema.
- */
 export const configSchema = z.object({
-  /**
-   * Title of the web site.
-   */
   title: translationMapSchema,
-  /**
-   * Languages supported by this site.
-   */
   languages: z.array(languageSchema).min(1).superRefine(validateLanguages),
-  /**
-   * Favicons for your site.
-   */
   favicon: faviconSchema.array().optional(),
   /**
-   * If set too true, this sets robots meta tag to no index to tell search engines like google to
-   * not add any page of this media library to their search results.
+   * Set to true to add a `noindex` robots meta tag, so search engines leave
+   * every page of this media library out of their results.
    */
   disallowSearchIndexing: z.boolean().optional(),
   /**
@@ -156,20 +125,11 @@ export const configSchema = z.object({
       replacesTitle: z.boolean().default(false),
     })
     .optional(),
-  /**
-   * Main menu structure.
-   */
   mainMenu: z.array(linkSchema).min(1).optional(),
   /**
-   * The internalDomains configuration setting specifies a list of
-   * domain names that should be treated as internal.
-   *
-   * This setting is useful for bypassing external-link handling or marking
-   * trusted domains as internal resources.
-   *
-   * @notes
-   * - Domains are matched exactly as listed; wildcard or regex patterns are not supported.
-   * - Ensure that only trusted and necessary domains are included in this list.
+   * Domain names to treat as internal, so links to them skip external-link
+   * handling. Domains are matched exactly; wildcard and regex patterns are not
+   * supported.
    */
   internalDomains: z.array(z.string()).default([]),
   /**
@@ -206,9 +166,6 @@ export const configSchema = z.object({
    * @example { en: "Copyright {{year}} LightNet" }
    */
   footerText: translationMapSchema.optional(),
-  /**
-   * Optional links to display in your site's footer.
-   */
   footerLinks: z.array(linkSchema).optional(),
   /**
    * Path to an Astro component to be added at the bottom of all pages.
@@ -231,9 +188,6 @@ export const configSchema = z.object({
       footer: z.string().optional(),
     })
     .optional(),
-  /**
-   * Configure search page behavior
-   */
   searchPage: z
     .object({
       /**

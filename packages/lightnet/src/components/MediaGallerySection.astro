@@ -19,6 +19,7 @@ type MediaItem = {
 }
 
 type Props = Omit<SectionProps, "maxWidth"> & {
+  /** Undefined entries are skipped, so `getEntry` results can be passed directly. */
   items: (MediaItem | undefined)[]
   itemWidth?: "infer" | "narrow" | "wide"
   layout?: "grid" | "carousel"
@@ -40,8 +41,6 @@ const types = Object.fromEntries(
   ]),
 )
 
-// We allow for undefined values because
-// this is in the return type of getEntry
 const items = itemsInput.filter((item) => !!item)
 
 const { landscapeCount, portraitCount } = items.slice(0, 10).reduce(

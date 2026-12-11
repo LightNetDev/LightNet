@@ -45,11 +45,6 @@ const removeBuildOutput = (root: string) =>
     rm(join(root, ".astro"), { force: true, recursive: true }),
   ])
 
-/**
- * Builds every fixture once in Playwright's global setup. Workers only start
- * preview servers, so several workers can share one build without racing to
- * delete and rewrite the same `dist/`.
- */
 const buildAstroFixtures = async (fixturesDir: string) => {
   const entries = await readdir(fixturesDir, { withFileTypes: true })
   const roots = entries
@@ -75,8 +70,8 @@ const ensureServer = async (root: string) => {
   let server = servers.get(root)
 
   if (!server) {
-    // Pick a concrete free port up front so Astro preview doesn't fall back
-    // from its default port during startup and send tests to the wrong app.
+    // Astro preview falls back to another port when its default is taken,
+    // which can send tests to the wrong app.
     const port = ports.get(root) ?? (await getAvailablePort())
     ports.set(root, port)
 
