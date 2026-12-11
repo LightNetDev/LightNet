@@ -50,6 +50,24 @@ test("Reuses the PNG from disk after the module is reloaded", async () => {
   expect(files[0]).toMatch(/^[a-f0-9]{64}\.png$/)
 })
 
+test("Invalidates the image when the renderer source changes", async () => {
+  await getCachedOpenGraphImage(input, cacheDir)
+
+  vi.resetModules()
+  vi.doMock(
+    "../../../src/pages/details-page/utils/create-open-graph-image.ts?raw",
+    () => ({ default: "changed renderer source" }),
+  )
+  const { getCachedOpenGraphImage: reloaded } =
+    await import("../../../src/pages/details-page/utils/get-cached-open-graph-image")
+  await reloaded(input, cacheDir)
+  vi.doUnmock(
+    "../../../src/pages/details-page/utils/create-open-graph-image.ts?raw",
+  )
+
+  expect(createOpenGraphImage).toHaveBeenCalledTimes(2)
+})
+
 test.each([
   { cover: Buffer.from("changed cover contents") },
   { title: "A different title" },

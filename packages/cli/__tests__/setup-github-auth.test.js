@@ -399,12 +399,18 @@ describe("setupGithubAuth", () => {
     }
   })
 
+  function declineBrowserPromptsAfterFirst() {
+    let browserPrompts = 0
+    /** @param {string} message */
+    return async (message) =>
+      !message.includes("Open GitHub") || browserPrompts++ === 0
+  }
+
   test("opens only the pages the user agrees to", async () => {
     const cwd = await createSite({ "@lightnet/sveltia-github-auth": "^1.4.0" })
     try {
       const { fetchMock, openUrl, openedUrls } = createGithubMock()
       const addPackage = vi.fn(async () => true)
-      let browserPrompts = 0
       await setupGithubAuth({
         cwd,
         isInteractive: true,
@@ -412,9 +418,7 @@ describe("setupGithubAuth", () => {
         openUrl,
         addPackage,
         promptText: async ({ initialValue }) => initialValue ?? "",
-        // Agrees to create the app, but declines the later pages.
-        promptConfirm: async (message) =>
-          !message.includes("Open GitHub") || browserPrompts++ === 0,
+        promptConfirm: declineBrowserPromptsAfterFirst(),
       })
       expect(openedUrls).toEqual([
         expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/$/),

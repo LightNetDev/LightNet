@@ -2,12 +2,9 @@ import { z } from "zod"
 
 import type { Env } from "./env"
 
-/** Printable ASCII token as issued by GitHub (access and refresh tokens). */
-export const tokenSchema = z
-  .string()
-  .min(1)
-  .max(4096)
-  .regex(/^[\x21-\x7E]+$/)
+const PRINTABLE_ASCII = /^[\x21-\x7E]+$/
+
+export const tokenSchema = z.string().min(1).max(4096).regex(PRINTABLE_ASCII)
 
 /**
  * GitHub Apps with expiring user tokens also return a refresh token; OAuth

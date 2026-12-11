@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react"
 
 import type { FilterOption } from "../hooks/use-filters"
 
-const MAX_EXPANDED_OPTIONS = 5
+export const MAX_EXPANDED_OPTIONS = 5
 const COLLAPSED_OPTIONS = 4
 
 type Props = {

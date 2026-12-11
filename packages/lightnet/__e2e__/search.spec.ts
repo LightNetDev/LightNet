@@ -1,17 +1,40 @@
 import { expect, type Page } from "@playwright/test"
 
+import { MAX_EXPANDED_OPTIONS } from "../src/pages/search-page/components/RadioList"
+import { DEBOUNCE_MS } from "../src/pages/search-page/components/SearchInput"
 import { test } from "./basics-fixture"
 
-/*
- * The basics fixture has three Media Items:
- * - Faithful Freestyle: Book, English, Christian Living, by Sk8 Ministries
- * - Kickflip Anleitung: Video, Deutsch, Teens, by Skiddy Skates
- * - Skate Sounds: Audio, English, Christian Living, by Sk8 Ministries
- */
-const FAITHFUL_FREESTYLE = "Faithful Freestyle"
-const KICKFLIP = "Kickflip Anleitung"
-const SKATE_SOUNDS = "Skate Sounds"
+type FixtureMediaItem = {
+  title: string
+  type: string
+  language: string
+  category: string
+  author: string
+}
+
+const FAITHFUL_FREESTYLE: FixtureMediaItem = {
+  title: "Faithful Freestyle",
+  type: "Book",
+  language: "English",
+  category: "Christian Living",
+  author: "Sk8 Ministries",
+}
+const KICKFLIP: FixtureMediaItem = {
+  title: "Kickflip Anleitung",
+  type: "Video",
+  language: "Deutsch",
+  category: "Teens",
+  author: "Skiddy Skates",
+}
+const SKATE_SOUNDS: FixtureMediaItem = {
+  title: "Skate Sounds",
+  type: "Audio",
+  language: "English",
+  category: "Christian Living",
+  author: "Sk8 Ministries",
+}
 const ALL_ITEMS = [FAITHFUL_FREESTYLE, KICKFLIP, SKATE_SOUNDS]
+const UNUSED_CATEGORY = "Theology"
 
 const NARROW_VIEWPORT = { width: 390, height: 844 }
 
@@ -30,15 +53,15 @@ const searchParam = (page: Page, param: string) =>
 const activeParams = (page: Page) =>
   [...new URL(page.url()).searchParams.entries()].filter(([, value]) => value)
 
-async function expectResults(page: Page, titles: string[]) {
+async function expectResults(page: Page, items: FixtureMediaItem[]) {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: `Results (${titles.length})`,
+      name: `Results (${items.length})`,
     }),
   ).toBeVisible()
-  await expect(resultTitles(page)).toHaveCount(titles.length)
-  for (const title of titles) {
+  await expect(resultTitles(page)).toHaveCount(items.length)
+  for (const { title } of items) {
     await expect(resultTitles(page).filter({ hasText: title })).toBeVisible()
   }
 }
@@ -105,10 +128,14 @@ test.describe("wide layout", () => {
     await expect(filterGroup(page, "Category")).toBeVisible()
     await expect(option(page, "Type", "All types")).toBeChecked()
 
-    // Categories without Media Items are not offered.
-    await expect(option(page, "Category", "Theology")).toHaveCount(0)
-    // Lists with up to five options are never collapsed.
-    await expect(page.getByRole("button", { name: /^Show all/ })).toHaveCount(0)
+    await test.step("does not offer categories without Media Items", async () => {
+      await expect(option(page, "Category", UNUSED_CATEGORY)).toHaveCount(0)
+    })
+    await test.step(`does not collapse lists of up to ${MAX_EXPANDED_OPTIONS} options`, async () => {
+      await expect(page.getByRole("button", { name: /^Show all/ })).toHaveCount(
+        0,
+      )
+    })
     await expect(page.getByRole("button", { name: "Clear all" })).toBeHidden()
 
     await expectResults(page, ALL_ITEMS)
@@ -121,17 +148,21 @@ test.describe("wide layout", () => {
     await openSearch(lightnet, page)
     const search = page.getByRole("searchbox")
 
-    // An author combined with a word from the title.
-    await search.fill("Sk8 Sounds")
-    await expectResults(page, [SKATE_SOUNDS])
-    await expect.poll(() => searchParam(page, "search")).toBe("Sk8 Sounds")
+    await test.step("an author combined with a title word", async () => {
+      await search.fill("Sk8 Sounds")
+      await expectResults(page, [SKATE_SOUNDS])
+      await expect.poll(() => searchParam(page, "search")).toBe("Sk8 Sounds")
+    })
 
-    // The translated type combined with an author.
-    await search.fill("Video Skiddy")
-    await expectResults(page, [KICKFLIP])
+    await test.step("the translated type combined with an author", async () => {
+      await search.fill("Video Skiddy")
+      await expectResults(page, [KICKFLIP])
+    })
 
-    await search.fill("Sk8 Kickflip")
-    await expectNoResults(page)
+    await test.step("words matching different Media Items", async () => {
+      await search.fill("Sk8 Kickflip")
+      await expectNoResults(page)
+    })
   })
 
   test("narrows by language, type and title words typed into the search", async ({
@@ -149,18 +180,20 @@ test.describe("wide layout", () => {
 
     await search.fill("English Book Freestyle")
     await expectResults(page, [FAITHFUL_FREESTYLE])
-    // Word order and case do not matter.
-    await search.fill("freestyle book english")
-    await expectResults(page, [FAITHFUL_FREESTYLE])
 
-    // Every word must match the same Media Item.
-    await search.fill("English Audio Freestyle")
-    await expectNoResults(page)
-    await search.fill("Deutsch Book Freestyle")
-    await expectNoResults(page)
+    await test.step("ignores word order and case", async () => {
+      await search.fill("freestyle book english")
+      await expectResults(page, [FAITHFUL_FREESTYLE])
+    })
 
-    await search.fill("Deutsch Video Kickflip")
-    await expectResults(page, [KICKFLIP])
+    await test.step("requires every word to match the same Media Item", async () => {
+      await search.fill("English Audio Freestyle")
+      await expectNoResults(page)
+      await search.fill("Deutsch Book Freestyle")
+      await expectNoResults(page)
+      await search.fill("Deutsch Video Kickflip")
+      await expectResults(page, [KICKFLIP])
+    })
   })
 
   test("matches quoted words as a phrase within one field", async ({
@@ -173,15 +206,17 @@ test.describe("wide layout", () => {
     await search.fill('"Skate Sounds"')
     await expectResults(page, [SKATE_SOUNDS])
 
-    // The author and a title word match as separate words, not as a phrase.
-    await search.fill("Skiddy Kickflip")
-    await expectResults(page, [KICKFLIP])
-    await search.fill('"Skiddy Kickflip"')
-    await expectNoResults(page)
+    await test.step("does not match a phrase across fields", async () => {
+      await search.fill("Skiddy Kickflip")
+      await expectResults(page, [KICKFLIP])
+      await search.fill('"Skiddy Kickflip"')
+      await expectNoResults(page)
+    })
 
-    // A phrase combines with other words.
-    await search.fill('"Skate Sounds" Sk8')
-    await expectResults(page, [SKATE_SOUNDS])
+    await test.step("combines a phrase with other words", async () => {
+      await search.fill('"Skate Sounds" Sk8')
+      await expectResults(page, [SKATE_SOUNDS])
+    })
   })
 
   test("disables options of other filters that would find nothing", async ({
@@ -198,9 +233,11 @@ test.describe("wide layout", () => {
     await expect(option(page, "Language", "Deutsch")).toBeDisabled()
     await expect(option(page, "Category", "Christian Living")).toBeEnabled()
     await expect(option(page, "Category", "Teens")).toBeDisabled()
-    // A filter's own selection does not narrow its options, so it can be switched.
-    await expect(option(page, "Type", "Video")).toBeEnabled()
-    await expect(option(page, "Type", "Book")).toBeEnabled()
+
+    await test.step("keeps the filter's own options switchable", async () => {
+      await expect(option(page, "Type", "Video")).toBeEnabled()
+      await expect(option(page, "Type", "Book")).toBeEnabled()
+    })
 
     await option(page, "Type", "Video").check()
     await expectResults(page, [KICKFLIP])
@@ -228,8 +265,10 @@ test.describe("wide layout", () => {
     await expect(option(page, "Type", "Book")).toBeDisabled()
     await expect(option(page, "Type", "Audio")).toBeDisabled()
     await expect(option(page, "Category", "Christian Living")).toBeDisabled()
-    // "All …" options are always available.
-    await expect(option(page, "Type", "All types")).toBeEnabled()
+
+    await test.step('keeps the "All …" options available', async () => {
+      await expect(option(page, "Type", "All types")).toBeEnabled()
+    })
   })
 
   test("keeps incompatible selections from a shared URL selectable", async ({
@@ -244,9 +283,10 @@ test.describe("wide layout", () => {
     await expect(option(page, "Type", "Audio")).toBeChecked()
     await expect(option(page, "Type", "Audio")).toBeEnabled()
 
-    // Switching one of them resolves the conflict.
-    await option(page, "Type", "Video").check()
-    await expectResults(page, [KICKFLIP])
+    await test.step("switching one of them resolves the conflict", async () => {
+      await option(page, "Type", "Video").check()
+      await expectResults(page, [KICKFLIP])
+    })
   })
 
   test("offers to show all Media Items when nothing matches", async ({
@@ -315,8 +355,7 @@ test.describe("wide layout", () => {
     page,
     lightnet,
   }) => {
-    // Comfortably longer than the search debounce.
-    const pastDebounceMs = 1_000
+    const pastDebounceMs = 2 * DEBOUNCE_MS
     await page.clock.install()
     await openSearch(lightnet, page)
     // Paused time keeps the debounced search pending until the test runs the clock.
@@ -334,11 +373,11 @@ test.describe("wide layout", () => {
     await expectResults(page, ALL_ITEMS)
     await expect.poll(() => activeParams(page)).toEqual([])
 
-    // Without Clear all, running the clock applies the search, so the checks
-    // above would have caught a pending update.
-    await search.fill("Kickflip")
-    await page.clock.runFor(pastDebounceMs)
-    await expectResults(page, [KICKFLIP])
+    await test.step("without Clear all, running the clock applies the pending search", async () => {
+      await search.fill("Kickflip")
+      await page.clock.runFor(pastDebounceMs)
+      await expectResults(page, [KICKFLIP])
+    })
   })
 
   test("shows the language after the authors unless a language is filtered", async ({
@@ -347,15 +386,17 @@ test.describe("wide layout", () => {
   }) => {
     await openSearch(lightnet, page)
     const skateSounds = page.getByRole("link", {
-      name: new RegExp(SKATE_SOUNDS),
+      name: new RegExp(SKATE_SOUNDS.title),
     })
 
-    await expect(skateSounds).toContainText("Sk8 Ministries · English")
+    await expect(skateSounds).toContainText(
+      `${SKATE_SOUNDS.author} · ${SKATE_SOUNDS.language}`,
+    )
 
-    await option(page, "Language", "English").check()
+    await option(page, "Language", SKATE_SOUNDS.language).check()
     await expectResults(page, [FAITHFUL_FREESTYLE, SKATE_SOUNDS])
-    await expect(skateSounds).toContainText("Sk8 Ministries")
-    await expect(skateSounds).not.toContainText("English")
+    await expect(skateSounds).toContainText(SKATE_SOUNDS.author)
+    await expect(skateSounds).not.toContainText(SKATE_SOUNDS.language)
   })
 
   test("keeps the search when going back from a Media Item", async ({
@@ -368,7 +409,7 @@ test.describe("wide layout", () => {
     await option(page, "Language", "Deutsch").check()
     await expect.poll(() => searchParam(page, "search")).toBe("Kickflip")
 
-    await page.getByRole("link", { name: new RegExp(KICKFLIP) }).click()
+    await page.getByRole("link", { name: new RegExp(KICKFLIP.title) }).click()
     await expect(page).toHaveURL(/\/en\/media\/how-to-kickflip--de\/$/)
 
     await page.goBack()
@@ -443,15 +484,17 @@ test.describe("narrow layout", () => {
     await filtersButton.click()
     await expect(filtersButton).toHaveAttribute("aria-expanded", "true")
     await expect(filterGroup(page, "Type")).toBeVisible()
-    // The panel has no search input of its own.
-    await expect(page.getByRole("searchbox")).toHaveCount(1)
+    await test.step("the panel has no search input of its own", async () => {
+      await expect(page.getByRole("searchbox")).toHaveCount(1)
+    })
 
     await option(page, "Type", "Audio").check()
     await expect(option(page, "Language", "Deutsch")).toBeDisabled()
-    // Chips stay hidden while the panel shows the selection.
-    await expect(page.getByRole("button", { name: "Type: Audio" })).toHaveCount(
-      0,
-    )
+    await test.step("hides chips while the panel shows the selection", async () => {
+      await expect(
+        page.getByRole("button", { name: "Type: Audio" }),
+      ).toHaveCount(0)
+    })
 
     await page.getByRole("button", { name: "Results (1)" }).click()
     await expect(filtersButton).toHaveAttribute("aria-expanded", "false")
@@ -480,9 +523,10 @@ test.describe("narrow layout", () => {
       name: "Category: Christian Living",
       pressed: true,
     })
-    // Chips show the value only, the label is part of the accessible name.
-    await expect(languageChip).toHaveText("English")
-    await expect(categoryChip).toHaveText("Christian Living")
+    await test.step("chips show only the value, the filter label is in the accessible name", async () => {
+      await expect(languageChip).toHaveText("English")
+      await expect(categoryChip).toHaveText("Christian Living")
+    })
     await expectResults(page, [FAITHFUL_FREESTYLE, SKATE_SOUNDS])
 
     await languageChip.click()
@@ -527,21 +571,25 @@ test("Search should be translated and search translated labels", async ({
   ).toBeVisible()
   await expect(option(page, "Kategorie", "Glaube leben")).toBeVisible()
 
-  // Category labels are searched in the page language.
-  await page.getByRole("searchbox").fill("Glaube")
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Ergebnisse (2)" }),
-  ).toBeVisible()
-  await expect(resultTitles(page).filter({ hasText: KICKFLIP })).toHaveCount(0)
+  await test.step("searches category labels in the page language", async () => {
+    await page.getByRole("searchbox").fill("Glaube")
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Ergebnisse (2)" }),
+    ).toBeVisible()
+    await expect(
+      resultTitles(page).filter({ hasText: KICKFLIP.title }),
+    ).toHaveCount(0)
+  })
 
-  // Type labels are searched in the page language too ("Buch", not "Book").
-  await page.getByRole("searchbox").fill("English Buch Freestyle")
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Ergebnisse (1)" }),
-  ).toBeVisible()
-  await expect(
-    resultTitles(page).filter({ hasText: FAITHFUL_FREESTYLE }),
-  ).toBeVisible()
+  await test.step("searches type labels in the page language", async () => {
+    await page.getByRole("searchbox").fill("English Buch Freestyle")
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Ergebnisse (1)" }),
+    ).toBeVisible()
+    await expect(
+      resultTitles(page).filter({ hasText: FAITHFUL_FREESTYLE.title }),
+    ).toBeVisible()
+  })
 
   await page.getByRole("searchbox").fill("zzzzzz")
   await expect(page.getByText("Keine Ergebnisse")).toBeVisible()

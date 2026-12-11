@@ -208,96 +208,126 @@ test.each(["public", "custom-assets"])(
   },
 )
 
-test.each(["admin", "internal/content-manager"])(
-  "Should generate sitemap files with language alternates and exclude admin and translated details pages at %s",
-  async (adminPath) => {
-    const { updateConfig } = runSetup({
-      astroSite: "https://lightnet.community",
-      lightnetConfig: {
-        languages: [
-          ...requiredLightnetConfig.languages,
-          { code: "ar", label: { en: "Arabic" } },
-        ],
-      },
-    })
-    const integrations = updateConfig.mock.calls[0][0]
-      .integrations as AstroIntegration[]
-    const sitemap = integrations.find(
-      (integration: AstroIntegration) =>
-        integration.name === "@astrojs/sitemap",
-    ) as AstroIntegration
-    const output = await mkdtemp(join(tmpdir(), "lightnet-sitemap-"))
-    const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
-
-    try {
-      await sitemap.hooks["astro:config:done"]!({
-        config: {
-          site: "https://lightnet.community",
-          base: "/",
-          trailingSlash: "always",
-          build: { format: "directory" },
+async function buildSitemap(adminPath = "admin") {
+  const { updateConfig } = runSetup({
+    astroSite: "https://lightnet.community",
+    integrations: [
+      {
+        name: "admin-ui",
+        hooks: {
+          "lightnet:sitemap:setup": ({ excludeRoute }) =>
+            excludeRoute(adminPath),
         },
-      } as never)
-      for (const integration of integrations) {
-        await integration.hooks["astro:routes:resolved"]?.({
-          routes: [
-            {
-              entrypoint: "../../packages/sveltia-admin/src/Admin.astro",
-              patternRegex: new RegExp(`^/${adminPath}/?$`),
-              type: "page",
-              pathname: `/${adminPath}`,
-              generate: () => `/${adminPath}`,
-            },
-          ],
-        } as never)
-      }
-      await sitemap.hooks["astro:build:done"]!({
-        dir: pathToFileURL(`${output}/`),
-        pages: [
-          { pathname: "en/media/" },
-          { pathname: "de/media/" },
-          { pathname: "en/media/example/" },
-          { pathname: "de/media/example/" },
-          { pathname: "404/" },
-          { pathname: adminPath },
-          { pathname: `${adminPath}/` },
-          { pathname: `${adminPath}-guide/` },
-        ],
-        logger,
-      } as never)
+      },
+    ],
+    lightnetConfig: {
+      languages: [
+        ...requiredLightnetConfig.languages,
+        { code: "ar", label: { en: "Arabic" } },
+      ],
+    },
+  })
+  const integrations = updateConfig.mock.calls[0][0]
+    .integrations as AstroIntegration[]
+  const sitemap = integrations.find(
+    (integration: AstroIntegration) => integration.name === "@astrojs/sitemap",
+  ) as AstroIntegration
+  const output = await mkdtemp(join(tmpdir(), "lightnet-sitemap-"))
+  const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
 
-      const index = await readFile(join(output, "sitemap-index.xml"), "utf8")
-      const xml = await readFile(join(output, "sitemap-0.xml"), "utf8")
-      expect(index).toContain("https://lightnet.community/sitemap-0.xml")
-      expect(xml).toContain(
-        "<loc>https://lightnet.community/en/media/example/</loc>",
-      )
-      expect(xml).toContain(
-        'hreflang="de" href="https://lightnet.community/de/media/"',
-      )
-      expect(xml).toContain(
-        'hreflang="en" href="https://lightnet.community/en/media/"',
-      )
-      // Translated details pages declare the default locale page as canonical.
-      expect(xml).not.toContain("/de/media/example/")
-      expect(xml).not.toMatch(
-        /hreflang="[^"]+" href="https:\/\/lightnet\.community\/en\/media\/example\/"/,
-      )
-      expect(xml).not.toContain('hreflang="ar"')
-      expect(xml).not.toContain("404")
-      expect(xml).not.toContain(
-        `<loc>https://lightnet.community/${adminPath}</loc>`,
-      )
-      expect(xml).not.toContain(
-        `<loc>https://lightnet.community/${adminPath}/</loc>`,
-      )
-      expect(xml).toContain(
-        `<loc>https://lightnet.community/${adminPath}-guide/</loc>`,
-      )
-      expect(logger.warn).not.toHaveBeenCalled()
-      expect(logger.error).not.toHaveBeenCalled()
-    } finally {
-      await rm(output, { recursive: true, force: true })
+  try {
+    await sitemap.hooks["astro:config:done"]!({
+      config: {
+        site: "https://lightnet.community",
+        base: "/",
+        trailingSlash: "always",
+        build: { format: "directory" },
+      },
+    } as never)
+    for (const integration of integrations) {
+      await integration.hooks["astro:routes:resolved"]?.({
+        routes: [
+          {
+            pattern: `/${adminPath}`,
+            patternRegex: new RegExp(`^/${adminPath}/?$`),
+            type: "page",
+            pathname: `/${adminPath}`,
+            generate: () => `/${adminPath}`,
+          },
+        ],
+      } as never)
     }
+    await sitemap.hooks["astro:build:done"]!({
+      dir: pathToFileURL(`${output}/`),
+      pages: [
+        { pathname: "en/media/" },
+        { pathname: "de/media/" },
+        { pathname: "en/media/example/" },
+        { pathname: "de/media/example/" },
+        { pathname: "404/" },
+        { pathname: adminPath },
+        { pathname: `${adminPath}/` },
+        { pathname: `${adminPath}-guide/` },
+      ],
+      logger,
+    } as never)
+
+    return {
+      index: await readFile(join(output, "sitemap-index.xml"), "utf8"),
+      xml: await readFile(join(output, "sitemap-0.xml"), "utf8"),
+      logger,
+    }
+  } finally {
+    await rm(output, { recursive: true, force: true })
+  }
+}
+
+test("Should generate a sitemap index without warnings", async () => {
+  const { index, logger } = await buildSitemap()
+  expect(index).toContain("https://lightnet.community/sitemap-0.xml")
+  expect(logger.warn).not.toHaveBeenCalled()
+  expect(logger.error).not.toHaveBeenCalled()
+})
+
+test("Should list site language alternates in the sitemap", async () => {
+  const { xml } = await buildSitemap()
+  expect(xml).toContain(
+    'hreflang="de" href="https://lightnet.community/de/media/"',
+  )
+  expect(xml).toContain(
+    'hreflang="en" href="https://lightnet.community/en/media/"',
+  )
+  expect(xml).not.toContain('hreflang="ar"')
+})
+
+test("Should list details pages only in the default locale, their canonical URL", async () => {
+  const { xml } = await buildSitemap()
+  expect(xml).toContain(
+    "<loc>https://lightnet.community/en/media/example/</loc>",
+  )
+  expect(xml).not.toContain("/de/media/example/")
+  expect(xml).not.toMatch(
+    /hreflang="[^"]+" href="https:\/\/lightnet\.community\/en\/media\/example\/"/,
+  )
+})
+
+test("Should exclude the 404 page from the sitemap", async () => {
+  const { xml } = await buildSitemap()
+  expect(xml).not.toContain("404")
+})
+
+test.each(["admin", "internal/content-manager"])(
+  "Should exclude the admin page at %s from the sitemap",
+  async (adminPath) => {
+    const { xml } = await buildSitemap(adminPath)
+    expect(xml).not.toContain(
+      `<loc>https://lightnet.community/${adminPath}</loc>`,
+    )
+    expect(xml).not.toContain(
+      `<loc>https://lightnet.community/${adminPath}/</loc>`,
+    )
+    expect(xml).toContain(
+      `<loc>https://lightnet.community/${adminPath}-guide/</loc>`,
+    )
   },
 )

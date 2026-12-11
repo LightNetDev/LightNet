@@ -17,8 +17,7 @@ async function renderVideo(url: string) {
   })
 }
 
-test.each([
-  // GitHub-backed uploads in public/files use the /files public folder.
+const githubUploadUrls = [
   "/files/video.mp4",
   "video.mp4",
   "./video.mp4",
@@ -27,19 +26,29 @@ test.each([
   "/files/video.mp4#t=10",
   "/files/video.mp4?download=1#t=10",
   "video.mp4?download=1#t=10",
+]
+
+const externalUrls = [
   "https://example.com/video.mp4",
   "https://example.com/video.mp4?download=1",
   "https://example.com/video.mp4#t=10",
   "https://example.com/video.mp4?download=1#t=10",
-  // R2 uploads use the configured public URL, including custom domains/prefixes.
+]
+
+const r2PublicUrls = [
   "https://pub-example.r2.dev/uploads/video.mp4",
   "https://media.example.com/uploads/video.mp4?download=1#t=10",
-])("renders MP4 source without rewriting %s", async (url) => {
-  const html = await renderVideo(url)
-  expect(html).toContain("<video ")
-  expect(html).toContain(`<source src="${url}" type="video/mp4"`)
-  expect(html).not.toContain("External link")
-})
+]
+
+test.each([...githubUploadUrls, ...externalUrls, ...r2PublicUrls])(
+  "renders MP4 source without rewriting %s",
+  async (url) => {
+    const html = await renderVideo(url)
+    expect(html).toContain("<video ")
+    expect(html).toContain(`<source src="${url}" type="video/mp4"`)
+    expect(html).not.toContain("External link")
+  },
+)
 
 test.each([
   [

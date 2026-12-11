@@ -11,6 +11,8 @@ import { verifySchema } from "./verify-schema"
 export default function lightnetSveltiaAdmin(
   config: SveltiaAdminConfig = {},
 ): AstroIntegration {
+  let adminPath: string | undefined
+
   return {
     name: "@lightnet/sveltia-admin",
     hooks: {
@@ -51,6 +53,8 @@ export default function lightnetSveltiaAdmin(
           prerender: true,
         })
 
+        adminPath = preparedConfig.path
+
         updateConfig({
           vite: {
             plugins: [vitePluginSveltiaAdminConfig(preparedConfig)],
@@ -59,6 +63,11 @@ export default function lightnetSveltiaAdmin(
       },
       "astro:server:start": ({ address }) => {
         process.env.LIGHTNET_DEV_SITE_URL = `http://localhost:${address.port}`
+      },
+      "lightnet:sitemap:setup": ({ excludeRoute }) => {
+        if (adminPath) {
+          excludeRoute(adminPath)
+        }
       },
     },
   }
