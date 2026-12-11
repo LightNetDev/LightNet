@@ -28,13 +28,12 @@ export async function getDetailsPageJsonLd({
     { id: mediaId },
     site,
   )
-  // Media items in the same language are other editions, not translations.
-  const translations = (await getTranslations(mediaId))
-    .filter(({ language }) => language !== item.data.language)
-    .map(({ id, language }) => ({
+  const translations = (await getTranslations(mediaId)).map(
+    ({ id, language }) => ({
       url: detailsPageCanonicalUrl(defaultLocale, { id }, site).href,
       language,
-    }))
+    }),
+  )
   const image = await getImage({ src: item.data.image, format: "webp" })
   const categories = await Promise.all(
     (item.data.categories ?? []).map(({ id }) =>
