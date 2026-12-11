@@ -12,5 +12,6 @@ import adminConfig from "virtual:lightnet/sveltiaAdminConfig"
  */
 export const slug = (generatedTemplate: string): CollectionSlugOptions =>
   adminConfig.experimental.showSlugField
-    ? { template: "{{fields._slug}}", editable: ["create"] }
+    ? // Without a template, the slug has to be typed in on creation.
+      { editable: ["create"] }
     : { template: generatedTemplate, editable: false }

@@ -39,7 +39,7 @@
     "lightnet": "^4.12.0"
   },
   "dependencies": {
-    "@sveltia/cms": "0.262.2"
+    "@sveltia/cms": "^5.7.0"
   },
   "devDependencies": {
     "@internal/e2e-test-utils": "workspace:^",

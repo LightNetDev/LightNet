@@ -410,8 +410,8 @@ importers:
   packages/sveltia-admin:
     dependencies:
       '@sveltia/cms':
-        specifier: 0.262.2
-        version: 0.262.2(@types/react@19.3.0)
+        specifier: ^5.7.0
+        version: 5.7.0
     devDependencies:
       '@internal/e2e-test-utils':
         specifier: workspace:^
@@ -1583,6 +1583,10 @@ packages:
     resolution: {integrity: sha512-1yMEX3oCVV54LUq/ovfpRkDQoYDkcvjSWFFa/YLUDMiSoRzMi2uxLJYbv41ahT8Lu9lFMaa7hecd3Q39trqUyg==}
     engines: {node: '>=20'}
 
+  '@shikijs/langs@4.6.1':
+    resolution: {integrity: sha512-i03/MF+GCF4BlafJuojpJEcq6oDXNSRJ3BECJbts/C+s/EZG7m/T76RVxzOZloiKgxLyEt4pmfOvXgl2fJno7Q==}
+    engines: {node: '>=20'}
+
   '@shikijs/primitive@4.6.0':
     resolution: {integrity: sha512-c54+TQEo9ToqgfL/AU8FpjnV09+GA9Oa7M5ROkkXteZfp5XzpAJGXjjvZQFQioJOwm/w/6Z3lIzQstAkl8coag==}
     engines: {node: '>=20'}
@@ -1591,21 +1595,29 @@ packages:
     resolution: {integrity: sha512-qHAVAs80RiGD+IRuH9G+JPDOEc9A/kHsng4EzCUCwB9bLzW6Z0y9WETh2YyCcADJBmfrIaJ1Jp7KBNP6FHkgtQ==}
     engines: {node: '>=20'}
 
+  '@shikijs/themes@4.6.1':
+    resolution: {integrity: sha512-o2HwYlLvvxmVug8UGrCTrMhgRhNSya393fgH5gZR2KKthhAUCmTHmUdME/qIGtSKlmWCtyoi8CCTjtpFEdTJJA==}
+    engines: {node: '>=20'}
+
   '@shikijs/types@4.6.0':
     resolution: {integrity: sha512-+ENG1adsKt/X7cRYw1Nl7BEpBmPOjmQ7bR/eGmHuMlT8gtOFf3KEi5l31DJYyAWhW6Y6bjP1plU7FmaxWGENFw==}
+    engines: {node: '>=20'}
+
+  '@shikijs/types@4.6.1':
+    resolution: {integrity: sha512-0YTw9HSOBrPd+z8JzPr/z5HUWd8MqDDnud3zPtovcjtn+qxdEr03eWNRIN63PFDPZHfWeDEsi1J8r15LuENaPA==}
     engines: {node: '>=20'}
 
   '@shikijs/vscode-textmate@10.1.0':
     resolution: {integrity: sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ==}
 
-  '@sindresorhus/transliterate@3.0.0':
-    resolution: {integrity: sha512-mqOUtMxpY419WtwwYw1EX865Oh+QWpa37yhGLXNmVc6d91wsBYLG51TgSePqrdnCSnTJn2AygX+35StK86tNOA==}
+  '@sindresorhus/transliterate@3.1.0':
+    resolution: {integrity: sha512-xSMZIoi9tqXNXNdcJWdvVSiNmFiHnE8PjlV9Yb0I33zX2UrbNooiVpOdAvEjdrYYLLUEnvvqCnm+wTyU12wDng==}
     engines: {node: '>=22'}
 
-  '@sveltia/cms@0.262.2':
-    resolution: {integrity: sha512-HC5BtM96sM3voYfASMu/+8pN6APJjpeYKVTW51+3wzKhWb4w4U5l6bBz9g774nfJR4Zi9XYAPxUN0s/Mylz6dw==}
+  '@sveltia/cms@5.7.0':
+    resolution: {integrity: sha512-nTx2lhyN8SN5kojyekAVVI0qKtluauTrMY+BF2vznE4JDGZzM/9EWe3VO/T3a6F4QX4mB86tRz1fyOi+D8YHlg==}
     peerDependencies:
-      '@types/react': ^19.3.0
+      '@types/react': ^19.3.3
     peerDependenciesMeta:
       '@types/react':
         optional: true
@@ -2440,8 +2452,8 @@ packages:
     resolution: {integrity: sha512-wCBiZ77u1tuWde6G/nfOtLaCTYcFDU5yCzARzK10y+rLhzYoL7a7yEemcopcc2Mzow7gZOIjnV2ym1NYmdiJOQ==}
     engines: {node: '>= 4'}
 
-  immutable@5.1.10:
-    resolution: {integrity: sha512-Uu72qZXUtm+n98uML3Xr6pVFHl4xnmeCuAsrm0VqFlQim/Ib6NrPSJLpx6CrZ/G6DnoGaCUgtx8gY+o+ovxnCw==}
+  immutable@5.2.1:
+    resolution: {integrity: sha512-CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA==}
 
   import-meta-resolve@4.2.0:
     resolution: {integrity: sha512-Iqv2fzaTQN28s/FwZAoFq0ZSs/7hMAHJVX+w8PZl3cY19Pxk6jFFalxQoIfW2826i/fDLXv8IiEZRIT0lDuWcg==}
@@ -3254,14 +3266,8 @@ packages:
     engines: {node: '>=14.0.0'}
     hasBin: true
 
-  terra-draw-leaflet-adapter@1.0.3:
-    resolution: {integrity: sha512-yYUDwyKxGj69pUzd4L2YclXwAxNhuXI01DCm8KbOtGxnf4I+PmFsAQrwA/sU5EbdaOj1AaPrPqadihgFvrSOng==}
-    peerDependencies:
-      leaflet: ^1.9.4
-      terra-draw: ^1.0.0
-
-  terra-draw@1.39.0:
-    resolution: {integrity: sha512-W9myUqAlxTQYydNM6cI1kmaU3/i9IlNUfzbfjr7sZVfE5YrJ1ogEpMTKKXdlXdON7tB/nMd3sPL26u7CAzCxKA==}
+  terra-draw@1.40.0:
+    resolution: {integrity: sha512-HMq/Eo0pU5nAm+KqKYYCoTChenh5PWXOFguIwIM1+w6jy7+smBElC3a7NRRqLGBb9oq/zOVZYypFUMui+JeqIA==}
 
   thenify-all@1.6.0:
     resolution: {integrity: sha512-RNxQH/qI8/t3thXJDwcstUO4zeqo64+Uy/+sNVRBx4Xn2OX+OZ9oP+iJnNFqplFra2ZUVeKCSa2oVWi3T4uVmA==}
@@ -4686,6 +4692,10 @@ snapshots:
     dependencies:
       '@shikijs/types': 4.6.0
 
+  '@shikijs/langs@4.6.1':
+    dependencies:
+      '@shikijs/types': 4.6.1
+
   '@shikijs/primitive@4.6.0':
     dependencies:
       '@shikijs/types': 4.6.0
@@ -4696,30 +4706,36 @@ snapshots:
     dependencies:
       '@shikijs/types': 4.6.0
 
+  '@shikijs/themes@4.6.1':
+    dependencies:
+      '@shikijs/types': 4.6.1
+
   '@shikijs/types@4.6.0':
+    dependencies:
+      '@shikijs/vscode-textmate': 10.1.0
+      '@types/hast': 3.0.5
+
+  '@shikijs/types@4.6.1':
     dependencies:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
   '@shikijs/vscode-textmate@10.1.0': {}
 
-  '@sindresorhus/transliterate@3.0.0': {}
+  '@sindresorhus/transliterate@3.1.0': {}
 
-  '@sveltia/cms@0.262.2(@types/react@19.3.0)':
+  '@sveltia/cms@5.7.0':
     dependencies:
-      '@shikijs/langs': 4.6.0
-      '@shikijs/themes': 4.6.0
-      '@sindresorhus/transliterate': 3.0.0
+      '@shikijs/langs': 4.6.1
+      '@shikijs/themes': 4.6.1
+      '@sindresorhus/transliterate': 3.1.0
       exifr: 7.1.3
-      immutable: 5.1.10
+      immutable: 5.2.1
       leaflet: 1.9.4
       pdfjs-dist: 6.5.438
       svgo: 4.1.0
-      terra-draw: 1.39.0
-      terra-draw-leaflet-adapter: 1.0.3(leaflet@1.9.4)(terra-draw@1.39.0)
+      terra-draw: 1.40.0
       turndown: 7.2.5
-    optionalDependencies:
-      '@types/react': 19.3.0
 
   '@tailwindcss/container-queries@0.1.1(tailwindcss@3.4.19(yaml@2.9.1))':
     dependencies:
@@ -5721,7 +5737,7 @@ snapshots:
 
   ignore@7.0.14: {}
 
-  immutable@5.1.10: {}
+  immutable@5.2.1: {}
 
   import-meta-resolve@4.2.0: {}
 
@@ -6715,12 +6731,7 @@ snapshots:
       - tsx
       - yaml
 
-  terra-draw-leaflet-adapter@1.0.3(leaflet@1.9.4)(terra-draw@1.39.0):
-    dependencies:
-      leaflet: 1.9.4
-      terra-draw: 1.39.0
-
-  terra-draw@1.39.0: {}
+  terra-draw@1.40.0: {}
 
   thenify-all@1.6.0:
     dependencies:
