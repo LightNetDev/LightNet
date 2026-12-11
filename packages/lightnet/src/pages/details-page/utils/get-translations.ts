@@ -1,9 +1,9 @@
 import { getMediaItem, getMediaItems } from "../../../content/get-media-items"
 
-type Translation = { id: string; language: string }
+type MediaItemLanguage = { id: string; language: string }
 
 const groupItemsByCommonId = async () => {
-  const itemsByCommonId = new Map<string, Translation[]>()
+  const itemsByCommonId = new Map<string, MediaItemLanguage[]>()
   const items = await getMediaItems()
   items.forEach(({ id, data: { commonId, language } }) => {
     if (!commonId) {
@@ -24,7 +24,8 @@ const groupItemsByCommonId = async () => {
   return itemsByCommonId
 }
 
-let itemsByCommonIdPromise: Promise<Map<string, Translation[]>> | undefined
+let itemsByCommonIdPromise:
+  Promise<Map<string, MediaItemLanguage[]>> | undefined
 
 const getGroup = async (mediaId: string) => {
   itemsByCommonIdPromise ??= groupItemsByCommonId()
@@ -33,8 +34,14 @@ const getGroup = async (mediaId: string) => {
   return commonId ? itemsByCommonId.get(commonId) : undefined
 }
 
-export const getTranslations = async (mediaId: string) =>
+export const getCommonIdSiblings = async (mediaId: string) =>
   (await getGroup(mediaId))?.filter(({ id }) => id !== mediaId) ?? []
+
+export const getTranslations = async (mediaId: string) => {
+  const group = (await getGroup(mediaId)) ?? []
+  const ownLanguage = group.find(({ id }) => id === mediaId)?.language
+  return group.filter(({ language }) => language !== ownLanguage)
+}
 
 // Search engines expect one hreflang URL per language, so a group with two
 // media items in the same language gets no alternates.
