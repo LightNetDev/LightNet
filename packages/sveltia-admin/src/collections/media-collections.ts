@@ -2,7 +2,7 @@ import type { Collection } from "@sveltia/cms"
 import adminConfig from "virtual:lightnet/sveltiaAdminConfig"
 
 import { inlineTranslation, translatedLabel } from "./fields/inline-translation"
-import { slugOptions } from "./fields/slug"
+import { slug } from "./fields/slug"
 
 export const mediaCollectionCollection: Collection = {
   name: "media-collections",
@@ -14,7 +14,7 @@ export const mediaCollectionCollection: Collection = {
   hide: adminConfig.experimental.hideMediaCollectionsCollection,
   folder: "src/content/media-collections",
   format: "json",
-  slug: slugOptions(translatedLabel()),
+  slug: slug(translatedLabel()),
   summary: translatedLabel(),
   fields: [
     inlineTranslation({

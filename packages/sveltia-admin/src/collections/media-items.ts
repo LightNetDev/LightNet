@@ -4,7 +4,7 @@ import adminConfig from "virtual:lightnet/sveltiaAdminConfig"
 
 import { isDefined } from "../utils/is-defined"
 import { inlineTranslation, translatedLabel } from "./fields/inline-translation"
-import { slugOptions } from "./fields/slug"
+import { slug } from "./fields/slug"
 import { languagesSelect } from "./languages"
 
 export const mediaItemCollection: Collection = {
@@ -18,7 +18,7 @@ export const mediaItemCollection: Collection = {
   preview_path: `${config.defaultLocale}/media/{{filename}}`,
   format: "json",
   sortable_fields: ["title", "dateCreated", "language"],
-  slug: slugOptions("{{title}}-{{language}}"),
+  slug: slug("{{title}}-{{language}}"),
   view_groups: [
     { label: "Language", field: "language", pattern: ".*" },
     { label: "Type", field: "type", pattern: ".*" },

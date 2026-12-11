@@ -10,9 +10,7 @@ import adminConfig from "virtual:lightnet/sveltiaAdminConfig"
  *
  * @param generatedTemplate template used when the slug editor is hidden.
  */
-export const slugOptions = (
-  generatedTemplate: string,
-): CollectionSlugOptions =>
+export const slug = (generatedTemplate: string): CollectionSlugOptions =>
   adminConfig.experimental.showSlugField
     ? { template: "{{fields._slug}}", editable: ["create"] }
     : { template: generatedTemplate, editable: false }
