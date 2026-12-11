@@ -2,11 +2,23 @@
 import ChevronLeftIcon from "lucide-react/icons/chevron-left"
 import ChevronRightIcon from "lucide-react/icons/chevron-right"
 
+import {
+  carouselColumns,
+  type ColumnCounts,
+  columnsClass,
+  columnsStyle,
+} from "./columns"
 import Section, { type Props as SectionProps } from "./Section.astro"
 
-type Props = SectionProps
+type Props = SectionProps & {
+  columns?: ColumnCounts
+}
 
-const { titleClass = "", ...props } = Astro.props
+const {
+  titleClass = "",
+  columns = carouselColumns.narrow,
+  ...props
+} = Astro.props
 const { t, direction } = Astro.locals.i18n
 const iconDirectionClass = direction === "rtl" ? "scale-x-[-1]" : ""
 ---
@@ -32,7 +44,9 @@ const iconDirectionClass = direction === "rtl" ? "scale-x-[-1]" : ""
 
     <div data-carousel class="-m-4 overflow-hidden p-4">
       <ol
-        class="flex items-end gap-4 md:gap-8"
+        class="flex items-end"
+        class:list={columnsClass}
+        style={columnsStyle(columns)}
         aria-atomic="false"
         aria-live="polite"
         data-carousel-container
@@ -131,52 +145,11 @@ const iconDirectionClass = direction === "rtl" ? "scale-x-[-1]" : ""
     customElements.define("ln-carousel", Carousel)
   </script>
 </Section>
-<style is:global>
-  .carousel-item--wide {
-    flex: 0 0 auto;
-    /* 1 column + part of the next */
-    width: 85%;
-  }
-
-  .carousel-item--narrow {
-    flex: 0 0 auto;
-    /* 2 columns + part of the next */
-    width: calc((100% - 1rem) / 2.3);
-  }
-
-  /* sm */
-  @media (min-width: 640px) {
-    .carousel-item--wide {
-      /* 2 columns */
-      width: calc((100% - 1rem) / 2);
-    }
-    .carousel-item--narrow {
-      /* 3 columns */
-      width: calc((100% - 2rem) / 3);
-    }
-  }
-
-  /* md */
-  @media (min-width: 768px) {
-    .carousel-item--wide {
-      /* 3 columns */
-      width: calc((100% - 4rem) / 3);
-    }
-    .carousel-item--narrow {
-      /* 4 columns */
-      width: calc((100% - 6rem) / 4);
-    }
-  }
-
-  /* lg */
-  @media (min-width: 1024px) {
-    .carousel-item--wide {
-      /* 4 columns */
-      width: calc((100% - 6rem) / 4);
-    }
-    .carousel-item--narrow {
-      /* 5 columns */
-      width: calc((100% - 8rem) / 5);
-    }
+<style>
+  [data-carousel-container] > :global(*) {
+    flex: none;
+    width: calc(
+      (100% - (round(down, var(--columns)) - 1) * var(--gap)) / var(--columns)
+    );
   }
 </style>

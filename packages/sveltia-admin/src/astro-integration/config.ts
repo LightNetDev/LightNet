@@ -29,7 +29,15 @@ const githubSchema = z.object({
   branch: z.string().default("main"),
 })
 
-// Internal testing backend used by the Playwright harness.
+/**
+ * Sveltia CMS's test backend. It keeps entries and assets in the browser
+ * and never writes to a repository, so changes stay in that browser only.
+ *
+ * Use it to try the admin UI or to run demos without a Git host.
+ * Do not use it in production: content edited here never reaches the site.
+ *
+ * @see https://sveltiacms.app/en/docs/backends/test
+ */
 const testRepoSchema = z.object({
   name: z.literal("test-repo"),
 })
@@ -185,20 +193,7 @@ export const adminConfigSchema = z.object({
        */
       fileStorage: r2Storage.optional(),
     })
-    // we need to provide defaults because we cannot short circuit flags that default to `true`.
-    // experimental object can be made optional when we move flags out or change all defaults to `false`.
-    .default({
-      useLanguagesCollection: false,
-      hideCategoriesCollection: false,
-      hideMediaCollectionsCollection: false,
-      hideMediaTypesCollection: false,
-      hideAuthorsField: false,
-      hideCategoriesField: false,
-      showCommonIdField: true,
-      showContentLabelField: true,
-      showDateCreatedField: true,
-      showSlugField: true,
-    }),
+    .prefault({}),
 })
 
 export type SveltiaAdminConfig = z.input<typeof adminConfigSchema>

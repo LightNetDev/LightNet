@@ -24,6 +24,8 @@ const requestHeaders = {
   "user-agent": "@lightnet/cli link checker",
 }
 
+const RANGE_NOT_SATISFIABLE = 416
+
 /** @typedef {import("./support/content-collections.js").MediaItem} MediaItem */
 
 /**
@@ -363,7 +365,7 @@ async function checkLink(url, options) {
     ...options,
     headers: { ...requestHeaders, range: "bytes=0-0" },
   })
-  if (rangeResult.status !== 416) {
+  if (rangeResult.status !== RANGE_NOT_SATISFIABLE) {
     return rangeResult
   }
   // Servers answer 416 to a range request for an empty resource.
