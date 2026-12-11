@@ -50,14 +50,14 @@ export default function FilterSidebar({
             placeholder={t("ln.search.placeholder")}
             value={search}
             onChange={(value) => onQueryChange(SEARCH, value)}
-            compact
+            placement="sidebar"
           />
           {filters.map((filter) => (
             <FilterControl
               key={filter.id}
               filter={filter}
               onChange={(value) => onQueryChange(filter.id, value)}
-              compact
+              placement="sidebar"
             />
           ))}
         </div>
