@@ -431,9 +431,6 @@ importers:
 
   packages/sveltia-admin:
     dependencies:
-      '@lightnet/sveltia-github-auth':
-        specifier: workspace:^
-        version: link:../sveltia-github-auth
       '@sveltia/cms':
         specifier: ^5.7.0
         version: 5.7.0(@types/react@19.3.3)
@@ -441,6 +438,9 @@ importers:
       '@internal/e2e-test-utils':
         specifier: workspace:^
         version: link:../internal/e2e-test-utils
+      '@lightnet/sveltia-github-auth':
+        specifier: workspace:^
+        version: link:../sveltia-github-auth
       '@playwright/test':
         specifier: ^1.65.2
         version: 1.65.2

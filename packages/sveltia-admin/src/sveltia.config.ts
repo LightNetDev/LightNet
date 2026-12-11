@@ -1,4 +1,3 @@
-import { authBasePath } from "@lightnet/sveltia-github-auth/base-path.ts"
 import type { Backend, CmsConfig } from "@sveltia/cms"
 import { site } from "astro:config/server"
 import adminConfig from "virtual:lightnet/sveltiaAdminConfig"
@@ -105,6 +104,8 @@ function getBackend(): Backend {
   }
   return { ...commonConfig, ...backend }
 }
+
+const authBasePath = "/_auth"
 
 function getDefaultAuthBaseUrl() {
   return site ? `${new URL(site).origin}${authBasePath}` : undefined
