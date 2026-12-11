@@ -2,10 +2,12 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
+import { authBasePath as siteWorkerAuthBasePath } from "@lightnet/sveltia-github-auth/base-path.ts"
 import { parse } from "jsonc-parser"
 import { describe, expect, test, vi } from "vitest"
 
 import {
+  authBasePath,
   createManifest,
   exchangeManifestCode,
   findRepo,
@@ -50,6 +52,10 @@ const astroConfig = `export default defineConfig({
   ],
 })
 `
+
+test("authBasePath matches the base path of the site worker", () => {
+  expect(authBasePath).toBe(siteWorkerAuthBasePath)
+})
 
 describe("updateWranglerConfig", () => {
   test("adds the site worker, auth routes, and client ID and keeps comments", () => {

@@ -1,3 +1,4 @@
+import { authBasePath } from "@lightnet/sveltia-github-auth/base-path.ts"
 import { afterEach, describe, expect, test, vi } from "vitest"
 
 import type { SveltiaAdminConfig } from "../../src/astro-integration/config"
@@ -216,6 +217,17 @@ describe("getConfig", () => {
       expect(config.backend).toMatchObject({ base_url: baseUrl })
     },
   )
+
+  test("Should default the github base_url to the site worker's base path", async () => {
+    const config = await loadConfigWithBackend({
+      name: "github",
+      repo: "lightnet/community",
+    })
+
+    expect(config.backend).toMatchObject({
+      base_url: `https://lightnet.community${authBasePath}`,
+    })
+  })
 
   test("Should not default the github base_url without a site", async () => {
     const config = await loadConfigWithBackend(

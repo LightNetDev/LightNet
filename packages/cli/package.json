@@ -33,6 +33,7 @@
     "jsonc-parser": "^3.3.1"
   },
   "devDependencies": {
+    "@lightnet/sveltia-github-auth": "workspace:^",
     "vitest": "^5.1.2"
   },
   "engines": {

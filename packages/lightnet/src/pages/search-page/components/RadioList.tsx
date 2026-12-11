@@ -14,8 +14,7 @@ type Props = {
   availableIds: Set<string>
   showAllLabel: string
   showLessLabel: string
-  /** Compact lists sit in the sidebar, where options do not need to be tappable. */
-  compact?: boolean
+  placement: "sidebar" | "panel"
 }
 
 export default function RadioList({
@@ -27,7 +26,7 @@ export default function RadioList({
   availableIds,
   showAllLabel,
   showLessLabel,
-  compact = false,
+  placement,
 }: Props) {
   const name = useId()
   const [expanded, setExpanded] = useState(false)
@@ -42,13 +41,13 @@ export default function RadioList({
     collapsed = [...collapsed.slice(0, COLLAPSED_OPTIONS - 1), selected]
   }
   const visible = collapsible && !expanded ? collapsed : options
-  const rowPadding = compact ? "py-1.5" : "py-3"
+  const rowPadding = placement === "sidebar" ? "py-1.5" : "py-3"
   const showToggle =
     collapsible && (expanded || selectable.length > collapsed.length)
 
   const toggleExpanded = () => {
     setExpanded(!expanded)
-    if (expanded && !compact) {
+    if (expanded && placement === "panel") {
       requestAnimationFrame(() =>
         fieldset.current?.scrollIntoView({ block: "start" }),
       )
@@ -62,7 +61,7 @@ export default function RadioList({
       </legend>
       {[allOption, ...visible].map(({ id, labelText }) => {
         const disabled = id !== value && !availableIds.has(id)
-        const isSetFilter = id !== "" && id === value
+        const isSetFilter = id !== allOption.id && id === value
         return (
           <label
             key={id}
