@@ -59,31 +59,31 @@
   },
   "dependencies": {
     "@astrojs/react": "^5.0.7",
-    "@astrojs/sitemap": "^3.7.4",
-    "@iconify-json/lucide": "^1.2.153",
+    "@astrojs/sitemap": "^3.7.7",
+    "@iconify-json/lucide": "^1.2.165",
     "@iconify-json/mdi": "^1.2.3",
     "@iconify/tailwind": "^1.2.0",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/typography": "^0.5.20",
-    "@tanstack/react-virtual": "^3.14.26",
-    "autoprefixer": "^10.6.2",
+    "@tanstack/react-virtual": "^3.14.33",
+    "autoprefixer": "^10.7.1",
     "embla-carousel": "^8.6.0",
     "embla-carousel-wheel-gestures": "^8.1.0",
     "fuse.js": "^7.5.0",
-    "i18next": "^27.1.1",
-    "lucide-react": "^1.71.0",
-    "marked": "^18.2.0",
-    "postcss": "^8.5.32",
+    "i18next": "^27.2.11",
+    "lucide-react": "^1.89.0",
+    "marked": "^18.4.1",
+    "postcss": "^8.5.34",
     "postcss-load-config": "^6.0.1",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@internal/e2e-test-utils": "workspace:^",
-    "@playwright/test": "^1.65.0",
-    "@types/react": "^19.3.0",
+    "@playwright/test": "^1.65.2",
+    "@types/react": "^19.3.3",
     "astro": "^6.4.8",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22"
