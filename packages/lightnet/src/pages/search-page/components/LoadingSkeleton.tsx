@@ -1,6 +1,7 @@
 import ChevronRightIcon from "lucide-react/icons/chevron-right"
 
 import { useI18n } from "../../../i18n/react/use-i18n"
+import { ROW_HEIGHT_CLASS } from "./row-height"
 
 export default function LoadingSkeleton() {
   const { direction } = useI18n()
@@ -11,7 +12,7 @@ export default function LoadingSkeleton() {
       {Array.from({ length: 8 }, (_, index) => (
         <li
           key={index}
-          className="flex h-36 animate-pulse items-center overflow-hidden py-2 sm:h-52"
+          className={`flex animate-pulse items-center overflow-hidden py-2 ${ROW_HEIGHT_CLASS}`}
         >
           <div className="size-28 shrink-0 rounded-lg bg-gray-200 sm:size-40"></div>
           <div className="ms-5 flex grow flex-col gap-3 sm:ms-10">

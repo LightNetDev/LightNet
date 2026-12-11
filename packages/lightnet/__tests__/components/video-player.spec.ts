@@ -47,6 +47,10 @@ test.each([
     "https://www.youtube-nocookie.com/embed/abc123",
   ],
   [
+    "https://youtube.com/watch?v=abc123",
+    "https://www.youtube-nocookie.com/embed/abc123",
+  ],
+  [
     "https://www.youtube.com/embed/abc123",
     "https://www.youtube-nocookie.com/embed/abc123",
   ],
