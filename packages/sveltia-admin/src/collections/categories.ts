@@ -2,6 +2,7 @@ import type { Collection } from "@sveltia/cms"
 import adminConfig from "virtual:lightnet/sveltiaAdminConfig"
 
 import { inlineTranslation, translatedLabel } from "./fields/inline-translation"
+import { slugOptions } from "./fields/slug"
 
 export const categoriesCollection: Collection = {
   name: "categories",
@@ -13,9 +14,7 @@ export const categoriesCollection: Collection = {
   create: !adminConfig.experimental.hideCategoriesCollection,
   hide: adminConfig.experimental.hideCategoriesCollection,
   format: "json",
-  slug: adminConfig.experimental.showSlugField
-    ? "{{fields._slug}}"
-    : translatedLabel(),
+  slug: slugOptions(translatedLabel()),
   summary: translatedLabel(),
   fields: [
     inlineTranslation({ name: "label", label: "Name" }),
