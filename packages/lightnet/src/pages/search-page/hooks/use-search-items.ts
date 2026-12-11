@@ -1,11 +1,33 @@
 import { useEffect, useState } from "react"
 
-import type { SearchItem, SearchResponse } from "../api/search-response"
+import {
+  SEARCH_INDEX_PATH,
+  type SearchItem,
+  type SearchResponse,
+} from "../api/search-response"
 
-const SEARCH_API_PATH = "/api/internal/search.json"
+let pageLoadSearchItemsCache: Promise<SearchItem[]> | undefined
 
-// Cached per page load (until it fails), so remounting the island does not fetch the index again.
-let request: Promise<SearchItem[]> | undefined
+function loadSearchItemsOncePerPageLoad() {
+  pageLoadSearchItemsCache ??= fetchSearchItems()
+  pageLoadSearchItemsCache.catch(clearSearchItemsCache)
+  return pageLoadSearchItemsCache
+}
+
+function clearSearchItemsCache() {
+  pageLoadSearchItemsCache = undefined
+}
+
+async function fetchSearchItems() {
+  const response = await fetch(SEARCH_INDEX_PATH)
+  if (!response.ok) {
+    throw new Error(
+      `Was not able to load search results from ${SEARCH_INDEX_PATH}.`,
+    )
+  }
+  const { items }: SearchResponse = await response.json()
+  return items
+}
 
 export function useSearchItems() {
   const [items, setItems] = useState<SearchItem[]>()
@@ -13,20 +35,7 @@ export function useSearchItems() {
 
   useEffect(() => {
     let active = true
-    request ??= fetch(SEARCH_API_PATH).then(async (response) => {
-      if (!response.ok) {
-        throw new Error(
-          `Was not able to load search results from ${SEARCH_API_PATH}.`,
-        )
-      }
-      const { items }: SearchResponse = await response.json()
-      return items
-    })
-    // Forget a failed request so the next mount tries again.
-    request.catch(() => {
-      request = undefined
-    })
-    request
+    loadSearchItemsOncePerPageLoad()
       .then((items) => active && setItems(items))
       .catch((error) => console.error(error))
       .finally(() => active && setIsLoading(false))

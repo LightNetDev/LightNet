@@ -1,6 +1,9 @@
-<script is:inline>
+---
+import { SEARCH_INDEX_PATH } from "../../../pages/search-page/api/search-response"
+---
+
+<script is:inline define:vars={{ href: SEARCH_INDEX_PATH }}>
   addEventListener("load", () => {
-    const href = "/api/internal/search.json"
     if (document.querySelector(`link[rel="preload"][href="${href}"]`)) {
       return
     }
