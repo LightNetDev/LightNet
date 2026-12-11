@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 
 import {
+  CLEARED,
   readSearchQuery,
   type SearchQuery,
   type SearchQueryParam,
@@ -13,7 +14,10 @@ export function useSearchQuery(initialLanguage?: string) {
 
   useEffect(() => {
     const urlQuery = readSearchQuery()
-    setQuery({ ...urlQuery, language: urlQuery.language ?? initialLanguage })
+    const languageNeverSet = urlQuery.language === undefined
+    setQuery(
+      languageNeverSet ? { ...urlQuery, language: initialLanguage } : urlQuery,
+    )
     setHasReadUrl(true)
   }, [initialLanguage])
 
@@ -23,11 +27,11 @@ export function useSearchQuery(initialLanguage?: string) {
     }
   }, [query, hasReadUrl])
 
-  /** Use an empty string to clear a value. */
   const setParam = useCallback((param: SearchQueryParam, value: string) => {
-    // An unset value counts as empty, so clearing it keeps it out of the url.
     setQuery((query) =>
-      (query[param] ?? "") === value ? query : { ...query, [param]: value },
+      (query[param] ?? CLEARED) === value
+        ? query
+        : { ...query, [param]: value },
     )
   }, [])
 
@@ -36,7 +40,7 @@ export function useSearchQuery(initialLanguage?: string) {
       Object.fromEntries(
         Object.entries(query).map(([param, value]) => [
           param,
-          value === undefined ? undefined : "",
+          value === undefined ? undefined : CLEARED,
         ]),
       ),
     )
