@@ -12,6 +12,7 @@ import {
 import { useI18n } from "../../../i18n/react/use-i18n"
 import type { SearchItem } from "../api/search-response"
 import LoadingSkeleton from "./LoadingSkeleton"
+import { ROW_HEIGHT, SM_QUERY, SM_ROW_HEIGHT } from "./row-height"
 import SearchListItem, {
   type MediaType,
   type TranslatedLanguage,
@@ -130,10 +131,7 @@ function useListOffset(listRef: RefObject<HTMLElement | null>) {
   return offset
 }
 
-// Must match the fixed row heights (h-36 sm:h-52) in SearchListItem and LoadingSkeleton.
-const SM_QUERY = "(min-width: 640px)"
-const ROW_HEIGHT = 144
-const SM_ROW_HEIGHT = 208
+const serverRendersOnlyTheCssSizedSkeleton = () => true
 
 function useRowHeight() {
   const isSm = useSyncExternalStore(
@@ -143,8 +141,7 @@ function useRowHeight() {
       return () => query.removeEventListener("change", onChange)
     },
     () => window.matchMedia(SM_QUERY).matches,
-    // The server renders the loading skeleton, which sizes itself with css.
-    () => true,
+    serverRendersOnlyTheCssSizedSkeleton,
   )
   return isSm ? SM_ROW_HEIGHT : ROW_HEIGHT
 }
