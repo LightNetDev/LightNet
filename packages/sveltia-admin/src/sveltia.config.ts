@@ -30,6 +30,9 @@ export function createConfig(
       },
       default: {
         config: {
+          // Every File/Image field sets its own `media_folder`. Other folders, like the
+          // site's own assets in `src/assets`, would let users pick files LightNet can't use.
+          folders: ["field"],
           max_file_size: adminConfig.maxFileSize * 1_000_000,
           transformations: {
             jpeg: optimizedImage,
