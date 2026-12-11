@@ -1,3 +1,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --ln-header-height: theme(spacing.14);
+}
+
+@screen sm {
+  :root {
+    --ln-header-height: theme(spacing.20);
+  }
+}

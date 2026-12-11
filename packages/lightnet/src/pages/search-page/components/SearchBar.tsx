@@ -41,8 +41,7 @@ export default function SearchBar({
     <div className={className}>
       <div
         ref={searchRow}
-        // Keeps the row clear of the fixed header (`h-14 sm:h-20`) when scrolled into view.
-        className="flex scroll-mt-16 items-stretch gap-2 px-4 sm:scroll-mt-24 md:px-8"
+        className="flex scroll-mt-header items-stretch gap-2 px-4 md:px-8"
       >
         <SearchInput
           label={t("ln.search.title")}

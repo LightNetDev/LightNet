@@ -24,9 +24,7 @@ export default function FilterSidebar({
 
   return (
     <div
-      // `top-20` matches the fixed header (`sm:h-20`), where the sidebar
-      // already starts, so it stays still while the results scroll.
-      className={`sticky top-20 -mt-4 self-start pe-12 ps-8 ${className}`}
+      className={`sticky top-header -mt-4 self-start pe-12 ps-8 ${className}`}
     >
       <div
         // overflow-y-auto also clips horizontally, so -mx-3/px-3 leave room for
@@ -34,7 +32,7 @@ export default function FilterSidebar({
         // The panel stays 9rem shorter than the space below the header, so
         // its end stays in view while the page title is still above it, and
         // the footer does not push it under the header at the end of the page.
-        className="-mx-3 -me-4 max-h-[calc(100dvh_-_14rem)] overflow-y-auto overscroll-y-contain px-3 pb-6 pe-4 pt-6"
+        className="-mx-3 -me-4 max-h-[calc(100dvh_-_theme(spacing.header)_-_9rem)] overflow-y-auto overscroll-y-contain px-3 pb-6 pe-4 pt-6"
       >
         <div className="mb-6 flex items-baseline justify-between gap-4">
           <h2 className="font-bold text-gray-900">{t("ln.search.filters")}</h2>

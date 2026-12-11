@@ -56,11 +56,7 @@ export default function RadioList({
   }
 
   return (
-    <fieldset
-      ref={fieldset}
-      // Keeps the group clear of the fixed header (`h-14 sm:h-20`) when scrolled into view.
-      className="min-w-0 scroll-mt-16 sm:scroll-mt-24"
-    >
+    <fieldset ref={fieldset} className="min-w-0 scroll-mt-header">
       <legend className="mb-2 text-xs font-bold uppercase text-gray-600">
         {label}
       </legend>
