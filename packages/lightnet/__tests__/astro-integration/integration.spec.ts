@@ -213,6 +213,15 @@ test.each(["admin", "internal/content-manager"])(
   async (adminPath) => {
     const { updateConfig } = runSetup({
       astroSite: "https://lightnet.community",
+      integrations: [
+        {
+          name: "admin-ui",
+          hooks: {
+            "lightnet:sitemap:setup": ({ excludeRoute }) =>
+              excludeRoute(adminPath),
+          },
+        },
+      ],
       lightnetConfig: {
         languages: [
           ...requiredLightnetConfig.languages,
@@ -242,7 +251,7 @@ test.each(["admin", "internal/content-manager"])(
         await integration.hooks["astro:routes:resolved"]?.({
           routes: [
             {
-              entrypoint: "../../packages/sveltia-admin/src/Admin.astro",
+              pattern: `/${adminPath}`,
               patternRegex: new RegExp(`^/${adminPath}/?$`),
               type: "page",
               pathname: `/${adminPath}`,
