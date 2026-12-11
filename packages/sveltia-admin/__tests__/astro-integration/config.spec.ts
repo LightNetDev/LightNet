@@ -45,15 +45,19 @@ describe("adminConfigSchema", () => {
     })
   })
 
-  test("Should keep nested experimental defaults aligned with top-level defaults", () => {
-    const topLevelDefaults = adminConfigSchema.parse({})
-    const nestedExperimentalDefaults = adminConfigSchema.parse({
-      experimental: {},
-    })
+  test("Should apply the same experimental defaults whether experimental is omitted, empty, or partially set", () => {
+    const omitted = adminConfigSchema.parse({}).experimental
+    const empty = adminConfigSchema.parse({ experimental: {} }).experimental
+    const partial = adminConfigSchema.parse({
+      experimental: { hideAuthorsField: true, showSlugField: false },
+    }).experimental
 
-    expect(nestedExperimentalDefaults.experimental).toEqual(
-      topLevelDefaults.experimental,
-    )
+    expect(empty).toEqual(omitted)
+    expect(partial).toEqual({
+      ...omitted,
+      hideAuthorsField: true,
+      showSlugField: false,
+    })
   })
 
   test("Should keep gitlab backend fields in schema shape", () => {
@@ -91,7 +95,7 @@ describe("adminConfigSchema", () => {
     })
   })
 
-  test("Should allow the internal test-repo backend", () => {
+  test("Should allow the test-repo backend", () => {
     const config = adminConfigSchema.parse({
       backend: {
         name: "test-repo",
