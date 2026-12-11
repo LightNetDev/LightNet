@@ -299,10 +299,6 @@ describe("exchangeManifestCode", () => {
 })
 
 describe("setupGithubAuth", () => {
-  /**
-   * Plays GitHub: answers API requests and, when the local registration page
-   * is opened, reads the form and redirects back with a code.
-   */
   function createGithubMock() {
     const fetchMock = vi.fn(async (url) => {
       if (url.endsWith("/users/my-org")) {
@@ -373,11 +369,9 @@ describe("setupGithubAuth", () => {
         expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/$/),
         "https://github.com/apps/my-app/installations/new/permissions?target_id=7&repository_ids%5B%5D=42",
       ])
-      // Every browser opening is confirmed by the user first.
       expect(
         prompts.filter((message) => message.includes("Open GitHub")),
       ).toHaveLength(2)
-      // The secret can only be added after the Worker is deployed with a script.
       expect(prompts).toEqual([
         "What should the GitHub App be called?",
         "Open GitHub in your browser now?",

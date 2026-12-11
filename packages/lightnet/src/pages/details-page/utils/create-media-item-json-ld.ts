@@ -40,7 +40,6 @@ export function createMediaItemJsonLd({
   imageUrl: string
   categoryNames?: string[]
   contentLabels?: (string | undefined)[]
-  /** Canonical URLs and languages of media items that translate this one. */
   translations?: { url: string; language: string }[]
 }): Record<string, unknown> {
   const resolvedSchemaType = schemaType ?? fallbackSchemaType
@@ -53,15 +52,12 @@ export function createMediaItemJsonLd({
     description: markdownToText(item.description) || undefined,
     image: imageUrl,
     inLanguage: item.language,
-    // Author names can refer to people or organizations; the model does not distinguish them.
     author: item.authors?.length
       ? item.authors.map((name) => ({ name }))
       : undefined,
     about: categoryNames.length
       ? categoryNames.map((name) => ({ "@type": "Thing", name }))
       : undefined,
-    // Media items sharing a commonId do not record which one is the original,
-    // so each lists the others as translations.
     workTranslation: translations.length
       ? translations.map(({ url, language }) => ({
           "@id": `${url}#work`,

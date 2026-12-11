@@ -6,7 +6,7 @@ import { getImageTint } from "../../../utils/get-image-tint"
 export const OPEN_GRAPH_WIDTH = 1200
 export const OPEN_GRAPH_HEIGHT = 630
 
-// Text is Pango markup. Escape user content before passing it to the renderer.
+// sharp renders text input as Pango markup.
 function escapeMarkup(text: string) {
   return text.replace(
     /[&<>"']/g,
@@ -65,7 +65,6 @@ async function renderText(
       .raw()
       .toBuffer({ resolveWithObject: true })
   const result = await render()
-  // Wide glyphs, shaping, and explicit line breaks can exceed the estimate.
   return result.info.height <= height ? result : render(true)
 }
 

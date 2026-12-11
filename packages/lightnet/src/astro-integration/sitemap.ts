@@ -55,10 +55,8 @@ export const sitemap = (
 }
 
 /**
- * Details pages declare the default locale version as their canonical URL,
- * because only the interface language differs between locales. Search engines
- * expect sitemaps to list only canonical URLs, so the other locale versions
- * are excluded. This also keeps them out of the sitemap's hreflang alternates.
+ * Search engines expect sitemaps to list only canonical URLs, and translated
+ * details pages are not canonical.
  */
 const createTranslatedDetailsPageMatcher = ({
   defaultLocale,

@@ -33,22 +33,11 @@ const getGroup = async (mediaId: string) => {
   return commonId ? itemsByCommonId.get(commonId) : undefined
 }
 
-/**
- * Get all other media items that share the commonId of the given media item,
- * sorted by language.
- */
 export const getTranslations = async (mediaId: string) =>
   (await getGroup(mediaId))?.filter(({ id }) => id !== mediaId) ?? []
 
-/**
- * Get the language versions of the given media item for hreflang alternate
- * links: all media items sharing its commonId, including itself, sorted by
- * language.
- *
- * Search engines expect exactly one URL per language. When two media items of
- * a group share a language, it is unclear which one represents that language,
- * so no alternates are returned for the whole group.
- */
+// Search engines expect one hreflang URL per language, so a group with two
+// media items in the same language gets no alternates.
 export const getLanguageAlternates = async (mediaId: string) => {
   const group = (await getGroup(mediaId)) ?? []
   const languages = new Set(group.map(({ language }) => language))

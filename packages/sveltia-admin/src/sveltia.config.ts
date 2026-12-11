@@ -30,8 +30,7 @@ export function createConfig(
       },
       default: {
         config: {
-          // Every File/Image field sets its own `media_folder`. Other folders, like the
-          // site's own assets in `src/assets`, would let users pick files LightNet can't use.
+          // Lists only each field's own `media_folder`, not other asset folders.
           folders: ["field"],
           max_file_size: adminConfig.maxFileSize * 1_000_000,
           transformations: {
@@ -114,11 +113,8 @@ function getDefaultAuthBaseUrl() {
   return site ? `${new URL(site).origin}/_auth` : undefined
 }
 
-// Sveltia CMS uses repo as unique site identifier for IndexedDB
+// Sveltia CMS keys IndexedDB by `repo` and expects the `<org>/<repo>` format.
 // https://github.com/sveltia/sveltia-cms/issues/630
-// Also it expects repo in format <org>/<repo>
-// We do not want to require setting a path for local only settings so we generate
-// our path from site url.
 function createLocalRepoPath() {
   return (
     (site ?? "")

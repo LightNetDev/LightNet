@@ -29,8 +29,7 @@ export default function lightnetSveltiaAdmin(
           "Fix these errors on the sveltiaAdmin configuration inside astro.config.mjs:",
         )
 
-        // During development, serve plain HTML to prevent Vite reloads from
-        // interrupting CMS saves. In production, use the Astro page to bundle assets.
+        // Vite reloads interrupt Sveltia CMS saves during development.
         // See: https://sveltiacms.app/en/docs/workflows/local#troubleshooting
         if (command === "dev") {
           injectRoute({

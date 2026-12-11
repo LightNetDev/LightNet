@@ -11,7 +11,6 @@ export const createCodeVerifier = (): string => {
   return base64UrlEncode(bytes)
 }
 
-/** Derive the S256 challenge that is sent to the authorization server. */
 export const createCodeChallenge = async (
   verifier: string,
 ): Promise<string> => {

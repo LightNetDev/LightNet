@@ -366,7 +366,7 @@ async function checkLink(url, options) {
   if (rangeResult.status !== 416) {
     return rangeResult
   }
-  // An empty resource has no first byte; retry without the range constraint.
+  // Servers answer 416 to a range request for an empty resource.
   return fetchStatus(url, {
     ...options,
     headers: requestHeaders,
@@ -449,8 +449,7 @@ async function fetchStatus(url, options) {
       const reader = response.body?.getReader()
       let receivedByte = false
       try {
-        // A server may ignore Range and stream the full file. Stop as soon as
-        // the first nonempty chunk proves that the body can be read.
+        // A server may ignore Range and stream the full file.
         if (reader) {
           while (true) {
             const { done, value } = await reader.read()
@@ -552,8 +551,7 @@ function findMatchingPatterns(url, patterns) {
 }
 
 /**
- * Node's glob matcher treats unclosed groups as non-matches, so validate them
- * explicitly to turn common malformed patterns into actionable CLI errors.
+ * Node's `matchesGlob` treats unclosed groups as non-matches instead of throwing.
  *
  * @param {string} pattern
  */

@@ -2,7 +2,6 @@
 import { defineConfig } from "astro/config"
 import lightnet from "lightnet"
 
-// https://astro.build/config
 export default defineConfig({
   site: "https://lightnet.community",
   integrations: [

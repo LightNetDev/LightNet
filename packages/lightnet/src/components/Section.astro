@@ -3,16 +3,14 @@ import ChevronRightIcon from "lucide-react/icons/chevron-right"
 
 export interface Props {
   /**
-   * Id to set to the section element.
-   * For example this can be used to reference it inside anchors.
+   * Id of the section element, e.g. as an anchor target.
    */
   id?: string
   /**
-   * Maximum width of the section container. This limits how wide the section grows
-   * on bigger screens. After reaching this width the section will be centered horizontally.
+   * Maximum width of the section. On wider screens the section is centered horizontally.
    *
    * - "wide" (1280 px) is the maximum homepage width.
-   * - "narrow" (768 px) is the maximum details page width. Optimized for good text readability.
+   * - "narrow" (768 px) is the maximum details page width, for readable text.
    *
    * @default "wide"
    */
@@ -28,10 +26,8 @@ export interface Props {
    */
   title?: string
   /**
-   * A link to add to the section title. This link can be used to show
-   * more content related to the section.
-   *
-   * The link will not be transformed. You need to make sure to prepend the current locale.
+   * Link for the section title, e.g. to more related content.
+   * Used as is: prepend the current locale yourself.
    */
   titleHref?: string
   /**

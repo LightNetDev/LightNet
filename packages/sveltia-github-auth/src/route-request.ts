@@ -15,10 +15,6 @@ export interface RouteRequestOptions {
 
 const segmentPattern = /^[A-Za-z0-9._~-]+$/
 
-/**
- * Normalizes a base path to `""` or `/segment[/segment...]`.
- * Throws for paths that can never match a request path.
- */
 const normalizeBasePath = (basePath = "") => {
   const segments = basePath.split("/").filter(Boolean)
   const isValid = segments.every(

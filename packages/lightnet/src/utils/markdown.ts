@@ -1,12 +1,5 @@
 import { marked } from "marked"
 
-/**
- * Remove markdown syntax and return plain text.
- *
- * @param markdown string
- * @returns plain text
- */
-
 export function markdownToText(markdown?: string) {
   if (!markdown) {
     return markdown
@@ -40,12 +33,6 @@ export function markdownToText(markdown?: string) {
   )
 }
 
-/**
- * Converts markdown to a html string
- *
- * @param markdown string
- * @returns html
- */
 export function markdownToHtml(markdown?: string) {
   if (!markdown) {
     return markdown

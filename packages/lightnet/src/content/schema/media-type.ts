@@ -2,13 +2,8 @@ import { z } from "astro/zod"
 
 import { translationMapSchema } from "../../i18n/translation-map-schema"
 
-/**
- * Media Type Schema
- */
 export const mediaTypeSchema = z.object({
   /**
-   * Name of this media type that will be shown on the pages.
-   *
    * Label translated for the default locale. Other configured site locales are optional.
    */
   label: translationMapSchema,
@@ -44,8 +39,7 @@ export const mediaTypeSchema = z.object({
    */
   coverImageStyle: z.enum(["default", "book", "video"]).default("default"),
   /**
-   * What media item details page to use for media items with this type.
-   *
+   * Details page for media items of this type.
    */
   detailsPage: z
     .discriminatedUnion("layout", [
@@ -64,9 +58,6 @@ export const mediaTypeSchema = z.object({
         openActionLabel: translationMapSchema.optional(),
       }),
       z.object({
-        /**
-         * Custom details page.
-         */
         layout: z.literal("custom"),
         /**
          * This references a custom component name to be used for the
@@ -77,9 +68,6 @@ export const mediaTypeSchema = z.object({
         customComponent: z.string(),
       }),
       z.object({
-        /**
-         * Detail page for videos.
-         */
         layout: z.literal("video"),
       }),
       z.object({
