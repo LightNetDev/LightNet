@@ -1,7 +1,13 @@
 import sharp from "sharp"
 import { expect, test } from "vitest"
 
-import { createOpenGraphImage } from "../../../src/pages/details-page/utils/create-open-graph-image"
+import {
+  AUTHORS_GAP,
+  AUTHORS_HEIGHT,
+  createOpenGraphImage,
+  OPEN_GRAPH_HEIGHT,
+  TITLE_HEIGHT,
+} from "../../../src/pages/details-page/utils/create-open-graph-image"
 
 test.each([
   { width: 100, height: 200, direction: "ltr" as const },
@@ -86,9 +92,10 @@ test.each(["ltr", "rtl"] as const)(
       }
     }
     expect(textRows.length).toBeGreaterThan(0)
-    // Title (280), gap (24), and authors (84) stay centered within the image.
-    expect(Math.min(...textRows)).toBeGreaterThanOrEqual(121)
-    expect(Math.max(...textRows)).toBeLessThan(509)
+    const maxTextHeight = TITLE_HEIGHT + AUTHORS_GAP + AUTHORS_HEIGHT
+    const minTextTop = (OPEN_GRAPH_HEIGHT - maxTextHeight) / 2
+    expect(Math.min(...textRows)).toBeGreaterThanOrEqual(minTextTop)
+    expect(Math.max(...textRows)).toBeLessThan(minTextTop + maxTextHeight)
   },
 )
 
