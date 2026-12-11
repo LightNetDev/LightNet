@@ -27,7 +27,8 @@
     "./handle-callback.ts": "./src/handle-callback.ts",
     "./handle-refresh.ts": "./src/handle-refresh.ts",
     "./route-request.ts": "./src/route-request.ts",
-    "./site-worker.ts": "./src/site-worker.ts"
+    "./site-worker.ts": "./src/site-worker.ts",
+    "./base-path.ts": "./src/shared/base-path.ts"
   },
   "scripts": {
     "test": "vitest run"

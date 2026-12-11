@@ -43,6 +43,7 @@
   },
   "devDependencies": {
     "@internal/e2e-test-utils": "workspace:^",
+    "@lightnet/sveltia-github-auth": "workspace:^",
     "@playwright/test": "^1.65.2",
     "astro": "^6.4.8",
     "lightnet": "workspace:^",
