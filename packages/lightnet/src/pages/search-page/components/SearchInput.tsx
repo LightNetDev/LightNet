@@ -1,7 +1,7 @@
 import SearchIcon from "lucide-react/icons/search"
 import { useEffect, useRef, useState } from "react"
 
-const DEBOUNCE_MS = 300
+export const DEBOUNCE_MS = 300
 
 type Props = {
   label: string

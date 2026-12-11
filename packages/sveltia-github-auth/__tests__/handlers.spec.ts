@@ -25,6 +25,13 @@ const startFlow = async (config = env) => {
   return { location, cookie, callback }
 }
 
+const parseStateCookie = (cookie: string) => {
+  const [, provider, csrfToken, codeVerifier] = cookie.match(
+    /^__Host-oauth-state=([a-z-]+?)_([0-9a-f]{32})_(.+)$/,
+  )!
+  return { provider, csrfToken, codeVerifier }
+}
+
 afterEach(() => vi.unstubAllGlobals())
 
 describe("handleAuth", () => {
@@ -37,12 +44,13 @@ describe("handleAuth", () => {
     expect(location.searchParams.get("client_id")).toBe(env.GITHUB_CLIENT_ID)
     expect(location.searchParams.get("scope")).toBe("repo,user")
     expect(location.searchParams.get("code_challenge_method")).toBe("S256")
-    // Verifiers may contain underscores, so extract after the fixed provider/state prefix.
-    const fullVerifier = cookie.split("=github_")[1].slice(33)
-    expect(fullVerifier).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    const { provider, csrfToken, codeVerifier } = parseStateCookie(cookie)
+    expect(provider).toBe("github")
+    expect(csrfToken).toBe(location.searchParams.get("state"))
+    expect(codeVerifier).toMatch(/^[A-Za-z0-9_-]{43}$/)
     const digest = await crypto.subtle.digest(
       "SHA-256",
-      new TextEncoder().encode(fullVerifier),
+      new TextEncoder().encode(codeVerifier),
     )
     expect(location.searchParams.get("code_challenge")).toBe(
       Buffer.from(digest).toString("base64url"),
@@ -119,7 +127,7 @@ describe("handleCallback", () => {
         code: "authorization-code",
         client_id: env.GITHUB_CLIENT_ID,
         client_secret: env.GITHUB_CLIENT_SECRET,
-        code_verifier: cookie.split("=github_")[1].slice(33),
+        code_verifier: parseStateCookie(cookie).codeVerifier,
       })
       expect(response.headers.get("Cache-Control")).toBe("no-store")
       expect(response.headers.get("Set-Cookie")).toContain("Max-Age=0")
