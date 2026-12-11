@@ -11,16 +11,11 @@ import SearchInput from "./SearchInput"
 interface Props {
   filters: FilterField[]
   search: string | undefined
-  /** Number of results, undefined while loading. */
   resultCount: number | undefined
   onQueryChange: (param: SearchQueryParam, value: string) => void
   className?: string
 }
 
-/**
- * The search input for narrow layouts. Filters open in a panel above the
- * results, and set filters show as chips.
- */
 export default function SearchBar({
   filters,
   search,
@@ -35,8 +30,6 @@ export default function SearchBar({
   const activeFilters = filters.filter(({ value }) => value)
   const hasFilters = filters.length > 0
 
-  // Scrolls after the filters have collapsed, so the search row, the chips
-  // and the first results start at the top of the viewport.
   const showResults = () => {
     setFiltersExpanded(false)
     requestAnimationFrame(() =>
@@ -89,11 +82,8 @@ export default function SearchBar({
               ))}
             </div>
             {/*
-              The filters sit above the results, so choosing an option changes
-              results out of view. This button leads to them.
-              The key replaces the footer when the count changes: iOS 26 Safari
-              can keep showing the old count in the stuck footer until the page
-              scrolls, and a new element is always painted from scratch.
+              iOS 26 Safari can keep showing the old count in a stuck sticky
+              footer until the page scrolls; the key re-creates it on change.
             */}
             <div
               key={resultCount}
@@ -114,13 +104,8 @@ export default function SearchBar({
       )}
 
       {activeFilters.length > 0 && !filtersExpanded && (
-        // Chips remove filters one by one, so there is no "Clear all" to keep the row short.
         <ul className="mx-4 mt-4 flex flex-wrap gap-2 md:mx-8">
           {activeFilters.map(({ id, label, options, value }) => {
-            // The chip only shows the value, which is clear on its own and keeps
-            // chips short on small screens. The label is part of the accessible name.
-            // A pressed toggle announces that pressing it removes the filter,
-            // without a separate "Remove filter" translation.
             const valueText =
               options.find((option) => option.id === value)?.labelText ?? value
             return (

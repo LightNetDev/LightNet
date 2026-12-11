@@ -43,15 +43,6 @@ export default function SearchListItem({
       lang={item.language}
       className="group flex h-36 py-2 sm:h-52"
     >
-      {/*
-        Covers vary in aspect ratio, so a fixed-width column, wide enough for
-        landscape video thumbnails, keeps text starting at the same place in
-        every row. On small screens covers sit on the page edge, the strongest
-        line there, so narrow book covers do not look indented. From sm they sit
-        next to the text instead, which is far enough away that a book cover on
-        the edge would look detached. Rows get no hover background, which would
-        touch the search field; the cover outline matches the media gallery.
-      */}
       <div className="flex h-full w-28 shrink-0 items-center justify-start sm:w-40 sm:justify-end">
         <CoverImageDecorator
           style={coverImageStyle}
@@ -69,7 +60,6 @@ export default function SearchListItem({
         </CoverImageDecorator>
       </div>
 
-      {/* Clips here rather than on the row, so the cover outline is not cut off. */}
       <div className="ms-5 flex min-w-0 grow flex-col justify-center overflow-hidden text-xs sm:ms-10">
         <h3 className="mb-1 line-clamp-2 text-balance text-sm font-bold text-gray-900 md:text-base">
           <Icon
@@ -120,8 +110,7 @@ export default function SearchListItem({
         </div>
       </div>
       <ChevronRightIcon
-        // The icon box has 8px of empty space after the tip; -me-2 lines the tip
-        // up with the end of the row divider.
+        // Lucide's chevron icon box has 8px of empty space after the tip.
         className="my-auto -me-2 ms-6 hidden shrink-0 text-gray-300 sm:block md:group-hover:text-primary rtl:scale-x-[-1]"
       />
     </a>

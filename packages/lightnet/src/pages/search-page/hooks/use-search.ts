@@ -31,7 +31,6 @@ const matches = (item: FilterItem, filter: Filter, value: string) =>
     ? !!item.categories?.includes(value)
     : item[filter] === value
 
-/** Whether the item matches every filter set in the query, except `ignored`. */
 export const matchesFilters = (
   item: FilterItem,
   query: SearchQuery,
@@ -49,7 +48,6 @@ export const matchesFilters = (
  */
 const searchTerms = (search: string) => search.match(/"[^"]*"|\S+/g) ?? []
 
-/** Returns a text search over the items, ranked by relevance. */
 export function createTextSearch(
   items: SearchItem[],
   { categories, mediaTypes, languages }: Context,
@@ -84,11 +82,6 @@ export function createTextSearch(
   }
 }
 
-/**
- * Returns the items matching the query, and the items matching only its text
- * search. Fuse only ranks the text search. The filters are exact and applied
- * afterwards, so changing a filter does not rerun the text search.
- */
 export function useSearch(
   items: SearchItem[] | undefined,
   { search, language, type, category }: SearchQuery,

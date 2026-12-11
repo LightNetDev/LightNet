@@ -8,10 +8,6 @@ import { prepareI18nConfig } from "../../../i18n/react/prepare-i18n-config"
 import SearchReact from "./Search.tsx"
 
 interface Props {
-  /**
-   * Css classes to apply to the results area. The filter sidebar sticks only
-   * as far as the results area reaches, so space below the results belongs here.
-   */
   resultsClassName?: string
 }
 
@@ -72,8 +68,6 @@ const i18nConfig = prepareI18nConfig(Astro.locals.i18n, [
 ])
 ---
 
-<!-- The parent container sets the width. Wide containers show the filters in a sidebar. -->
-<!-- Loads the search index in parallel with the scripts, instead of after hydration. -->
 <link rel="preload" href="/api/internal/search.json" as="fetch" crossorigin />
 <div class="@container">
   {Astro.slots.has("title") && (

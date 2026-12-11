@@ -12,10 +12,6 @@ interface Props {
   className?: string
 }
 
-/**
- * The search input and filters for wide layouts, in a sidebar that sticks
- * next to the results.
- */
 export default function FilterSidebar({
   filters,
   search,
@@ -33,12 +29,8 @@ export default function FilterSidebar({
       className={`sticky top-20 -mt-4 self-start pe-12 ps-8 ${className}`}
     >
       <div
-        // Long filter lists scroll inside this panel. Its spacing is padding,
-        // so the scrollbar spans from the header down.
-        // -mx-3/px-3 keep focus rings, the set filter highlight, and the wider
-        // search input from being clipped by the scroll box.
-        // -me-4/pe-4 move the scrollbar into the column gap instead of
-        // narrowing the filters.
+        // overflow-y-auto also clips horizontally, so -mx-3/px-3 leave room for
+        // focus rings and the set filter highlight.
         // The panel stays 9rem shorter than the space below the header, so
         // its end stays in view while the page title is still above it, and
         // the footer does not push it under the header at the end of the page.
@@ -46,7 +38,6 @@ export default function FilterSidebar({
       >
         <div className="mb-6 flex items-baseline justify-between gap-4">
           <h2 className="font-bold text-gray-900">{t("ln.search.filters")}</h2>
-          {/* Invisible rather than removed, so setting the first filter does not shift the options. */}
           <button
             type="button"
             onClick={onClearAll}

@@ -31,11 +31,6 @@ interface Props {
 const byId = <T extends { id: string }>(options: T[]) =>
   Object.fromEntries(options.map((option) => [option.id, option]))
 
-/**
- * Wide containers show the filters in a sidebar next to the results, narrow
- * ones in a panel above them. Both layouts are rendered and css shows one, so
- * the server renders the right layout for a container width it cannot know.
- */
 export default function Search({
   categories,
   mediaTypes,
@@ -95,7 +90,6 @@ export default function Search({
             className="hidden @4xl:block"
           />
         )}
-        {/* The sidebar sticks only as far as this column reaches, so it holds the space below the results. */}
         <div className={`min-w-0 ${resultsClassName}`}>
           <SearchBar
             filters={filters}
@@ -104,14 +98,8 @@ export default function Search({
             onQueryChange={setParam}
             className={hasFilters ? "@4xl:hidden" : ""}
           />
-          {/*
-            The divider makes the label the top of the list, as result covers
-            sit at varying distances below it. Margins keep the divider as wide
-            as the ones between results.
-          */}
           <h2
             className={`mx-4 mt-6 border-b border-gray-200 pb-2 text-sm font-medium text-gray-600 md:mx-8 ${
-              // Lines up with the "Filters" heading of the sidebar.
               hasFilters
                 ? "@4xl:mt-0 @4xl:pt-2 @4xl:text-base @4xl:font-bold @4xl:text-gray-900"
                 : ""
@@ -124,7 +112,6 @@ export default function Search({
           <SearchList
             results={results}
             isLoading={isLoading}
-            // Every result has the filtered language, so its badge adds nothing.
             showLanguage={languageFilterEnabled && !query.language}
             hasQuery={
               !!(query.search || query.language || query.type || query.category)
