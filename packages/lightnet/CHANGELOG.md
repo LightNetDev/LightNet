@@ -1,5 +1,21 @@
 # lightnet
 
+## 4.14.2
+
+### Patch Changes
+
+- [#531](https://github.com/LightNetDev/LightNet/pull/531) [`ffc1923`](https://github.com/LightNetDev/LightNet/commit/ffc1923882f99570363a2a9256e657f34d78d5e8) - The experimental `CarouselSection` sets slide widths from a new `columns` prop instead of the `carousel-item--narrow` and `carousel-item--wide` classes.
+
+- [#518](https://github.com/LightNetDev/LightNet/pull/518) [`bb71490`](https://github.com/LightNetDev/LightNet/commit/bb71490dae0a832469159ab3c76c2f05e1c7f1e3) - Keep the search page clear of the fixed header using one shared header height.
+
+- [#530](https://github.com/LightNetDev/LightNet/pull/530) [`b60366a`](https://github.com/LightNetDev/LightNet/commit/b60366adc7887cbb93d49150f6437f3a6e83415f) - Keep the admin page out of the sitemap through a `lightnet:sitemap:setup` integration hook; update `lightnet` and `@lightnet/sveltia-admin` together.
+
+- [#525](https://github.com/LightNetDev/LightNet/pull/525) [`27a61a5`](https://github.com/LightNetDev/LightNet/commit/27a61a52e19120848503dfbc42ebc76ad7941fc5) - Improve video embeds on details pages:
+  
+  - Embed YouTube links without `www`, such as `https://youtube.com/watch?v=…`, instead of showing an external link.
+  - Play unlisted Vimeo videos: `player.vimeo.com/video/<id>?h=…` links keep their `h` parameter.
+  - Show the external link instead of an empty player for YouTube and Vimeo links without a video ID.
+
 ## 4.14.1
 
 ### Patch Changes

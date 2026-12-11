@@ -1,5 +1,15 @@
 # @lightnet/sveltia-admin
 
+## 4.6.1
+
+### Patch Changes
+
+- [#532](https://github.com/LightNetDev/LightNet/pull/532) [`0c9e458`](https://github.com/LightNetDev/LightNet/commit/0c9e458cd0b23f6380070fdf9f723b8234c4bbbc) - Document the `test-repo` backend option, which keeps admin UI changes in the browser for trying the admin UI or running demos.
+
+- [#530](https://github.com/LightNetDev/LightNet/pull/530) [`b60366a`](https://github.com/LightNetDev/LightNet/commit/b60366adc7887cbb93d49150f6437f3a6e83415f) - Keep the admin page out of the sitemap through a `lightnet:sitemap:setup` integration hook; update `lightnet` and `@lightnet/sveltia-admin` together.
+- Updated dependencies [[`ffc1923`](https://github.com/LightNetDev/LightNet/commit/ffc1923882f99570363a2a9256e657f34d78d5e8), [`bb71490`](https://github.com/LightNetDev/LightNet/commit/bb71490dae0a832469159ab3c76c2f05e1c7f1e3), [`b60366a`](https://github.com/LightNetDev/LightNet/commit/b60366adc7887cbb93d49150f6437f3a6e83415f), [`27a61a5`](https://github.com/LightNetDev/LightNet/commit/27a61a52e19120848503dfbc42ebc76ad7941fc5)]:
+  - lightnet@4.14.2
+
 ## 4.6.0
 
 ### Minor Changes
