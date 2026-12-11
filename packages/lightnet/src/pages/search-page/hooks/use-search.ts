@@ -41,12 +41,10 @@ export const matchesFilters = (
     return filter === ignored || !value || matches(item, filter, value)
   })
 
-/**
- * Splits the search into terms, keeping quoted phrases together. Every term
- * must match, each in any field, so a search can combine an author with a
- * title word. A quoted phrase has to match within one field.
- */
-const searchTerms = (search: string) => search.match(/"[^"]*"|\S+/g) ?? []
+const QUOTED_PHRASE_OR_WORD = /"[^"]*"|\S+/g
+
+const searchTerms = (search: string) =>
+  search.match(QUOTED_PHRASE_OR_WORD) ?? []
 
 export function createTextSearch(
   items: SearchItem[],

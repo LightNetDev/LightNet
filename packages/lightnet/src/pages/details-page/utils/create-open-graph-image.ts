@@ -5,6 +5,12 @@ import { getImageTint } from "../../../utils/get-image-tint"
 
 export const OPEN_GRAPH_WIDTH = 1200
 export const OPEN_GRAPH_HEIGHT = 630
+export const TITLE_HEIGHT = 280
+export const AUTHORS_GAP = 24
+export const AUTHORS_HEIGHT = 84
+
+const AVERAGE_GLYPH_WIDTH_EM = 0.55
+const LINE_HEIGHT_EM = 1.2
 
 // sharp renders text input as Pango markup.
 function escapeMarkup(text: string) {
@@ -19,6 +25,20 @@ function escapeMarkup(text: string) {
         "'": "&apos;",
       })[character]!,
   )
+}
+
+function estimateFontSize(
+  text: string,
+  {
+    width,
+    height,
+    maxSize,
+  }: { width: number; height: number; maxSize: number },
+) {
+  const codePointCount = [...text].length
+  const textAreaInEm2 = codePointCount * AVERAGE_GLYPH_WIDTH_EM * LINE_HEIGHT_EM
+  const fittingSize = Math.floor(Math.sqrt((width * height) / textAreaInEm2))
+  return Math.max(1, Math.min(maxSize, fittingSize))
 }
 
 async function renderText(
@@ -39,17 +59,7 @@ async function renderText(
     rtl?: boolean
   },
 ) {
-  // Estimate the occupied area using average glyph width (0.55 em) and
-  // line height (1.2 em). Count Unicode code points rather than UTF-16 units.
-  const size = Math.max(
-    1,
-    Math.min(
-      maxSize,
-      Math.floor(
-        Math.sqrt((width * height) / ([...value].length * 0.55 * 1.2)),
-      ),
-    ),
-  )
+  const size = estimateFontSize(value, { width, height, maxSize })
   const render = (fit = false) =>
     sharp({
       text: {
@@ -159,15 +169,16 @@ export async function createOpenGraphImage(
     return text.info.height
   }
 
-  const titleHeight = await addText(title, 0, 280, 64, "#111827", true)
+  const titleHeight = await addText(title, 0, TITLE_HEIGHT, 64, "#111827", true)
   const authorsHeight = await addText(
     authors?.join(", ") ?? "",
-    titleHeight + 24,
-    84,
+    titleHeight + AUTHORS_GAP,
+    AUTHORS_HEIGHT,
     32,
     "#4b5563",
   )
-  const contentHeight = titleHeight + (authorsHeight ? 24 + authorsHeight : 0)
+  const contentHeight =
+    titleHeight + (authorsHeight ? AUTHORS_GAP + authorsHeight : 0)
   const textTop = Math.round((OPEN_GRAPH_HEIGHT - contentHeight) / 2)
   layers.push(
     ...textLayers.map((layer) => ({

@@ -6,8 +6,7 @@ import logo from "virtual:lightnet/logo"
 
 import { localizePath } from "../../../utils/paths"
 
-function getWidth(logo: ImageMetadata) {
-  const size = config.logo?.size ?? 28
+function getWidth(logo: ImageMetadata, size: number) {
   return Math.floor(size * Math.max(1, logo.width / logo.height))
 }
 
@@ -29,14 +28,19 @@ const logoAlt = (() => {
   href={localizePath(currentLocale, "/")}
 >
   {logo &&
+    config.logo &&
     (logo.format === "svg" ? (
-      <img src={logo.src} alt={logoAlt} style={`width:${getWidth(logo)}px;`} />
+      <img
+        src={logo.src}
+        alt={logoAlt}
+        style={`width:${getWidth(logo, config.logo.size)}px;`}
+      />
     ) : (
       <Image
         src={logo}
         alt={logoAlt}
-        style={`width:${getWidth(logo)}px;`}
-        width={getWidth(logo)}
+        style={`width:${getWidth(logo, config.logo.size)}px;`}
+        width={getWidth(logo, config.logo.size)}
         densities={[1.5, 2, 3]}
         loading="eager"
       />

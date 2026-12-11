@@ -1,5 +1,7 @@
 import { isAbsoluteUrl } from "./urls"
 
+const PLACEHOLDER_ORIGIN = "https://localhost:4321"
+
 /**
  * Path to a media item's details page, eg. `/en/media/my-book/`.
  */
@@ -56,7 +58,7 @@ export function localizePath(locale: string | undefined, path: string) {
 }
 
 export function ensureTrailingSlash(path: string) {
-  const { pathname, search, hash } = new URL(path, "https://localhost:4321")
+  const { pathname, search, hash } = new URL(path, PLACEHOLDER_ORIGIN)
   const pathWithSlash = pathname.endsWith("/") ? pathname : `${pathname}/`
   return `${pathWithSlash}${search}${hash}`
 }
