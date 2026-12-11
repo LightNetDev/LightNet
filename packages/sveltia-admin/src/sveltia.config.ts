@@ -105,12 +105,10 @@ function getBackend(): Backend {
   return { ...commonConfig, ...backend }
 }
 
-/**
- * Sites that run `@lightnet/sveltia-github-auth` in their own Worker serve the
- * authentication routes under `/_auth` at the root of the site's origin.
- */
+const authBasePath = "/_auth"
+
 function getDefaultAuthBaseUrl() {
-  return site ? `${new URL(site).origin}/_auth` : undefined
+  return site ? `${new URL(site).origin}${authBasePath}` : undefined
 }
 
 // Sveltia CMS keys IndexedDB by `repo` and expects the `<org>/<repo>` format.

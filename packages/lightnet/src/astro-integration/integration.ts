@@ -5,6 +5,7 @@ import react from "@astrojs/react"
 import type { AstroIntegration } from "astro"
 import { AstroError } from "astro/errors"
 
+import { SEARCH_INDEX_PATH } from "../pages/search-page/api/search-response"
 import { verifySchema } from "../utils/verify-schema"
 import { extendedConfigSchema, type LightnetConfig } from "./config"
 import { sitemap } from "./sitemap"
@@ -91,7 +92,7 @@ export function lightnet(lightnetConfig: LightnetConfig): AstroIntegration {
         }
 
         injectRoute({
-          pattern: "/api/internal/search.json",
+          pattern: SEARCH_INDEX_PATH,
           entrypoint: "lightnet/api/internal/search.ts",
           prerender: true,
         })

@@ -22,7 +22,6 @@ import { applyEdits, modify, parse, printParseErrorCode } from "jsonc-parser"
 import { CliError } from "./support/cli-error.js"
 import { cancelPrompt } from "./support/prompt-cancel.js"
 
-/** Must match the base path of the `@lightnet/sveltia-github-auth` site worker. */
 export const authBasePath = "/_auth"
 export const siteWorkerPath =
   "node_modules/@lightnet/sveltia-github-auth/src/site-worker.ts"

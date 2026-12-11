@@ -10,9 +10,16 @@ const publicFilesDir = "public/files"
 
 /**
  * @typedef {{
+ *   removed: string[]
+ *   failed: string[]
+ * }} DeleteResult
+ */
+
+/**
+ * @typedef {{
  *   init: () => Promise<FileStorage>
  *   list: () => Promise<string[]>
- *   delete: (paths: string[]) => Promise<string[]>
+ *   delete: (paths: string[]) => Promise<DeleteResult>
  *   toPath: (url: string) => string|undefined
  * }} FileStorage
  */
@@ -56,9 +63,10 @@ export function files(cwd, options) {
     },
     /**
      * @param {string[]} paths
+     * @returns {Promise<DeleteResult>}
      */
     async delete(paths) {
-      const removals = await Promise.all(
+      const outcomes = await Promise.all(
         paths.map(async (path) => {
           try {
             await unlink(
@@ -68,14 +76,20 @@ export function files(cwd, options) {
                   toLocalFilePath(options.rootDir, path),
               ),
             )
-            return path
+            return { path, isRemoved: true }
           } catch {
-            // The caller prints per-file failures based on the returned paths.
-            return undefined
+            return { path, isRemoved: false }
           }
         }),
       )
-      return removals.filter((path) => path !== undefined)
+      return {
+        removed: outcomes
+          .filter((outcome) => outcome.isRemoved)
+          .map((outcome) => outcome.path),
+        failed: outcomes
+          .filter((outcome) => !outcome.isRemoved)
+          .map((outcome) => outcome.path),
+      }
     },
     /**
      * @param {string} url

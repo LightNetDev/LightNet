@@ -5,6 +5,7 @@ import { getUsedCategories } from "../../../content/get-categories"
 import { getContentLanguages } from "../../../content/get-languages"
 import { getUsedMediaTypes } from "../../../content/get-media-types"
 import { prepareI18nConfig } from "../../../i18n/react/prepare-i18n-config"
+import { SEARCH_INDEX_PATH } from "../api/search-response"
 import SearchReact from "./Search.tsx"
 
 interface Props {
@@ -68,7 +69,7 @@ const i18nConfig = prepareI18nConfig(Astro.locals.i18n, [
 ])
 ---
 
-<link rel="preload" href="/api/internal/search.json" as="fetch" crossorigin />
+<link rel="preload" href={SEARCH_INDEX_PATH} as="fetch" crossorigin />
 <div class="@container">
   {Astro.slots.has("title") && (
     <div class="px-4 pt-8 md:px-8 md:pt-12 @4xl:!pt-10">

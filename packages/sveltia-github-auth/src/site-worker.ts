@@ -1,8 +1,6 @@
 import { routeRequest } from "./route-request"
+import { authBasePath } from "./shared/base-path"
 import type { Env } from "./shared/env"
-
-// Not exported: Workers treat every export of the main module as an entrypoint.
-const siteAuthBasePath = "/_auth"
 
 export interface SiteWorkerEnv extends Env {
   /** Static assets binding (`assets.binding` in `wrangler.jsonc`). */
@@ -18,7 +16,7 @@ export interface SiteWorkerEnv extends Env {
 const siteWorker = {
   async fetch(request: Request, env: SiteWorkerEnv): Promise<Response> {
     return (
-      (await routeRequest(request, env, { basePath: siteAuthBasePath })) ??
+      (await routeRequest(request, env, { basePath: authBasePath })) ??
       (env.ASSETS
         ? env.ASSETS.fetch(request)
         : new Response("", { status: 404 }))

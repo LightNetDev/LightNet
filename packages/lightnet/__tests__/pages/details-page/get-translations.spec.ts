@@ -15,7 +15,7 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
-test("Should return empty translations when commonId is missing", async () => {
+test("Should return no commonId siblings when commonId is missing", async () => {
   mocks.getMediaItems.mockResolvedValue([
     { id: "book-en", data: { commonId: "book", language: "en" } },
     { id: "book-de", data: { commonId: "book", language: "de" } },
@@ -25,14 +25,14 @@ test("Should return empty translations when commonId is missing", async () => {
     data: { language: "en" },
   })
 
-  const { getTranslations } =
+  const { getCommonIdSiblings, getTranslations } =
     await import("../../../src/pages/details-page/utils/get-translations")
-  const result = await getTranslations("standalone-en")
 
-  expect(result).toEqual([])
+  expect(await getCommonIdSiblings("standalone-en")).toEqual([])
+  expect(await getTranslations("standalone-en")).toEqual([])
 })
 
-test("Should return sorted translations and ignore unique or missing commonId", async () => {
+test("Should return sorted commonId siblings and ignore unique or missing commonId", async () => {
   mocks.getMediaItems.mockResolvedValue([
     { id: "book-de", data: { commonId: "book", language: "de" } },
     { id: "book-en", data: { commonId: "book", language: "en" } },
@@ -45,9 +45,9 @@ test("Should return sorted translations and ignore unique or missing commonId", 
     data: { commonId: "book", language: "en" },
   })
 
-  const { getTranslations } =
+  const { getCommonIdSiblings } =
     await import("../../../src/pages/details-page/utils/get-translations")
-  const result = await getTranslations("book-en")
+  const result = await getCommonIdSiblings("book-en")
 
   expect(result).toEqual([
     { id: "book-de", language: "de" },
@@ -104,10 +104,44 @@ test("Should skip language alternates when a group repeats a language", async ()
     data: { commonId: "book", language: "de" },
   })
 
-  const { getLanguageAlternates, getTranslations } =
+  const { getLanguageAlternates } =
     await import("../../../src/pages/details-page/utils/get-translations")
 
   expect(await getLanguageAlternates("book-de")).toEqual([])
-  // The visible list of translations still shows every media item.
-  expect(await getTranslations("book-de")).toHaveLength(2)
+})
+
+test("Should list every commonId sibling, including Media Items in a repeated language", async () => {
+  mocks.getMediaItems.mockResolvedValue([
+    { id: "book-en", data: { commonId: "book", language: "en" } },
+    { id: "audio-en", data: { commonId: "book", language: "en" } },
+    { id: "book-de", data: { commonId: "book", language: "de" } },
+  ])
+  mocks.getMediaItem.mockResolvedValue({
+    id: "book-de",
+    data: { commonId: "book", language: "de" },
+  })
+
+  const { getCommonIdSiblings } =
+    await import("../../../src/pages/details-page/utils/get-translations")
+
+  expect(await getCommonIdSiblings("book-de")).toHaveLength(2)
+})
+
+test("Should exclude Media Items in the own language from translations", async () => {
+  mocks.getMediaItems.mockResolvedValue([
+    { id: "book-en", data: { commonId: "book", language: "en" } },
+    { id: "audio-en", data: { commonId: "book", language: "en" } },
+    { id: "book-de", data: { commonId: "book", language: "de" } },
+  ])
+  mocks.getMediaItem.mockResolvedValue({
+    id: "book-en",
+    data: { commonId: "book", language: "en" },
+  })
+
+  const { getTranslations } =
+    await import("../../../src/pages/details-page/utils/get-translations")
+
+  expect(await getTranslations("book-en")).toEqual([
+    { id: "book-de", language: "de" },
+  ])
 })

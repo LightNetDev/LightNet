@@ -1,6 +1,7 @@
 import type { MediaItemEntry } from "../../../content/schema/media-item"
 import type { MediaTypeEntry } from "../../../content/schema/media-type"
 import { markdownToText } from "../../../utils/markdown"
+import { parseVideoUrl } from "../../../utils/parse-video-url"
 import { createContentMetadata } from "./create-content-metadata"
 
 const FILE_FORMATS: Record<string, { type: string; mime: string }> = {
@@ -78,7 +79,7 @@ export function createMediaItemJsonLd({
       labelText: contentLabels[index],
     })
     const format = FILE_FORMATS[metadata.extension]
-    const embedUrl = getVideoEmbedUrl(resolvedUrl)
+    const embedUrl = parseVideoUrl(resolvedUrl)?.embedUrl
     if (!format && !embedUrl) {
       return undefined
     }
@@ -150,37 +151,5 @@ function resolveHttpUrl(value: string, base: URL) {
     return ["http:", "https:"].includes(url.protocol) ? url : undefined
   } catch {
     return undefined
-  }
-}
-
-function getVideoEmbedUrl(url: URL) {
-  if (url.hostname === "www.youtube.com" || url.hostname === "youtube.com") {
-    const id = url.pathname.startsWith("/embed/")
-      ? url.pathname.slice(7)
-      : url.pathname === "/watch"
-        ? url.searchParams.get("v")
-        : undefined
-    if (id) {
-      return `https://www.youtube-nocookie.com/embed/${id}`
-    }
-  }
-  if (url.hostname === "youtu.be" && url.pathname.slice(1)) {
-    return `https://www.youtube-nocookie.com/embed/${url.pathname.slice(1)}`
-  }
-  if (
-    url.hostname === "www.youtube-nocookie.com" &&
-    url.pathname.startsWith("/embed/") &&
-    url.pathname.slice(7)
-  ) {
-    return `https://www.youtube-nocookie.com${url.pathname}`
-  }
-  if (url.hostname === "vimeo.com" && /^\/\d+\/?$/.test(url.pathname)) {
-    return `https://player.vimeo.com/video/${url.pathname.split("/")[1]}`
-  }
-  if (
-    url.hostname === "player.vimeo.com" &&
-    /^\/video\/\d+\/?$/.test(url.pathname)
-  ) {
-    return url.href
   }
 }

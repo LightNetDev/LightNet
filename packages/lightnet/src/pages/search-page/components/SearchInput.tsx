@@ -8,11 +8,7 @@ type Props = {
   placeholder: string
   value: string | undefined
   onChange: (value: string) => void
-  /**
-   * Compact inputs sit among the sidebar filters: the box spans the set filter
-   * highlight, and the icon and text line up with the radio buttons and labels.
-   */
-  compact?: boolean
+  placement: "sidebar" | "search-bar"
   className?: string
 }
 
@@ -21,9 +17,10 @@ export default function SearchInput({
   placeholder,
   value = "",
   onChange,
-  compact = false,
+  placement,
   className = "",
 }: Props) {
+  const inSidebar = placement === "sidebar"
   const [draft, setDraft] = useState<string>()
   const pendingUpdate = useRef<number>(undefined)
 
@@ -47,16 +44,16 @@ export default function SearchInput({
     <label className={`block min-w-0 ${className}`}>
       <span className="sr-only">{label}</span>
       <div
-        className={`flex items-center rounded-2xl border border-gray-300 bg-white outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300 ${compact ? "-mx-2 gap-3 py-2 pe-3 ps-2" : "gap-2 px-3 py-3"}`}
+        className={`flex items-center rounded-2xl border border-gray-300 bg-white outline outline-2 outline-offset-2 outline-transparent transition-all ease-in-out focus-within:outline-gray-300 ${inSidebar ? "-mx-2 gap-3 py-2 pe-3 ps-2" : "gap-2 px-3 py-3"}`}
       >
         <SearchIcon
-          size={compact ? 16 : 20}
+          size={inSidebar ? 16 : 20}
           className="shrink-0 text-gray-500"
           aria-hidden="true"
         />
         <input
           type="search"
-          className={`h-6 min-w-0 grow bg-white text-base leading-6 placeholder-gray-500 focus:outline-none ${compact ? "md:text-sm" : ""}`}
+          className={`h-6 min-w-0 grow bg-white text-base leading-6 placeholder-gray-500 focus:outline-none ${inSidebar ? "md:text-sm" : ""}`}
           name="search"
           placeholder={placeholder}
           enterKeyHint="search"
