@@ -244,62 +244,53 @@ export async function checkFiles(options, runtime = {}) {
         }))
 
       if (shouldDelete) {
-        const { deletedContentTargets, deletedLocalTargets } = await runSpinner(
-          {
-            error: "File deletion failed.",
-            start: formatDeletionProgress("Deleting", deletions.length),
-            stop: (result) => {
-              const deletedCount =
-                result.deletedContentTargets.length +
-                result.deletedLocalTargets.length
-              return formatDeletionProgress("Deleted", deletedCount)
-            },
-            task: async () => {
-              const [
-                deletedContentTargets,
-                deletedMediaImageTargets,
-                deletedCategoryImageTargets,
-              ] = await Promise.all([
-                contentFileStorage
-                  ? contentFileStorage.delete(
-                      contentDeletions.map((deletion) => deletion.target),
-                    )
-                  : [],
-                mediaImageStorage.delete(
-                  localDeletions
-                    .filter((deletion) =>
-                      deletion.target.startsWith(mediaImagesDir),
-                    )
-                    .map((deletion) => deletion.target),
-                ),
-                categoryImageStorage.delete(
-                  localDeletions
-                    .filter((deletion) =>
-                      deletion.target.startsWith(categoryImagesDir),
-                    )
-                    .map((deletion) => deletion.target),
-                ),
-              ])
-              return {
-                deletedContentTargets,
-                deletedLocalTargets: [
-                  ...deletedMediaImageTargets,
-                  ...deletedCategoryImageTargets,
-                ],
-              }
-            },
-          },
+        const deleteResults = await runSpinner({
+          error: "File deletion failed.",
+          start: formatDeletionProgress("Deleting", deletions.length),
+          stop: (results) =>
+            formatDeletionProgress(
+              "Deleted",
+              results.reduce(
+                (count, result) => count + result.removed.length,
+                0,
+              ),
+            ),
+          task: () =>
+            Promise.all([
+              contentFileStorage
+                ? contentFileStorage.delete(
+                    contentDeletions.map((deletion) => deletion.target),
+                  )
+                : { removed: [], failed: [] },
+              mediaImageStorage.delete(
+                localDeletions
+                  .filter((deletion) =>
+                    deletion.target.startsWith(mediaImagesDir),
+                  )
+                  .map((deletion) => deletion.target),
+              ),
+              categoryImageStorage.delete(
+                localDeletions
+                  .filter((deletion) =>
+                    deletion.target.startsWith(categoryImagesDir),
+                  )
+                  .map((deletion) => deletion.target),
+              ),
+            ]),
+        })
+        const deletedTargets = new Set(
+          deleteResults.flatMap((result) => result.removed),
         )
-        const deletedTargets = new Set([
-          ...deletedContentTargets,
-          ...deletedLocalTargets,
-        ])
-        for (const deletion of [...contentDeletions, ...localDeletions]) {
-          if (deletedTargets.has(deletion.target)) {
-            removedItems.push(deletion.displayPath)
-          } else {
-            log.error(`Failed to delete "${deletion.displayPath}".`)
-          }
+        const displayPaths = new Map(
+          deletions.map((deletion) => [deletion.target, deletion.displayPath]),
+        )
+        removedItems.push(
+          ...deletions
+            .filter((deletion) => deletedTargets.has(deletion.target))
+            .map((deletion) => deletion.displayPath),
+        )
+        for (const target of deleteResults.flatMap((result) => result.failed)) {
+          log.error(`Failed to delete "${displayPaths.get(target)}".`)
         }
         orphanedContentFiles = orphanedContentFiles.filter(
           (item) => !deletedTargets.has(item),
