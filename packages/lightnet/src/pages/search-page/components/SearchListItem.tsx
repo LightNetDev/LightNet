@@ -5,6 +5,7 @@ import Icon from "../../../components/Icon"
 import { useI18n } from "../../../i18n/react/use-i18n"
 import { detailsPagePath } from "../../../utils/paths"
 import type { SearchItem } from "../api/search-response"
+import { ROW_HEIGHT_CLASS } from "./row-height"
 
 export type MediaType = {
   labelText: string
@@ -41,7 +42,7 @@ export default function SearchListItem({
         id: item.id,
       })}
       lang={item.language}
-      className="group flex h-36 py-2 sm:h-52"
+      className={`group flex py-2 ${ROW_HEIGHT_CLASS}`}
     >
       <div className="flex h-full w-28 shrink-0 items-center justify-start sm:w-40 sm:justify-end">
         <CoverImageDecorator
