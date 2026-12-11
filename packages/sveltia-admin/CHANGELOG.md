@@ -1,5 +1,21 @@
 # @lightnet/sveltia-admin
 
+## 4.6.0
+
+### Minor Changes
+
+- [#514](https://github.com/LightNetDev/LightNet/pull/514) [`99960f2`](https://github.com/LightNetDev/LightNet/commit/99960f27a87b5317e097ffa6dced004666719f36) - Update Sveltia CMS to version 5.
+
+### Patch Changes
+
+- [#514](https://github.com/LightNetDev/LightNet/pull/514) [`99960f2`](https://github.com/LightNetDev/LightNet/commit/99960f27a87b5317e097ffa6dced004666719f36) - Update dependencies.
+
+- [#514](https://github.com/LightNetDev/LightNet/pull/514) [`99960f2`](https://github.com/LightNetDev/LightNet/commit/99960f27a87b5317e097ffa6dced004666719f36) - File and image fields only offer their own folder when selecting existing files, so Content Administrators can't pick a site asset by mistake.
+
+- [#514](https://github.com/LightNetDev/LightNet/pull/514) [`99960f2`](https://github.com/LightNetDev/LightNet/commit/99960f27a87b5317e097ffa6dced004666719f36) - Fix `experimental.showSlugField: false` not hiding the Slug editor. Slugs of saved entries can no longer be renamed in the Slug panel, because renaming changes URLs and breaks references.
+- Updated dependencies [[`99960f2`](https://github.com/LightNetDev/LightNet/commit/99960f27a87b5317e097ffa6dced004666719f36)]:
+  - lightnet@4.14.1
+
 ## 4.5.0
 
 ### Minor Changes

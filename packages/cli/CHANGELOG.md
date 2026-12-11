@@ -1,5 +1,11 @@
 # @lightnet/cli
 
+## 4.11.2
+
+### Patch Changes
+
+- [#514](https://github.com/LightNetDev/LightNet/pull/514) [`99960f2`](https://github.com/LightNetDev/LightNet/commit/99960f27a87b5317e097ffa6dced004666719f36) - Update dependencies.
+
 ## 4.11.1
 
 ### Patch Changes
