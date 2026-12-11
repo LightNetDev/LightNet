@@ -16,11 +16,6 @@ type Props = {
   className?: string
 }
 
-/**
- * Applies the search while typing, debounced. The typed draft shows until it
- * is applied, then the input follows `value` again, so changes from elsewhere,
- * like "Clear all", show up.
- */
 export default function SearchInput({
   label,
   placeholder,
@@ -34,8 +29,7 @@ export default function SearchInput({
 
   useEffect(() => () => window.clearTimeout(pendingUpdate.current), [])
 
-  // Applies the draft right away on blur, so a "Clear all" click that
-  // follows is not overridden by a delayed update.
+  // Blur fires before the click that moved focus, such as "Clear all".
   const applyNow = (text = draft) => {
     window.clearTimeout(pendingUpdate.current)
     if (text !== undefined) {

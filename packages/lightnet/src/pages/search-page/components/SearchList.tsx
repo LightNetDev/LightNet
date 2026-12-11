@@ -24,7 +24,6 @@ interface Props {
   languages: Record<string, TranslatedLanguage>
   mediaTypes: Record<string, MediaType>
   showLanguage: boolean
-  /** With no results, the search and filters are the likely cause, so they can be cleared here. */
   hasQuery: boolean
   onClearAll: () => void
 }
@@ -114,11 +113,6 @@ export default function SearchList({
   )
 }
 
-/**
- * Distance from the top of the document to the list. Content above the list
- * (filter panel, chips) can change height without re-rendering the list, so
- * re-measure whenever the page resizes.
- */
 function useListOffset(listRef: RefObject<HTMLElement | null>) {
   const [offset, setOffset] = useState(0)
   useLayoutEffect(() => {

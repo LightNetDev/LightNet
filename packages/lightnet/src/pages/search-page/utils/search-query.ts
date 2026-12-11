@@ -10,7 +10,6 @@ export type SearchQuery = {
   type?: string
 }
 
-// URL search parameter names
 export const SEARCH = "search"
 export const LANGUAGE = "language"
 export const TYPE = "type"
@@ -28,11 +27,6 @@ export function readSearchQuery(): SearchQuery {
   )
 }
 
-/**
- * Keeps the query in the url, so it can be shared and survives a reload.
- * Replaces the history entry, so the back button leaves the search page
- * instead of stepping through every change.
- */
 export function writeSearchQuery(query: SearchQuery) {
   const url = new URL(window.location.href)
   for (const param of PARAMS) {

@@ -18,9 +18,7 @@ export interface FilterField {
   id: Filter
   label: string
   allLabel: string
-  /** All options of the filter, alphabetically. */
   options: FilterOption[]
-  /** The options that match the text search and the other filters. */
   availableOptions: FilterOption[]
   value: string | undefined
 }
@@ -34,17 +32,12 @@ const FILTERS = [
 const values = (item: FilterItem, filter: Filter) =>
   filter === "category" ? (item.categories ?? []) : [item[filter]]
 
-/**
- * Limit the options of a filter to values matching the other filters.
- * The filter's own selection is ignored, so users can still switch it.
- */
 export function availableFilterOptions(
   options: FilterOption[],
   items: FilterItem[] | undefined,
   query: SearchQuery,
   filter: Filter,
 ): FilterOption[] {
-  // Keep the original options while loading, or if the index could not load.
   if (!items) {
     return options
   }
@@ -56,15 +49,9 @@ export function availableFilterOptions(
     }
   }
 
-  // Keep the current selection, even when incompatible, so it can be cleared.
   return options.filter(({ id }) => available.has(id) || id === query[filter])
 }
 
-/**
- * The filters to show, in display order. Only filters with options
- * in `options` are shown. `searchMatches` are the items matching the
- * text search, so options that would lead to no results are left out.
- */
 export function useFilters(
   searchMatches: SearchItem[] | undefined,
   { language, type, category }: SearchQuery,

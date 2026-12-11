@@ -7,10 +7,6 @@ const SEARCH_API_PATH = "/api/internal/search.json"
 // Cached per page load (until it fails), so remounting the island does not fetch the index again.
 let request: Promise<SearchItem[]> | undefined
 
-/**
- * Load the search index. `items` stays undefined while
- * loading or when the index could not be loaded.
- */
 export function useSearchItems() {
   const [items, setItems] = useState<SearchItem[]>()
   const [isLoading, setIsLoading] = useState(true)

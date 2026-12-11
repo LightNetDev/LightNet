@@ -7,15 +7,8 @@ import {
   writeSearchQuery,
 } from "../utils/search-query"
 
-/**
- * The search query, kept in sync with the url.
- * `initialLanguage` only applies while the url has no language,
- * so it never overrides a user's choice, not even "All languages".
- */
 export function useSearchQuery(initialLanguage?: string) {
   const [query, setQuery] = useState<SearchQuery>({ language: initialLanguage })
-  // The server cannot see the url, so it is read after hydration. Writing
-  // waits for it, so the server's query does not replace the url's.
   const [hasReadUrl, setHasReadUrl] = useState(false)
 
   useEffect(() => {

@@ -3,8 +3,6 @@ import type { FilterField } from "../hooks/use-filters"
 import RadioList from "./RadioList"
 import Select from "./Select"
 
-// Filters with up to this many options show them as a list, longer ones use a select.
-// Decided on all options, not the available ones, so a filter never switches control.
 const MAX_LIST_OPTIONS = 20
 
 interface Props {

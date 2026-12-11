@@ -7,8 +7,15 @@
 - Keep UI simple and clean; take visual cues from Airbnb (spacious, calm, neutral).
 - Layouts must work in both LTR and RTL (use logical properties and avoid left/right-only rules).
 - Only use web platform features classified as Baseline Widely available.
-- Prefer self-documenting code. Comments should explain intent and non-obvious decisions rather than restating the implementation.
 - Add a changeset (`pnpm changeset`) for changes to published packages.
+
+## Comments
+
+- Make code explain itself through names, types, and structure. When code needs a comment to be understood, change the code: name the magic value, extract the function, share the duplicated constant, fix the type.
+- Write JSDoc for the public API Site Administrators use: modules under `exports/`, the integration config schemas, and the content schemas. Describe the contract: meaning, default, constraints.
+- In `packages/cli`, JSDoc holds the types of the `@ts-check` JavaScript; keep it.
+- Elsewhere, comment only an outside fact: behaviour of a browser, service, or library that the code cannot show, ideally with a link. Keep it to one or two lines.
+- Put the reasoning behind design decisions in the PR description.
 
 ## Localization workflow
 
