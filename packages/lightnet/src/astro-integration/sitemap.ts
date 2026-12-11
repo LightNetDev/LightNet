@@ -1,7 +1,20 @@
+/// <reference path="./sitemap-hooks.d.ts" />
 import astroSitemap from "@astrojs/sitemap"
 import type { AstroConfig, AstroIntegration } from "astro"
 
 import type { ExtendedLightnetConfig } from "./config"
+
+const collectExcludedRoutes = ({ integrations }: AstroConfig) => {
+  const excludedRoutes = new Set<string>()
+  for (const { hooks } of integrations) {
+    hooks["lightnet:sitemap:setup"]?.({
+      excludeRoute: (pattern) => excludedRoutes.add(trimSlashes(pattern)),
+    })
+  }
+  return excludedRoutes
+}
+
+const trimSlashes = (pattern: string) => pattern.replace(/^\/+|\/+$/g, "")
 
 export const sitemap = (
   lightnetConfig: ExtendedLightnetConfig,
@@ -19,19 +32,16 @@ export const sitemap = (
 
   const isTranslatedDetailsPage =
     createTranslatedDetailsPageMatcher(lightnetConfig)
-  let adminRoutePatterns: RegExp[] = []
+  let excludedRoutePatterns: RegExp[] = []
 
   return [
     {
       name: "lightnet/sitemap-exclusions",
       hooks: {
         "astro:routes:resolved": ({ routes }) => {
-          // Astro resolves the package entrypoint to its source file, including
-          // workspace paths when the admin package is linked locally.
-          adminRoutePatterns = routes
-            .filter(({ entrypoint }) =>
-              /(?:^|\/)sveltia-admin\/src\/Admin\.astro$/.test(entrypoint),
-            )
+          const excludedRoutes = collectExcludedRoutes(astroConfig)
+          excludedRoutePatterns = routes
+            .filter(({ pattern }) => excludedRoutes.has(trimSlashes(pattern)))
             .map(({ patternRegex }) => patternRegex)
         },
       },
@@ -41,7 +51,7 @@ export const sitemap = (
         const { pathname } = new URL(page)
         return (
           !isTranslatedDetailsPage(pathname) &&
-          !adminRoutePatterns.some((pattern) => pattern.test(pathname))
+          !excludedRoutePatterns.some((pattern) => pattern.test(pathname))
         )
       },
       i18n: {
