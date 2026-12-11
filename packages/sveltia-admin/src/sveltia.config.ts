@@ -1,3 +1,4 @@
+import { authBasePath } from "@lightnet/sveltia-github-auth/base-path.ts"
 import type { Backend, CmsConfig } from "@sveltia/cms"
 import { site } from "astro:config/server"
 import adminConfig from "virtual:lightnet/sveltiaAdminConfig"
@@ -105,12 +106,8 @@ function getBackend(): Backend {
   return { ...commonConfig, ...backend }
 }
 
-/**
- * Sites that run `@lightnet/sveltia-github-auth` in their own Worker serve the
- * authentication routes under `/_auth` at the root of the site's origin.
- */
 function getDefaultAuthBaseUrl() {
-  return site ? `${new URL(site).origin}/_auth` : undefined
+  return site ? `${new URL(site).origin}${authBasePath}` : undefined
 }
 
 // Sveltia CMS keys IndexedDB by `repo` and expects the `<org>/<repo>` format.

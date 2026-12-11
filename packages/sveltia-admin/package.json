@@ -39,6 +39,7 @@
     "lightnet": "^4.14.1"
   },
   "dependencies": {
+    "@lightnet/sveltia-github-auth": "workspace:^",
     "@sveltia/cms": "^5.7.0"
   },
   "devDependencies": {
