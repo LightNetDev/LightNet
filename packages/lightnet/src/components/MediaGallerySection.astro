@@ -5,6 +5,13 @@ import { Image } from "astro:assets"
 import { getTranslatedMediaTypes } from "../content/get-media-types"
 import { detailsPagePath } from "../utils/paths"
 import CarouselSection from "./CarouselSection.astro"
+import {
+  carouselColumns,
+  columnsClass,
+  columnsStyle,
+  gridColumns,
+  imageSizes,
+} from "./columns"
 import CoverImageDecorator from "./CoverImageDecorator"
 import Icon from "./Icon"
 import Section, { type Props as SectionProps } from "./Section.astro"
@@ -64,42 +71,15 @@ const resolvedItemWidth =
       : "narrow"
     : itemWidth
 
-const imageSizes = {
-  narrow:
-    // 2 columns
-    "(max-width: 640px) calc(calc(100vw - 3rem ) / 2), " +
-    // 3 columns
-    "(max-width: 768px) calc(calc(100vw - 4rem ) / 3), " +
-    // 4 columns
-    "(max-width: 1024px) calc(calc(100vw - 10rem ) / 4), " +
-    // 5 columns
-    "(max-width: 1280px) calc(calc(100vw - 12rem ) / 5), " +
-    // 5 columns - full size
-    "217px",
-  wide:
-    // 1 column
-    "(max-width: 640px) calc(calc(100vw - 2rem ) / 1), " +
-    // 2 columns
-    "(max-width: 768px) calc(calc(100vw - 3rem ) / 2), " +
-    // 3 columns
-    "(max-width: 1024px) calc(calc(100vw - 8rem ) / 3), " +
-    // 4 columns
-    "(max-width: 1280px) calc(calc(100vw - 10rem ) / 4), " +
-    // 5 columns - full size
-    "280px",
-} as const
-
-const gridLayouts = {
-  narrow: "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5",
-  wide: "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4",
-} as const
+const sizes = imageSizes(gridColumns[resolvedItemWidth])
 ---
 
 {layout === "grid" && (
   <Section {...sectionProps}>
     <ol
-      class="grid items-end justify-between gap-4 md:gap-8"
-      class:list={gridLayouts[resolvedItemWidth]}
+      class="grid grid-cols-[repeat(var(--columns),minmax(0,1fr))] items-end justify-between"
+      class:list={columnsClass}
+      style={columnsStyle(gridColumns[resolvedItemWidth])}
     >
       {items.map((item) => {
         const coverImageStyle = types[item.data.type.id].coverImageStyle
@@ -119,7 +99,7 @@ const gridLayouts = {
                   src={item.data.image}
                   alt=""
                   widths={[128, 256, 512, 768]}
-                  sizes={imageSizes[resolvedItemWidth]}
+                  sizes={sizes}
                 />
               </CoverImageDecorator>
 
@@ -138,14 +118,14 @@ const gridLayouts = {
   </Section>
 )}
 {layout === "carousel" && (
-  <CarouselSection {...sectionProps}>
+  <CarouselSection
+    {...sectionProps}
+    columns={carouselColumns[resolvedItemWidth]}
+  >
     {items.map((item) => {
       const coverImageStyle = types[item.data.type.id].coverImageStyle
       return (
-        <li
-          class={`carousel-item--${resolvedItemWidth} h-full`}
-          aria-roledescription="slide"
-        >
+        <li class="h-full" aria-roledescription="slide">
           <a
             href={detailsPagePath(currentLocale, item)}
             class="group flex h-full flex-col justify-end gap-3"
@@ -159,7 +139,7 @@ const gridLayouts = {
                 src={item.data.image}
                 alt=""
                 widths={[128, 256, 512, 768]}
-                sizes={imageSizes[resolvedItemWidth]}
+                sizes={sizes}
               />
             </CoverImageDecorator>
 
