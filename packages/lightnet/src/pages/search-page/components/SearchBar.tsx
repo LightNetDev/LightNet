@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react"
 
 import { useI18n } from "../../../i18n/react/use-i18n"
 import type { FilterField } from "../hooks/use-filters"
-import { SEARCH, type SearchQueryParam } from "../utils/search-query"
+import { CLEARED, SEARCH, type SearchQueryParam } from "../utils/search-query"
 import FilterControl from "./FilterControl"
 import SearchInput from "./SearchInput"
 
@@ -111,7 +111,7 @@ export default function SearchBar({
               <li key={id}>
                 <button
                   type="button"
-                  onClick={() => onQueryChange(id, "")}
+                  onClick={() => onQueryChange(id, CLEARED)}
                   aria-pressed="true"
                   aria-label={`${label}: ${valueText}`}
                   className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500"
