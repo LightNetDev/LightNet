@@ -48,6 +48,7 @@ export default function SearchBar({
           placeholder={t("ln.search.placeholder")}
           value={search}
           onChange={(value) => onQueryChange(SEARCH, value)}
+          placement="search-bar"
           className="grow"
         />
         {hasFilters && (
@@ -77,6 +78,7 @@ export default function SearchBar({
                   key={filter.id}
                   filter={filter}
                   onChange={(value) => onQueryChange(filter.id, value)}
+                  placement="panel"
                 />
               ))}
             </div>

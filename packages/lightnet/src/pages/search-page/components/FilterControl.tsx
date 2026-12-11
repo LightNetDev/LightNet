@@ -9,14 +9,13 @@ const MAX_LIST_OPTIONS = 20
 interface Props {
   filter: FilterField
   onChange: (value: string) => void
-  /** Compact controls sit in the sidebar, see `SearchInput`. */
-  compact?: boolean
+  placement: "sidebar" | "panel"
 }
 
 export default function FilterControl({
   filter: { label, allLabel, options, availableOptions, value = CLEARED },
   onChange,
-  compact = false,
+  placement,
 }: Props) {
   const { t } = useI18n()
   const allOption = { id: CLEARED, labelText: allLabel }
@@ -33,7 +32,7 @@ export default function FilterControl({
       }
       showAllLabel={`${t("ln.show-all")} (${options.length})`}
       showLessLabel={t("ln.show-less")}
-      compact={compact}
+      placement={placement}
     />
   ) : (
     <Select
@@ -41,7 +40,7 @@ export default function FilterControl({
       value={value}
       onChange={onChange}
       options={[allOption, ...availableOptions]}
-      compact={compact}
+      placement={placement}
     />
   )
 }
