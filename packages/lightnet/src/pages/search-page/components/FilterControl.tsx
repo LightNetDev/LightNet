@@ -1,5 +1,6 @@
 import { useI18n } from "../../../i18n/react/use-i18n"
 import type { FilterField } from "../hooks/use-filters"
+import { CLEARED } from "../utils/search-query"
 import RadioList from "./RadioList"
 import Select from "./Select"
 
@@ -12,12 +13,12 @@ interface Props {
 }
 
 export default function FilterControl({
-  filter: { label, allLabel, options, availableOptions, value = "" },
+  filter: { label, allLabel, options, availableOptions, value = CLEARED },
   onChange,
   placement,
 }: Props) {
   const { t } = useI18n()
-  const allOption = { id: "", labelText: allLabel }
+  const allOption = { id: CLEARED, labelText: allLabel }
 
   return options.length <= MAX_LIST_OPTIONS ? (
     <RadioList
@@ -26,7 +27,9 @@ export default function FilterControl({
       onChange={onChange}
       allOption={allOption}
       options={options}
-      availableIds={new Set(["", ...availableOptions.map(({ id }) => id)])}
+      availableIds={
+        new Set([allOption.id, ...availableOptions.map(({ id }) => id)])
+      }
       showAllLabel={`${t("ln.show-all")} (${options.length})`}
       showLessLabel={t("ln.show-less")}
       placement={placement}

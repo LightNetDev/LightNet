@@ -1,14 +1,11 @@
-/**
- * An empty string means the user cleared the value, undefined that it was
- * never set. E.g. a default language filter must not override the user's
- * choice of "All languages".
- */
 export type SearchQuery = {
   search?: string
   category?: string
   language?: string
   type?: string
 }
+
+export const CLEARED = ""
 
 export const SEARCH = "search"
 export const LANGUAGE = "language"

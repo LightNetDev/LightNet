@@ -61,7 +61,7 @@ export default function RadioList({
       </legend>
       {[allOption, ...visible].map(({ id, labelText }) => {
         const disabled = id !== value && !availableIds.has(id)
-        const isSetFilter = id !== "" && id === value
+        const isSetFilter = id !== allOption.id && id === value
         return (
           <label
             key={id}
