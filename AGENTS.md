@@ -29,5 +29,4 @@
 - Always run `pnpm fmt` for every task that changes code or styles.
 - Always run `pnpm typecheck` for every task that changes code or types.
 - Always run unit tests with `pnpm test`.
-- After changes that add comments, run the `comment-review` skill. Do the refactors it lists that fall within the task; report the rest.
 - Run end-to-end tests (`pnpm e2e`, `pnpm e2e:admin`) only when the user asks.
