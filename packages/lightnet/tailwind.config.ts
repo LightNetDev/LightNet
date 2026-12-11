@@ -22,6 +22,12 @@ export function lightnetStyles({
         colors: {
           primary,
         },
+        spacing: {
+          header: "var(--ln-header-height)",
+        },
+        scrollMargin: {
+          header: "calc(var(--ln-header-height) + 1rem)",
+        },
         backgroundImage: {
           "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         },
