@@ -34,15 +34,19 @@ try {
 <style>
   .details-hero {
     margin-block-start: calc(-1 * var(--ln-header-height));
-    padding-block: calc(2.5rem + var(--ln-header-height)) 3rem;
+    padding-block: calc(3rem + var(--ln-header-height)) 2.5rem;
     background:
       linear-gradient(to bottom, transparent 40%, #f9fafb),
       linear-gradient(var(--hero-direction), var(--cover-tint), #f9fafb 85%);
   }
 
+  .details-hero + :global(*) {
+    margin-block-start: 0;
+  }
+
   @media (min-width: 640px) {
     .details-hero {
-      padding-block: calc(4rem + var(--ln-header-height)) 4rem;
+      padding-block: calc(5rem + var(--ln-header-height)) 4rem;
     }
   }
 </style>
