@@ -1,5 +1,13 @@
 # lightnet
 
+## 4.14.3
+
+### Patch Changes
+
+- [#538](https://github.com/LightNetDev/LightNet/pull/538) [`3ba7d60`](https://github.com/LightNetDev/LightNet/commit/3ba7d60462f9ff8b12cae0ec32292db0e03badfd) - Give media more space below the header and bring the following section closer on details pages.
+
+- [#536](https://github.com/LightNetDev/LightNet/pull/536) [`1e73666`](https://github.com/LightNetDev/LightNet/commit/1e73666406fe2c0a5e5ca475cf9519d33b042c77) - Reduce header transparency so images are less visible behind the navigation while scrolling.
+
 ## 4.14.2
 
 ### Patch Changes
