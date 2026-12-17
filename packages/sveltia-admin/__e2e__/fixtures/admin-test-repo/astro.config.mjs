@@ -5,7 +5,6 @@ import lightnet from "lightnet"
 
 import languages from "./languages.json"
 
-// https://astro.build/config
 export default defineConfig({
   site: "https://admin-test-repo.example",
   integrations: [

@@ -9,8 +9,13 @@ ln.type: Tipo
 ln.previous: Anterior
 ln.next: Seguinte
 ln.external-link: Ligação externa
+ln.show-all: Mostrar todos
+ln.show-less: Mostrar menos
 ln.search.title: Pesquisa
 ln.search.placeholder: Pesquisar conteúdos
+ln.search.results: Resultados
+ln.search.filters: Filtros
+ln.search.clear-filters: Limpar todos
 ln.search.all-languages: Todos os idiomas
 ln.search.all-types: Todos os tipos
 ln.search.all-categories: Todas as categorias

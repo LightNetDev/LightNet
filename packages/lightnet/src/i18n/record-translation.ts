@@ -1,5 +1,5 @@
 import { createWriteStream } from "node:fs"
-import { mkdir, unlink, writeFile } from "node:fs/promises"
+import { mkdir, rm, writeFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import process from "node:process"
 
@@ -53,11 +53,7 @@ const createTranslationStore = async () => {
   const translationStorePath = resolve(lightnetCachePath, "translations.jsonl")
 
   await mkdir(lightnetCachePath, { recursive: true })
-  try {
-    await unlink(translationStorePath)
-  } catch {
-    // catch error if file has not been existing
-  }
+  await rm(translationStorePath, { force: true })
 
   const store = createWriteStream(translationStorePath, {
     flags: "a",
@@ -73,7 +69,6 @@ const createTranslationStore = async () => {
 
 export async function recordTranslation(translation: Translation) {
   if (!import.meta.env.PROD) {
-    // only record during build
     return
   }
 

@@ -57,7 +57,9 @@ test("Should navigate to search page from main menu", async ({
   await page.getByRole("navigation").getByText("Search").click()
 
   await expect(page).toHaveURL(ln.resolveURL("/en/media/"))
-  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible()
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Search" }),
+  ).toBeVisible()
 })
 
 test("Should switch languages", async ({ page, lightnet }) => {
@@ -121,9 +123,6 @@ test("Should verify DE Detail media page url and title", async ({
   const lesenLink = page.getByRole("link", { name: "Lesen" })
   await expect(lesenLink).toBeVisible()
   await expect(lesenLink).toBeEnabled()
-  // await lesenLink.click()
-  // await page.waitForLoadState("networkidle")
-  // await page.goBack()
 
   await expect(page.getByRole("button", { name: "Teilen" })).toBeVisible()
   await expect(page.getByText("Sprache", { exact: true })).toBeVisible()

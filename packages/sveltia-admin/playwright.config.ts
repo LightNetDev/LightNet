@@ -2,10 +2,13 @@ import { defineConfig, devices } from "@playwright/test"
 
 export default defineConfig({
   testDir: "./__e2e__",
+  globalSetup: "./__e2e__/global.setup.ts",
   globalTeardown: "./__e2e__/global.teardown.ts",
+  fullyParallel: true,
+  // `undefined` keeps Playwright's default of half the cores.
+  workers: process.env.CI ? "100%" : undefined,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: 1,
   reporter: "html",
   use: {
     trace: "on-first-retry",

@@ -21,11 +21,10 @@ type MediaItem = {
 }
 
 interface Props {
+  /** Undefined entries are skipped, so `getEntry` results can be passed directly. */
   items: (MediaItem | undefined)[]
 }
 
-// We allow users to pass undefined values because
-// this is in the return type of getEntry
 const items = Astro.props.items.filter((item) => !!item)
 
 const { direction, currentLocale, tContentField } = Astro.locals.i18n

@@ -84,4 +84,17 @@ describe("standalone admin routes", () => {
       ])
     },
   )
+
+  test("excludes the admin page from the LightNet sitemap", async () => {
+    const { hooks } = lightnetSveltiaAdmin({ path: "/tools/content/" })
+    const configure = hooks["astro:config:setup"]!
+    await configure({
+      command: "build",
+      injectRoute: vi.fn(),
+      updateConfig: vi.fn(),
+    } as unknown as Parameters<typeof configure>[0])
+    const excludeRoute = vi.fn()
+    hooks["lightnet:sitemap:setup"]!({ excludeRoute })
+    expect(excludeRoute.mock.calls).toEqual([["tools/content"]])
+  })
 })

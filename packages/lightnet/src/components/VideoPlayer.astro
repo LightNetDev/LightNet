@@ -5,6 +5,7 @@ import { Image } from "astro:assets"
 import ExternalLinkIcon from "lucide-react/icons/external-link"
 
 import { getLinkAttributes } from "../utils/link-attributes"
+import { parseVideoUrl } from "../utils/parse-video-url"
 
 interface Props {
   /**
@@ -23,7 +24,7 @@ interface Props {
 
 const { url, title, image: imageMetadata } = Astro.props
 
-const { host, id, image, href } = await parseUrl(url, imageMetadata)
+const { host, src, image, href } = await parseUrl(url, imageMetadata)
 const { t } = Astro.locals.i18n
 
 async function parseUrl(
@@ -31,7 +32,7 @@ async function parseUrl(
   imageMetadata?: ImageMetadata,
 ): Promise<{
   host: "youtube" | "vimeo" | "mp4" | "external"
-  id: string | null
+  src?: string
   image?: string
   href?: string
 }> {
@@ -48,44 +49,21 @@ async function parseUrl(
   } catch {
     return {
       host: "external",
-      id: null,
       href: urlToParse,
       image: await resolvedImage(),
     }
   }
-  // https://www.youtube.com/embed/ABC123abc
-  // https://www.youtube.com/watch?v=ABC123abc
-  if (url.hostname === "www.youtube.com") {
-    if (url.pathname.startsWith("/embed/")) {
-      return { host: "youtube", id: url.pathname.slice(7) }
-    }
-    return { host: "youtube", id: url.searchParams.get("v") }
-  }
-  // https://youtu.be/ABC123abc
-  if (url.hostname === "youtu.be") {
-    return { host: "youtube", id: url.pathname.slice(1) }
-  }
-  // https://www.youtube-nocookie.com/embed/ABC123abc
-  if (url.hostname === "www.youtube-nocookie.com") {
-    return { host: "youtube", id: url.pathname.slice(7) }
-  }
-  // https://vimeo.com/12345678
-  if (url.hostname === "vimeo.com") {
-    return { host: "vimeo", id: url.pathname.slice(1) }
-  }
-  // https://player.vimeo.com/video/12345678
-  if (url.hostname === "player.vimeo.com") {
-    return { host: "vimeo", id: url.pathname.slice(7) }
+  const video = parseVideoUrl(url)
+  if (video) {
+    return { host: video.provider, src: video.embedUrl }
   }
 
-  // https://domain.com/video.mp4
   if (url.pathname.endsWith(".mp4")) {
     const image = await resolvedImage()
-    return { host: "mp4", id: urlToParse, image }
+    return { host: "mp4", src: urlToParse, image }
   }
   return {
     host: "external",
-    id: null,
     href: urlToParse,
     image: await resolvedImage(),
   }
@@ -96,7 +74,7 @@ async function parseUrl(
   {host === "youtube" ? (
     <iframe
       class="h-full w-full"
-      src={`https://www.youtube-nocookie.com/embed/${id}`}
+      src={src}
       title={title}
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       referrerpolicy="strict-origin-when-cross-origin"
@@ -106,13 +84,13 @@ async function parseUrl(
     <iframe
       class="h-full w-full"
       title={title}
-      src={`https://player.vimeo.com/video/${id}`}
+      src={src}
       allow="autoplay; fullscreen; picture-in-picture"
       allowfullscreen
     ></iframe>
   ) : host === "mp4" ? (
     <video class="h-full w-full" controls preload="auto" poster={image}>
-      <source src={id} type="video/mp4" />
+      <source src={src} type="video/mp4" />
     </video>
   ) : (
     <a

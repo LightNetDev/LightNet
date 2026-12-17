@@ -5,6 +5,13 @@ import { Image } from "astro:assets"
 import { getUsedCategories } from "../content/get-categories"
 import { searchPagePath } from "../utils/paths"
 import CarouselSection from "./CarouselSection.astro"
+import {
+  carouselColumns,
+  columnsClass,
+  columnsStyle,
+  gridColumns,
+  imageSizes,
+} from "./columns"
 import Section, { type Props as SectionProps } from "./Section.astro"
 
 type Props = Omit<SectionProps, "maxWidth"> & {
@@ -31,7 +38,11 @@ function getImage({ image, id }: Category) {
 
 {!!categories.length && layout === "grid" && (
   <Section {...props} title={resolvedTitle}>
-    <ol class="grid grid-cols-2 items-end justify-between gap-4 sm:grid-cols-3 md:grid-cols-4 md:gap-8 lg:grid-cols-5">
+    <ol
+      class="grid grid-cols-[repeat(var(--columns),minmax(0,1fr))] items-end justify-between"
+      class:list={columnsClass}
+      style={columnsStyle(gridColumns.narrow)}
+    >
       {categories.map((category) => (
         <li class="h-full">
           <a
@@ -50,13 +61,7 @@ function getImage({ image, id }: Category) {
                   src={getImage(category)}
                   alt=""
                   widths={[128, 256, 388, 512, 768]}
-                  sizes={
-                    "(max-width: 640px) calc(calc(100vw - 3rem ) / 2), " +
-                    "(max-width: 768px) calc(calc(100vw - 4rem ) / 3), " +
-                    "(max-width: 1024px) calc(calc(100vw - 10rem ) / 4), " +
-                    "(max-width: 1280px) calc(calc(100vw - 12rem ) / 5), " +
-                    "217px"
-                  }
+                  sizes={imageSizes(gridColumns.narrow)}
                 />
               )}
 
@@ -80,19 +85,16 @@ function getImage({ image, id }: Category) {
   </Section>
 )}
 {!!categories.length && layout === "carousel" && (
-  <CarouselSection {...props} title={resolvedTitle}>
+  <CarouselSection
+    {...props}
+    title={resolvedTitle}
+    columns={carouselColumns.narrow}
+  >
     {categories.map((category) => (
-      <li
-        class="carousel-item--narrow"
-        aria-roledescription="slide"
-        class:list={[
-          /** Category cards without images should take the full height of other cards */
-          category.image ? "h-full" : "self-stretch",
-        ]}
-      >
+      <li class="self-stretch" aria-roledescription="slide">
         <a
           href={searchPagePath(currentLocale, { category: category.id })}
-          class="group flex h-full flex-col gap-3"
+          class="group flex h-full flex-col justify-end gap-3"
         >
           <div
             class="relative overflow-hidden rounded-2xl shadow-sm outline-2 outline-gray-400 transition-all duration-75 ease-in-out sm:group-hover:outline"
@@ -106,13 +108,7 @@ function getImage({ image, id }: Category) {
                 src={getImage(category)}
                 alt=""
                 widths={[128, 256, 388, 512, 768]}
-                sizes={
-                  "(max-width: 640px) calc(calc(100vw - 3rem ) / 2.3), " +
-                  "(max-width: 768px) calc(calc(100vw - 5rem ) / 3), " +
-                  "(max-width: 1024px) calc(calc(100vw - 10rem ) / 4), " +
-                  "(max-width: 1280px) calc(calc(100vw - 12rem ) / 5), " +
-                  "217px"
-                }
+                sizes={imageSizes(carouselColumns.narrow)}
               />
             )}
             <div

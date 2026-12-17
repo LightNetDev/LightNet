@@ -1,0 +1,16 @@
+---
+import { SEARCH_INDEX_PATH } from "../../../pages/search-page/api/search-response"
+---
+
+<script is:inline define:vars={{ href: SEARCH_INDEX_PATH }}>
+  addEventListener("load", () => {
+    if (document.querySelector(`link[rel="preload"][href="${href}"]`)) {
+      return
+    }
+    const link = document.createElement("link")
+    link.rel = "prefetch"
+    link.href = href
+    link.crossOrigin = "anonymous"
+    document.head.append(link)
+  })
+</script>

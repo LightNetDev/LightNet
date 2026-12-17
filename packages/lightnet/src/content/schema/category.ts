@@ -4,22 +4,18 @@ import type { SchemaContext } from "astro:content"
 import { translationMapSchema } from "../../i18n/translation-map-schema"
 import { imageSchema } from "../astro-image"
 
-/**
- * Category Schema
- */
 export const categorySchema = z.object({
   /**
-   * Name of the category.
-   *
    * Label translated for the default locale. Other configured site locales are optional.
    */
   label: translationMapSchema,
 
-  /* Relative path to the thumbnail image of this category.
+  /**
+   * Relative path to the thumbnail image of this category.
    *
    * The image is expected to be inside the `images` folder next to category definition json.
    * It can have one of these file types: png, jpg, tiff, webp, gif, svg, avif.
-   * We suggest to give it a size of at least 1000px for it's longer side.
+   * We suggest to give it a size of at least 1000px for its longer side.
    *
    * @example "./images/devotionals.jpg"
    */

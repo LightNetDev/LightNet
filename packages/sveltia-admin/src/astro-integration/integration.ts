@@ -11,6 +11,8 @@ import { verifySchema } from "./verify-schema"
 export default function lightnetSveltiaAdmin(
   config: SveltiaAdminConfig = {},
 ): AstroIntegration {
+  let adminPath: string | undefined
+
   return {
     name: "@lightnet/sveltia-admin",
     hooks: {
@@ -29,8 +31,7 @@ export default function lightnetSveltiaAdmin(
           "Fix these errors on the sveltiaAdmin configuration inside astro.config.mjs:",
         )
 
-        // During development, serve plain HTML to prevent Vite reloads from
-        // interrupting CMS saves. In production, use the Astro page to bundle assets.
+        // Vite reloads interrupt Sveltia CMS saves during development.
         // See: https://sveltiacms.app/en/docs/workflows/local#troubleshooting
         if (command === "dev") {
           injectRoute({
@@ -52,6 +53,8 @@ export default function lightnetSveltiaAdmin(
           prerender: true,
         })
 
+        adminPath = preparedConfig.path
+
         updateConfig({
           vite: {
             plugins: [vitePluginSveltiaAdminConfig(preparedConfig)],
@@ -60,6 +63,11 @@ export default function lightnetSveltiaAdmin(
       },
       "astro:server:start": ({ address }) => {
         process.env.LIGHTNET_DEV_SITE_URL = `http://localhost:${address.port}`
+      },
+      "lightnet:sitemap:setup": ({ excludeRoute }) => {
+        if (adminPath) {
+          excludeRoute(adminPath)
+        }
       },
     },
   }
@@ -76,7 +84,9 @@ function vitePluginSveltiaAdminConfig(
     enforce: "pre",
     resolveId(id): string | undefined {
       const module = VIRTUAL_MODULES.find((m) => m === id)
-      if (module) return `\0${module}`
+      if (module) {
+        return `\0${module}`
+      }
     },
     load(id): string | undefined {
       const module = VIRTUAL_MODULES.find((m) => id === `\0${m}`)

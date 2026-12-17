@@ -9,6 +9,7 @@ import { resolveLanguage } from "../i18n/resolve-language"
 import Footer from "./components/footer/Footer.astro"
 import Header from "./components/header/Header.astro"
 import Favicon from "./components/meta/Favicon.astro"
+import PrefetchSearchIndex from "./components/meta/PrefetchSearchIndex.astro"
 import SearchEngineMetadata from "./components/meta/SearchEngineMetadata.astro"
 import ViewTransition from "./components/meta/ViewTransition.astro"
 
@@ -30,26 +31,19 @@ export interface Props {
    */
   locale?: string
   /**
-   * Disables the `should-track` attribute on the root `html` element for
-   * pages that should be excluded from analytics tracking.
-   *
-   * The `should-track`` attribute does not enable tracking on its own; it is intended to be picked up by
-   * analytics providers that choose to respect it. e.g. @lightnet/plausible-analytics
+   * Omits the `data-ln-should-track` attribute from the root `html` element to
+   * exclude the page from analytics. The attribute does not enable tracking itself;
+   * analytics providers such as `@lightnet/plausible-analytics` may respect it.
    */
   disableShouldTrack?: boolean
   /**
-   * Disallow search indexing for this page from search tools like google.
-   * This tells them to not index content on this page.
-   *
-   * There is also a global setting to disable search indexing for all pages.
-   * The page specific setting will take precedence.
-   *
-   * default: false
+   * Asks search engines not to index this page.
+   * Defaults to the global `disallowSearchIndexing` setting and overrides it.
    */
   disallowSearchIndexing?: boolean
   /**
    * Absolute URL of the preferred version of this page, used in the
-   * `<link rel="canonical">` tag to help search engines consolidate duplicate URLs.
+   * `<link rel="canonical">` tag.
    *
    * Defaults to the current pathname with a trailing slash, resolved against
    * Astro's `site` URL, without query parameters or a fragment.
@@ -87,7 +81,7 @@ const { direction } = resolveLanguage(currentLocale)
     <title>{title ? `${title} | ${configTitle}` : configTitle}</title>
     {description && <meta name="description" content={description} />}
     {config.manifest && <link rel="manifest" href={config.manifest} />}
-    <link rel="prefetch" href="/api/internal/search.json" />
+    <PrefetchSearchIndex />
     <Favicon />
     <ViewTransition />
     <SearchEngineMetadata
@@ -101,7 +95,7 @@ const { direction } = resolveLanguage(currentLocale)
   </head>
   <body class="flex min-h-screen flex-col overflow-y-scroll bg-gray-50 text-gray-900">
     <Header />
-    <main class={`grow pb-8 pt-14 sm:py-20 ${mainClass ?? ""}`}>
+    <main class={`grow pt-header pb-8 sm:pb-20 ${mainClass ?? ""}`}>
       <slot />
     </main>
     {CustomFooter ? <CustomFooter /> : <Footer />}

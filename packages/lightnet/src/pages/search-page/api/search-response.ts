@@ -1,3 +1,5 @@
+export const SEARCH_INDEX_PATH = "/api/internal/search.json"
+
 export type SearchItem = {
   title: string
   id: string

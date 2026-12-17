@@ -2,7 +2,7 @@
 import { getMediaItem } from "../../../../content/get-media-items"
 import { resolveTranslatedLanguage } from "../../../../i18n/resolve-language"
 import { detailsPagePath } from "../../../../utils/paths"
-import { getTranslations } from "../../utils/get-translations"
+import { getCommonIdSiblings } from "../../utils/get-translations"
 import Label from "./Label.astro"
 
 interface Props {
@@ -12,33 +12,33 @@ interface Props {
 const item = await getMediaItem(Astro.props.mediaId)
 
 const { mediaId } = Astro.props
-const translations = await getTranslations(mediaId)
+const siblings = await getCommonIdSiblings(mediaId)
 
 const { t, tConfigField, currentLocale } = Astro.locals.i18n
 const currentLanguage = resolveTranslatedLanguage(
   item.data.language,
   tConfigField,
 )
-const translationLanguages = await Promise.all(
-  translations.map(async (translation) => ({
-    ...translation,
-    labelText: resolveTranslatedLanguage(translation.language, tConfigField)
+const siblingLanguages = await Promise.all(
+  siblings.map(async (sibling) => ({
+    ...sibling,
+    labelText: resolveTranslatedLanguage(sibling.language, tConfigField)
       .labelText,
   })),
 )
 ---
 
 <div>
-  <Label>{translations.length ? t("ln.languages") : t("ln.language")}</Label>
+  <Label>{siblings.length ? t("ln.languages") : t("ln.language")}</Label>
   <ul class="flex flex-wrap gap-2">
     <li class="py-1 pe-2 text-gray-800">{currentLanguage.labelText}</li>
-    {translationLanguages.map((translation) => (
+    {siblingLanguages.map((sibling) => (
       <li class="flex rounded-lg border border-gray-200 px-4 py-1 text-gray-600 hover:bg-gray-200">
         <a
-          href={detailsPagePath(currentLocale, translation)}
-          hreflang={translation.language}
+          href={detailsPagePath(currentLocale, sibling)}
+          hreflang={sibling.language}
         >
-          {translation.labelText}
+          {sibling.labelText}
         </a>
       </li>
     ))}

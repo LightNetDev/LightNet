@@ -1,5 +1,86 @@
 # lightnet
 
+## 4.14.3
+
+### Patch Changes
+
+- [#538](https://github.com/LightNetDev/LightNet/pull/538) [`3ba7d60`](https://github.com/LightNetDev/LightNet/commit/3ba7d60462f9ff8b12cae0ec32292db0e03badfd) - Give media more space below the header and bring the following section closer on details pages.
+
+- [#536](https://github.com/LightNetDev/LightNet/pull/536) [`1e73666`](https://github.com/LightNetDev/LightNet/commit/1e73666406fe2c0a5e5ca475cf9519d33b042c77) - Reduce header transparency so images are less visible behind the navigation while scrolling.
+
+## 4.14.2
+
+### Patch Changes
+
+- [#531](https://github.com/LightNetDev/LightNet/pull/531) [`ffc1923`](https://github.com/LightNetDev/LightNet/commit/ffc1923882f99570363a2a9256e657f34d78d5e8) - The experimental `CarouselSection` sets slide widths from a new `columns` prop instead of the `carousel-item--narrow` and `carousel-item--wide` classes.
+
+- [#518](https://github.com/LightNetDev/LightNet/pull/518) [`bb71490`](https://github.com/LightNetDev/LightNet/commit/bb71490dae0a832469159ab3c76c2f05e1c7f1e3) - Keep the search page clear of the fixed header using one shared header height.
+
+- [#530](https://github.com/LightNetDev/LightNet/pull/530) [`b60366a`](https://github.com/LightNetDev/LightNet/commit/b60366adc7887cbb93d49150f6437f3a6e83415f) - Keep the admin page out of the sitemap through a `lightnet:sitemap:setup` integration hook; update `lightnet` and `@lightnet/sveltia-admin` together.
+
+- [#525](https://github.com/LightNetDev/LightNet/pull/525) [`27a61a5`](https://github.com/LightNetDev/LightNet/commit/27a61a52e19120848503dfbc42ebc76ad7941fc5) - Improve video embeds on details pages:
+  
+  - Embed YouTube links without `www`, such as `https://youtube.com/watch?v=…`, instead of showing an external link.
+  - Play unlisted Vimeo videos: `player.vimeo.com/video/<id>?h=…` links keep their `h` parameter.
+  - Show the external link instead of an empty player for YouTube and Vimeo links without a video ID.
+
+## 4.14.1
+
+### Patch Changes
+
+- [#514](https://github.com/LightNetDev/LightNet/pull/514) [`99960f2`](https://github.com/LightNetDev/LightNet/commit/99960f27a87b5317e097ffa6dced004666719f36) - Update dependencies.
+
+## 4.14.0
+
+### Minor Changes
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Improve search filters:
+  
+  - Wide layouts show the search input and filters in a sidebar that stays in view while scrolling. Narrow layouts show them behind a "Filters" button.
+  - Filters only offer options that match the other filters and the search. Options that match nothing are disabled.
+  - Filters with up to 20 options list them directly, sorted alphabetically, instead of in a dropdown. Long lists show four options until "Show all" is selected.
+  - Active filters show as removable chips above the results. "Clear all" clears the search and all filters.
+  - A "Results" heading shows the number of results. On small screens, a "Results" button closes the filters and scrolls to the results.
+  - When nothing matches, a "Show all" button clears the search and filters.
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Add translation keys for the search page. LightNet translates them for all built-in languages. If your site translates other languages, add these keys and run `lightnet check-translations` to find missing ones:
+  
+  - `ln.search.filters`: "Filters"
+  - `ln.search.clear-filters`: "Clear all"
+  - `ln.search.results`: "Results"
+  - `ln.show-all`: "Show all"
+  - `ln.show-less`: "Show less"
+
+### Patch Changes
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Make search results easier to scan:
+  
+  - Result rows are more compact, especially on small screens, with larger video thumbnails.
+  - Titles stand out more than authors, and descriptions are easier to read.
+  - Rows show the language next to the authors, unless a language filter is set.
+  - Hovering a row outlines the cover, as in media galleries, and underlines the title.
+  - The search field is larger, with the search icon inside it.
+  - Long category labels are shortened instead of wrapping.
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Make the search page faster:
+  
+  - The search index loads together with the page scripts, and only once.
+  - Changing a filter no longer reruns the text search.
+  - Other pages prefetch the search index after they have loaded.
+
+- [#485](https://github.com/LightNetDev/LightNet/pull/485) [`9306d4b`](https://github.com/LightNetDev/LightNet/commit/9306d4ba0e846bb856204dd8a85d175a46679ec5) - Improve search text matching:
+  
+  - Every word must match, but words can match in different fields. For example, an author's name together with a word from the title finds the Media Item.
+  - Put words in quotation marks to search for a phrase, for example `"Gospel of John"`.
+
+## 4.13.0
+
+### Minor Changes
+
+- [#508](https://github.com/LightNetDev/LightNet/pull/508) [`e65d6f0`](https://github.com/LightNetDev/LightNet/commit/e65d6f01815312bd1800fc1dc622c3b63455c2fd) - Link translations of a media item for search engines. When search indexing is allowed, details pages add `hreflang` alternate links to all media items that share their `commonId`, and their JSON-LD lists the other translations as `workTranslation`. If media items with the same `commonId` share a language, the alternate links are skipped for that group.
+  
+  The sitemap now only lists the default locale version of details pages. The other locale versions point their canonical URL at it, so search engines no longer receive conflicting language alternates for details pages.
+
 ## 4.12.2
 
 ### Patch Changes

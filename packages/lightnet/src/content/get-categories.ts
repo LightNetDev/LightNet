@@ -33,32 +33,15 @@ const contentCategoryIds = lazy(async () => {
   )
 })
 
-/**
- * Get categories that are referenced from media items.
- * Adds the translated name of the category and sorts by this name.
- *
- * @param currentLocale current locale
- * @returns categories sorted by labelText
- */
 export async function getUsedCategories(
   currentLocale: string,
   tContentField: TranslateContentFieldFn,
 ) {
   const usedIds = await contentCategoryIds.get()
-  // we intentionally translate all categories because we want
-  // to record translations also for unreferenced categories
   const categories = await getCategories(currentLocale, tContentField)
   return categories.filter(({ id }) => usedIds.has(id))
 }
 
-/**
- * Get all categories. This includes categories that are not
- * referenced by any media item. If you only need categories that are referenced
- * by media items use `getUsedCategories`.
- *
- * @param currentLocale current locale
- * @returns categories sorted by labelText
- */
 export async function getCategories(
   currentLocale: string,
   tContentField: TranslateContentFieldFn,

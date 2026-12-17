@@ -4,17 +4,31 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import type { ImageMetadata } from "astro"
 import sharp from "sharp"
 
-// Bound the cache for long-running dev/SSR servers. Locales share the same tint.
+const MAX_CACHED_TINTS = 128
 const tints = new Map<string, Promise<string>>()
-// Bump when changing the extraction or tint formula.
-const TINT_VERSION = 2
+const TINT_CACHE_VERSION = 2
+
+const LEVELS_PER_CHANNEL = 16
+const BUCKET_COUNT = LEVELS_PER_CHANNEL ** 3
+const MIN_COLORFUL_SHARE = 0.05
+
+const toLevel = (channel: number) =>
+  Math.floor((channel * LEVELS_PER_CHANNEL) / 256)
+
+const toBucket = (r: number, g: number, b: number) =>
+  (toLevel(r) * LEVELS_PER_CHANNEL + toLevel(g)) * LEVELS_PER_CHANNEL +
+  toLevel(b)
+
+const MIN_TINT_CHANNEL = 170
+const TINT_IMAGE_SHARE = 0.32
+const lighten = (channel: number) =>
+  Math.round(MIN_TINT_CHANNEL + channel * TINT_IMAGE_SHARE)
 
 function getChromaticColor(pixels: Buffer): number[] | undefined {
-  // Group similar RGB colors into 16 levels per channel.
-  const weights = new Float64Array(4096)
-  const reds = new Float64Array(4096)
-  const greens = new Float64Array(4096)
-  const blues = new Float64Array(4096)
+  const weights = new Float64Array(BUCKET_COUNT)
+  const reds = new Float64Array(BUCKET_COUNT)
+  const greens = new Float64Array(BUCKET_COUNT)
+  const blues = new Float64Array(BUCKET_COUNT)
   let visibleWeight = 0
   let colorfulWeight = 0
   let largestBucket = 0
@@ -38,17 +52,21 @@ function getChromaticColor(pixels: Buffer): number[] | undefined {
       continue
     }
 
-    const bucket = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4)
+    const bucket = toBucket(r, g, b)
     weights[bucket] += weight
     reds[bucket] += r * weight
     greens[bucket] += g * weight
     blues[bucket] += b * weight
     colorfulWeight += weight
-    if (weights[bucket] > weights[largestBucket]) largestBucket = bucket
+    if (weights[bucket] > weights[largestBucket]) {
+      largestBucket = bucket
+    }
   }
 
-  // Tiny colorful accents should not determine an otherwise neutral image.
-  if (colorfulWeight === 0 || colorfulWeight < visibleWeight * 0.05) {
+  if (
+    colorfulWeight === 0 ||
+    colorfulWeight < visibleWeight * MIN_COLORFUL_SHARE
+  ) {
     return undefined
   }
   return [reds[largestBucket], greens[largestBucket], blues[largestBucket]].map(
@@ -71,7 +89,10 @@ export async function getImageTint(
 
   const key = createHash("sha256")
     .update(
-      JSON.stringify({ version: TINT_VERSION, dependencies: sharp.versions }),
+      JSON.stringify({
+        version: TINT_CACHE_VERSION,
+        dependencies: sharp.versions,
+      }),
     )
     .update(image)
     .digest("hex")
@@ -79,7 +100,9 @@ export async function getImageTint(
   const tintPath = directory && new URL(`${key}.txt`, directory)
   const memoryKey = `${cacheDir?.href ?? ""}:${key}`
   const cached = tints.get(memoryKey)
-  if (cached) return cached
+  if (cached) {
+    return cached
+  }
 
   const tint = (async () => {
     if (tintPath) {
@@ -117,10 +140,7 @@ export async function getImageTint(
       }).stats()
       color = [dominant.r, dominant.g, dominant.b]
     }
-    // Keep every channel at least 170 for readable dark text on any image tint.
-    const value = `rgb(${color
-      .map((channel) => Math.round(250 * 0.68 + channel * 0.32))
-      .join(",")})`
+    const value = `rgb(${color.map(lighten).join(",")})`
     if (directory && tintPath) {
       const temporaryPath = new URL(`${key}.${randomUUID()}.tmp`, directory)
       try {
@@ -135,10 +155,14 @@ export async function getImageTint(
     }
     return value
   })()
-  if (tints.size >= 128) tints.delete(tints.keys().next().value!)
+  if (tints.size >= MAX_CACHED_TINTS) {
+    tints.delete(tints.keys().next().value!)
+  }
   tints.set(memoryKey, tint)
   void tint.catch(() => {
-    if (tints.get(memoryKey) === tint) tints.delete(memoryKey)
+    if (tints.get(memoryKey) === tint) {
+      tints.delete(memoryKey)
+    }
   })
   return tint
 }

@@ -1,5 +1,17 @@
 # @lightnet/sveltia-github-auth
 
+## 1.5.2
+
+### Patch Changes
+
+- [#527](https://github.com/LightNetDev/LightNet/pull/527) [`bfc7de7`](https://github.com/LightNetDev/LightNet/commit/bfc7de7d549348529488183783d28379afe37289) - Export the `/_auth` authentication base path of the site worker from `@lightnet/sveltia-github-auth/base-path.ts`.
+
+## 1.5.1
+
+### Patch Changes
+
+- [#514](https://github.com/LightNetDev/LightNet/pull/514) [`99960f2`](https://github.com/LightNetDev/LightNet/commit/99960f27a87b5317e097ffa6dced004666719f36) - Update dependencies.
+
 ## 1.5.0
 
 ### Minor Changes

@@ -2,10 +2,12 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
+import { authBasePath as siteWorkerAuthBasePath } from "@lightnet/sveltia-github-auth/base-path.ts"
 import { parse } from "jsonc-parser"
 import { describe, expect, test, vi } from "vitest"
 
 import {
+  authBasePath,
   createManifest,
   exchangeManifestCode,
   findRepo,
@@ -50,6 +52,10 @@ const astroConfig = `export default defineConfig({
   ],
 })
 `
+
+test("authBasePath matches the base path of the site worker", () => {
+  expect(authBasePath).toBe(siteWorkerAuthBasePath)
+})
 
 describe("updateWranglerConfig", () => {
   test("adds the site worker, auth routes, and client ID and keeps comments", () => {
@@ -299,10 +305,6 @@ describe("exchangeManifestCode", () => {
 })
 
 describe("setupGithubAuth", () => {
-  /**
-   * Plays GitHub: answers API requests and, when the local registration page
-   * is opened, reads the form and redirects back with a code.
-   */
   function createGithubMock() {
     const fetchMock = vi.fn(async (url) => {
       if (url.endsWith("/users/my-org")) {
@@ -325,7 +327,9 @@ describe("setupGithubAuth", () => {
     const openedUrls = []
     const openUrl = async (url) => {
       openedUrls.push(url)
-      if (!url.startsWith("http://127.0.0.1")) return
+      if (!url.startsWith("http://127.0.0.1")) {
+        return
+      }
       const page = await (await fetch(url)).text()
       const action = page.match(/action="([^"]+)"/)[1]
       const state = new URL(action.replaceAll("&amp;", "&")).searchParams.get(
@@ -371,11 +375,9 @@ describe("setupGithubAuth", () => {
         expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/$/),
         "https://github.com/apps/my-app/installations/new/permissions?target_id=7&repository_ids%5B%5D=42",
       ])
-      // Every browser opening is confirmed by the user first.
       expect(
         prompts.filter((message) => message.includes("Open GitHub")),
       ).toHaveLength(2)
-      // The secret can only be added after the Worker is deployed with a script.
       expect(prompts).toEqual([
         "What should the GitHub App be called?",
         "Open GitHub in your browser now?",
@@ -397,12 +399,18 @@ describe("setupGithubAuth", () => {
     }
   })
 
+  function declineBrowserPromptsAfterFirst() {
+    let browserPrompts = 0
+    /** @param {string} message */
+    return async (message) =>
+      !message.includes("Open GitHub") || browserPrompts++ === 0
+  }
+
   test("opens only the pages the user agrees to", async () => {
     const cwd = await createSite({ "@lightnet/sveltia-github-auth": "^1.4.0" })
     try {
       const { fetchMock, openUrl, openedUrls } = createGithubMock()
       const addPackage = vi.fn(async () => true)
-      let browserPrompts = 0
       await setupGithubAuth({
         cwd,
         isInteractive: true,
@@ -410,9 +418,7 @@ describe("setupGithubAuth", () => {
         openUrl,
         addPackage,
         promptText: async ({ initialValue }) => initialValue ?? "",
-        // Agrees to create the app, but declines the later pages.
-        promptConfirm: async (message) =>
-          !message.includes("Open GitHub") || browserPrompts++ === 0,
+        promptConfirm: declineBrowserPromptsAfterFirst(),
       })
       expect(openedUrls).toEqual([
         expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/$/),

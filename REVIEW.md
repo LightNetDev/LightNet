@@ -1,0 +1,1 @@
+- Check added comments against the Comments section of `AGENTS.md`. When a comment explains unclear or fragile code, report the refactor that makes it unnecessary instead of accepting the comment.

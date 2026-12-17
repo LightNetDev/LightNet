@@ -5,9 +5,12 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 
 import type { ImageMetadata } from "astro"
 import sharp from "sharp"
+import colors from "tailwindcss/colors"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { getImageTint } from "../../src/utils/get-image-tint"
+
+const highlightSectionTextColor = colors.gray[900]
 
 let cacheDir: URL
 const cover = Buffer.from(
@@ -87,9 +90,10 @@ test.each([
       return sum + linear * [0.2126, 0.7152, 0.0722][index]
     }, 0)
 
-  // HighlightSection uses Tailwind gray-900 (#111827).
-  const contrast =
-    (luminance(background) + 0.05) / (luminance([17, 24, 39]) + 0.05)
+  const text = highlightSectionTextColor
+    .match(/[0-9a-f]{2}/g)!
+    .map((hex) => parseInt(hex, 16))
+  const contrast = (luminance(background) + 0.05) / (luminance(text) + 0.05)
   expect(contrast).toBeGreaterThanOrEqual(7)
 })
 
@@ -128,16 +132,22 @@ test("Does not let a tiny colorful accent dominate a neutral image", async () =>
 })
 
 test("Weights colors by opacity and ignores hidden RGB values", async () => {
-  const pixels = Buffer.alloc(100 * 100 * 4)
-  for (let offset = 0; offset < pixels.length; offset += 4) {
-    // Mostly invisible red pixels must not outweigh the opaque blue artwork.
-    const blue = offset < 10 * 100 * 4
+  const size = 100
+  const channels = 4
+  const rowBytes = size * channels
+  const opaqueBlueRows = 10
+  const nearlyTransparentRedRows = 40
+  const pixels = Buffer.alloc(size * rowBytes)
+  for (let offset = 0; offset < pixels.length; offset += channels) {
+    const row = Math.floor(offset / rowBytes)
+    const blue = row < opaqueBlueRows
+    const nearlyTransparent = row < opaqueBlueRows + nearlyTransparentRedRows
     pixels[offset] = blue ? 0 : 255
     pixels[offset + 2] = blue ? 255 : 0
-    pixels[offset + 3] = blue ? 255 : offset < 50 * 100 * 4 ? 1 : 0
+    pixels[offset + 3] = blue ? 255 : nearlyTransparent ? 1 : 0
   }
   const image = await sharp(pixels, {
-    raw: { width: 100, height: 100, channels: 4 },
+    raw: { width: size, height: size, channels },
   })
     .png()
     .toBuffer()

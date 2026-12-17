@@ -19,8 +19,7 @@ test("Should remove triple white space", () => {
 })
 
 test("Should remove escape character '\\'", () => {
-  // eslint-disable-next-line no-useless-escape
-  expect(markdownToText("a \\\* \\\# b")).toBe("a * # b")
+  expect(markdownToText("a \\* \\# b")).toBe("a * # b")
 })
 
 test("Should remove headers", () => {

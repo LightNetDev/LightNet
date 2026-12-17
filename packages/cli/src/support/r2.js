@@ -21,6 +21,8 @@ const execFileAsync = promisify(execFile)
 const sessionSecretEnvName = "LIGHTNET_R2_SECRET_ACCESS_KEY"
 const r2DeleteBatchSize = 1000
 
+/** @typedef {import("./filesystem.js").DeleteResult} DeleteResult */
+
 /**
  * @typedef {{
  *   transfers?: number
@@ -355,10 +357,11 @@ function decodeR2ObjectPath(path) {
  *   paths: string[]
  *   secretAccessKey: string
  * }} args
+ * @returns {Promise<DeleteResult>}
  */
 async function deleteR2Objects({ config, cwd, paths, secretAccessKey }) {
-  /** @type {string[]} */
-  const removed = []
+  /** @type {Set<string>} */
+  const failed = new Set()
   const batchablePaths = paths.filter((path) => !path.includes("\n"))
   const singleDeletePaths = paths.filter((path) => path.includes("\n"))
 
@@ -370,29 +373,29 @@ async function deleteR2Objects({ config, cwd, paths, secretAccessKey }) {
     const batch = batchablePaths.slice(index, index + r2DeleteBatchSize)
     try {
       await deleteR2ObjectBatch({ config, cwd, paths: batch, secretAccessKey })
-      removed.push(...batch)
     } catch {
-      removed.push(
-        ...(await deleteR2ObjectsIndividually({
-          config,
-          cwd,
-          paths: batch,
-          secretAccessKey,
-        })),
-      )
+      const result = await deleteR2ObjectsIndividually({
+        config,
+        cwd,
+        paths: batch,
+        secretAccessKey,
+      })
+      result.failed.forEach((path) => failed.add(path))
     }
   }
 
-  removed.push(
-    ...(await deleteR2ObjectsIndividually({
-      config,
-      cwd,
-      paths: singleDeletePaths,
-      secretAccessKey,
-    })),
-  )
+  const result = await deleteR2ObjectsIndividually({
+    config,
+    cwd,
+    paths: singleDeletePaths,
+    secretAccessKey,
+  })
+  result.failed.forEach((path) => failed.add(path))
 
-  return removed
+  return {
+    removed: paths.filter((path) => !failed.has(path)),
+    failed: paths.filter((path) => failed.has(path)),
+  }
 }
 
 /**
@@ -443,8 +446,8 @@ async function deleteR2ObjectsIndividually({
   paths,
   secretAccessKey,
 }) {
-  /** @type {string[]} */
-  const removed = []
+  /** @type {DeleteResult} */
+  const result = { removed: [], failed: [] }
   for (const path of paths) {
     try {
       await runConfiguredRclone({
@@ -453,12 +456,12 @@ async function deleteR2ObjectsIndividually({
         config,
         secretAccessKey,
       })
-      removed.push(path)
+      result.removed.push(path)
     } catch {
-      // The caller prints per-file failures based on the returned paths.
+      result.failed.push(path)
     }
   }
-  return removed
+  return result
 }
 
 /**

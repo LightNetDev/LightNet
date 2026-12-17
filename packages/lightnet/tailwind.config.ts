@@ -1,4 +1,5 @@
 import { addIconSelectors } from "@iconify/tailwind"
+import containerQueries from "@tailwindcss/container-queries"
 import typography from "@tailwindcss/typography"
 import type { Config } from "tailwindcss"
 
@@ -21,12 +22,22 @@ export function lightnetStyles({
         colors: {
           primary,
         },
+        spacing: {
+          header: "var(--ln-header-height)",
+        },
+        scrollMargin: {
+          header: "calc(var(--ln-header-height) + 1rem)",
+        },
         backgroundImage: {
           "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         },
       },
     },
-    plugins: [typography, addIconSelectors(["mdi", "lucide"])],
+    plugins: [
+      typography,
+      containerQueries,
+      addIconSelectors(["mdi", "lucide"]),
+    ],
   }
 }
 

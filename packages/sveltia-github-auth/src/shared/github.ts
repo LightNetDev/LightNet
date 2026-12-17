@@ -2,16 +2,13 @@ import { z } from "zod"
 
 import type { Env } from "./env"
 
-/** Printable ASCII token as issued by GitHub (access and refresh tokens). */
-export const tokenSchema = z
-  .string()
-  .min(1)
-  .max(4096)
-  .regex(/^[\x21-\x7E]+$/)
+const PRINTABLE_ASCII = /^[\x21-\x7E]+$/
+
+export const tokenSchema = z.string().min(1).max(4096).regex(PRINTABLE_ASCII)
 
 /**
- * Token endpoint response. GitHub Apps with expiring user tokens also return a
- * refresh token; OAuth apps only return an access token.
+ * GitHub Apps with expiring user tokens also return a refresh token; OAuth
+ * apps only return an access token.
  */
 export const tokenResponseSchema = z
   .looseObject({
@@ -36,11 +33,6 @@ export const getClientCredentials = ({
     ? { client_id: GITHUB_CLIENT_ID, client_secret: GITHUB_CLIENT_SECRET }
     : undefined
 
-/**
- * Requests a token from GitHub, adding the client credentials to the grant
- * parameters. Reports whether GitHub was unreachable or replied with
- * malformed data instead of throwing.
- */
 export const requestToken = async (
   params: Record<string, string>,
   credentials: { client_id: string; client_secret: string },

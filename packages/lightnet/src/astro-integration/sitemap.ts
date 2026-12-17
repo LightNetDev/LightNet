@@ -1,7 +1,20 @@
+/// <reference path="./sitemap-hooks.d.ts" />
 import astroSitemap from "@astrojs/sitemap"
 import type { AstroConfig, AstroIntegration } from "astro"
 
 import type { ExtendedLightnetConfig } from "./config"
+
+const collectExcludedRoutes = ({ integrations }: AstroConfig) => {
+  const excludedRoutes = new Set<string>()
+  for (const { hooks } of integrations) {
+    hooks["lightnet:sitemap:setup"]?.({
+      excludeRoute: (pattern) => excludedRoutes.add(trimSlashes(pattern)),
+    })
+  }
+  return excludedRoutes
+}
+
+const trimSlashes = (pattern: string) => pattern.replace(/^\/+|\/+$/g, "")
 
 export const sitemap = (
   lightnetConfig: ExtendedLightnetConfig,
@@ -17,28 +30,30 @@ export const sitemap = (
     return []
   }
 
-  let adminRoutePatterns: RegExp[] = []
+  const isTranslatedDetailsPage =
+    createTranslatedDetailsPageMatcher(lightnetConfig)
+  let excludedRoutePatterns: RegExp[] = []
 
   return [
     {
       name: "lightnet/sitemap-exclusions",
       hooks: {
         "astro:routes:resolved": ({ routes }) => {
-          // Astro resolves the package entrypoint to its source file, including
-          // workspace paths when the admin package is linked locally.
-          adminRoutePatterns = routes
-            .filter(({ entrypoint }) =>
-              /(?:^|\/)sveltia-admin\/src\/Admin\.astro$/.test(entrypoint),
-            )
+          const excludedRoutes = collectExcludedRoutes(astroConfig)
+          excludedRoutePatterns = routes
+            .filter(({ pattern }) => excludedRoutes.has(trimSlashes(pattern)))
             .map(({ patternRegex }) => patternRegex)
         },
       },
     },
     astroSitemap({
-      filter: (page) =>
-        !adminRoutePatterns.some((pattern) =>
-          pattern.test(new URL(page).pathname),
-        ),
+      filter: (page) => {
+        const { pathname } = new URL(page)
+        return (
+          !isTranslatedDetailsPage(pathname) &&
+          !excludedRoutePatterns.some((pattern) => pattern.test(pathname))
+        )
+      },
       i18n: {
         defaultLocale: lightnetConfig.defaultLocale,
         locales: Object.fromEntries(
@@ -47,4 +62,26 @@ export const sitemap = (
       },
     }),
   ]
+}
+
+/**
+ * Search engines expect sitemaps to list only canonical URLs, and translated
+ * details pages are not canonical.
+ */
+const createTranslatedDetailsPageMatcher = ({
+  defaultLocale,
+  locales,
+}: ExtendedLightnetConfig) => {
+  const translatedLocales = new Set(
+    locales.filter((locale) => locale !== defaultLocale),
+  )
+  return (pathname: string) => {
+    const [, locale, media, id, ...rest] = pathname.split("/")
+    return (
+      translatedLocales.has(locale) &&
+      media === "media" &&
+      !!id &&
+      rest.join("") === ""
+    )
+  }
 }

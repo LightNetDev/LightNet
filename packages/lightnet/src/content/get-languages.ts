@@ -3,9 +3,6 @@ import type { TranslateConfigFieldFn } from "../i18n/translate-map"
 import { lazy } from "../utils/lazy"
 import { getMediaItems } from "./get-media-items"
 
-/**
- * Distinct language codes referenced by media items.
- */
 const contentLanguagesLoader = lazy(
   async () =>
     new Set((await getMediaItems()).map(({ data: { language } }) => language)),

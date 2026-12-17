@@ -4,15 +4,18 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { type Env, handleAuth, handleCallback, handleRefresh } from "../src"
 
-// No ALLOWED_ORIGINS: the authenticator runs on the CMS site's own origin.
-const env: Env = {
+const envWithoutAllowedOrigins: Env = {
   GITHUB_CLIENT_ID: "client-id",
   GITHUB_CLIENT_SECRET: "client-secret",
 }
 
 const site = "https://cms.example.org"
 
-const authorize = (siteId = "cms.example.org", origin = site, config = env) =>
+const authorize = (
+  siteId = "cms.example.org",
+  origin = site,
+  config = envWithoutAllowedOrigins,
+) =>
   handleAuth(
     new Request(`${origin}/_auth/auth?provider=github&site_id=${siteId}`),
     config,
@@ -31,7 +34,7 @@ const refresh = (origin: string, method = "POST") =>
             })
           : undefined,
     }),
-    env,
+    envWithoutAllowedOrigins,
   )
 
 afterEach(() => vi.unstubAllGlobals())
@@ -41,7 +44,7 @@ describe("without ALLOWED_ORIGINS", () => {
     "allows the request's own origin when ALLOWED_ORIGINS is %j",
     async (allowedOrigins) => {
       const response = await authorize(undefined, undefined, {
-        ...env,
+        ...envWithoutAllowedOrigins,
         ALLOWED_ORIGINS: allowedOrigins,
       })
       expect(response.status).toBe(302)
@@ -72,7 +75,7 @@ describe("without ALLOWED_ORIGINS", () => {
       new Request(`${site}/_auth/callback?code=code&state=${state}`, {
         headers: { Cookie: cookie },
       }),
-      env,
+      envWithoutAllowedOrigins,
     )
     const postMessage = vi.fn()
     let listener: (event: { data: string; origin: string }) => void = () => {}
@@ -124,7 +127,7 @@ describe("with ALLOWED_ORIGINS", () => {
       "auth.example.org",
       "https://auth.example.org",
       {
-        ...env,
+        ...envWithoutAllowedOrigins,
         ALLOWED_ORIGINS: "cms.example.org",
       },
     )

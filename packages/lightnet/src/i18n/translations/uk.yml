@@ -9,8 +9,13 @@ ln.type: Тип
 ln.previous: Попередній
 ln.next: Наступний
 ln.external-link: Зовнішнє посилання
+ln.show-all: Показати всі
+ln.show-less: Показати менше
 ln.search.title: Пошук
 ln.search.placeholder: Пошук медіа
+ln.search.results: Результати
+ln.search.filters: Фільтри
+ln.search.clear-filters: Скинути всі
 ln.search.all-languages: Усі мови
 ln.search.all-types: Усі типи
 ln.search.all-categories: Усі категорії

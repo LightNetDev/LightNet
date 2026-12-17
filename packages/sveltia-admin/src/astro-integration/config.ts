@@ -29,7 +29,15 @@ const githubSchema = z.object({
   branch: z.string().default("main"),
 })
 
-// Internal testing backend used by the Playwright harness.
+/**
+ * Sveltia CMS's test backend. It keeps entries and assets in the browser
+ * and never writes to a repository, so changes stay in that browser only.
+ *
+ * Use it to try the admin UI or to run demos without a Git host.
+ * Do not use it in production: content edited here never reaches the site.
+ *
+ * @see https://sveltiacms.app/en/docs/backends/test
+ */
 const testRepoSchema = z.object({
   name: z.literal("test-repo"),
 })
@@ -37,7 +45,7 @@ const testRepoSchema = z.object({
 const r2Storage = z.object({
   name: z.literal("cloudflare-r2"),
   /**
-   * R2 Access Key ID (64 hex characters). Safe to store in config.
+   * R2 Access Key ID (32 characters). Safe to store in config.
    */
   accessKeyId: z.string(),
   /**
@@ -45,7 +53,7 @@ const r2Storage = z.object({
    */
   bucket: z.string(),
   /**
-   * Your Cloudflare account ID. Used to construct the S3 API endpoint.
+   * Your Cloudflare account ID.
    */
   accountId: z.string(),
   /**
@@ -97,15 +105,9 @@ export const adminConfigSchema = z.object({
       /**
        * Enable editing LightNet languages through the admin UI.
        *
-       * This expects a `languages.json` file at the LightNet site root
-       * (for example `/languages.json` inside your Astro site directory,
-       * not inside this package). That file should contain the full
-       * LightNet `languages` array, including each language's `code`,
-       * translated `label`, and any site-language flags like
-       * `isDefaultSiteLanguage` or `isSiteLanguage`.
-       *
-       * Your site's `astro.config.*` should import that file and pass it to
-       * `lightnet({ languages })`.
+       * Expects a `languages.json` file at the LightNet site root that holds
+       * the full LightNet `languages` array. Import it in `astro.config.*`
+       * and pass it to `lightnet({ languages })`.
        *
        * @example
        * import languages from "./languages.json"
@@ -120,9 +122,6 @@ export const adminConfigSchema = z.object({
        *     }),
        *   ],
        * })
-       *
-       * This option is experimental and may change without a stable
-       * migration path.
        */
       useLanguagesCollection: z.boolean().default(false),
       /**
@@ -194,20 +193,7 @@ export const adminConfigSchema = z.object({
        */
       fileStorage: r2Storage.optional(),
     })
-    // we need to provide defaults because we cannot short circuit flags that default to `true`.
-    // experimental object can be made optional when we move flags out or change all defaults to `false`.
-    .default({
-      useLanguagesCollection: false,
-      hideCategoriesCollection: false,
-      hideMediaCollectionsCollection: false,
-      hideMediaTypesCollection: false,
-      hideAuthorsField: false,
-      hideCategoriesField: false,
-      showCommonIdField: true,
-      showContentLabelField: true,
-      showDateCreatedField: true,
-      showSlugField: true,
-    }),
+    .prefault({}),
 })
 
 export type SveltiaAdminConfig = z.input<typeof adminConfigSchema>

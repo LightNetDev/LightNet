@@ -1,9 +1,11 @@
+const looksLikeHost = (value: string) =>
+  /^(localhost(?::\d+)?|[^/\s]+\.[^/\s]+)(?:[/?#]|$)/.test(value)
+
 export function parseUrl(url: string) {
   try {
     return new URL(url)
   } catch {
-    // Support host-like values such as `example.com` without treating plain paths as external.
-    if (/^(localhost(?::\d+)?|[^/\s]+\.[^/\s]+)(?:[/?#]|$)/.test(url)) {
+    if (looksLikeHost(url)) {
       return new URL(`https://${url}`)
     }
 

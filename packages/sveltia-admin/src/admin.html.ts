@@ -5,11 +5,10 @@ import config from "virtual:lightnet/sveltiaAdminConfig"
 
 let sveltiaScriptUrl = ""
 const getSveltiaScriptUrl = async () => {
-  // The package does not export package.json. Resolve its entry first so this
-  // follows the installed version, including pnpm overrides and workspace links.
   if (sveltiaScriptUrl) {
     return sveltiaScriptUrl
   }
+  // `@sveltia/cms` does not export its package.json.
   const cmsEntry = import.meta.resolve("@sveltia/cms")
   const { version } = JSON.parse(
     await readFile(new URL("../package.json", cmsEntry), "utf8"),

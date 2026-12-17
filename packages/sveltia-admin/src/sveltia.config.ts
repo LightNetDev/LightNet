@@ -30,6 +30,8 @@ export function createConfig(
       },
       default: {
         config: {
+          // Lists only each field's own `media_folder`, not other asset folders.
+          folders: ["field"],
           max_file_size: adminConfig.maxFileSize * 1_000_000,
           transformations: {
             jpeg: optimizedImage,
@@ -103,19 +105,14 @@ function getBackend(): Backend {
   return { ...commonConfig, ...backend }
 }
 
-/**
- * Sites that run `@lightnet/sveltia-github-auth` in their own Worker serve the
- * authentication routes under `/_auth` at the root of the site's origin.
- */
+const authBasePath = "/_auth"
+
 function getDefaultAuthBaseUrl() {
-  return site ? `${new URL(site).origin}/_auth` : undefined
+  return site ? `${new URL(site).origin}${authBasePath}` : undefined
 }
 
-// Sveltia CMS uses repo as unique site identifier for IndexedDB
+// Sveltia CMS keys IndexedDB by `repo` and expects the `<org>/<repo>` format.
 // https://github.com/sveltia/sveltia-cms/issues/630
-// Also it expects repo in format <org>/<repo>
-// We do not want to require setting a path for local only settings so we generate
-// our path from site url.
 function createLocalRepoPath() {
   return (
     (site ?? "")

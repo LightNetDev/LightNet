@@ -4,7 +4,7 @@ import { getEntry } from "astro:content"
 
 export async function getMediaCover(mediaId: string) {
   // Schema validation strips fsPath; optimized assets are not available yet
-  // during prerendering. Read the original Astro image metadata instead.
+  // during prerendering.
   const entry = await getEntry("media", mediaId)
   const imagePath: unknown = entry && Reflect.get(entry.data.image, "fsPath")
   if (typeof imagePath !== "string") {

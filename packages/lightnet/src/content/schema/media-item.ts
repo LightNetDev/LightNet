@@ -5,9 +5,6 @@ import { reference } from "astro:content"
 import { translationMapSchema } from "../../i18n/translation-map-schema"
 import { imageSchema } from "../astro-image"
 
-/**
- * Media Item Schema
- */
 export const mediaItemSchema = z.object({
   /**
    * Optional identifier used to link translated variants of a media item.
@@ -41,8 +38,6 @@ export const mediaItemSchema = z.object({
    */
   description: z.string().optional(),
   /**
-   * List of authors of this media item.
-   *
    * @example ["George Miller", "Timothy Meier"]
    */
   authors: z.array(z.string()).nullish(),
@@ -54,8 +49,6 @@ export const mediaItemSchema = z.object({
    */
   dateCreated: z.iso.date(),
   /**
-   * List of categories of this media item.
-   *
    * @example ["family"]
    */
   categories: z.array(reference("categories")).nullish(),
@@ -76,9 +69,6 @@ export const mediaItemSchema = z.object({
    * @example "./images/a-book-about-love--en.jpg"
    */
   image: imageSchema,
-  /**
-   * List of objects defining the content of this media item.
-   */
   content: z
     .array(
       z.object({
@@ -116,12 +106,8 @@ export const mediaItemSchema = z.object({
 })
 
 /**
- * MediaItemSchema above defines the shape of a media item.
- * We need this function to accept the astro content's image function that
- * is available inside defineCollection.
- *
- * @param schemaContext that is passed by astro's defineCollection schema.
- * @returns schema with image mixed in.
+ * Media item schema with Astro's `image()` helper from the `defineCollection`
+ * schema context.
  */
 export const createMediaItemSchema = ({ image }: SchemaContext) =>
   mediaItemSchema.extend({

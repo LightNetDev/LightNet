@@ -3,10 +3,14 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 
 import sharp from "sharp"
 
+import imageTintSource from "../../../utils/get-image-tint.ts?raw"
 import { createOpenGraphImage } from "./create-open-graph-image"
+import rendererSource from "./create-open-graph-image.ts?raw"
 
-// Bump when changing the renderer, layout, or fonts to invalidate old images.
-const RENDERER_VERSION = 345
+const rendererHash = createHash("sha256")
+  .update(rendererSource)
+  .update(imageTintSource)
+  .digest("hex")
 
 export async function getCachedOpenGraphImage(
   input: Parameters<typeof createOpenGraphImage>[0],
@@ -15,7 +19,7 @@ export async function getCachedOpenGraphImage(
   const key = createHash("sha256")
     .update(
       JSON.stringify({
-        version: RENDERER_VERSION,
+        renderer: rendererHash,
         dependencies: sharp.versions,
         title: input.title,
         authors: input.authors ?? [],

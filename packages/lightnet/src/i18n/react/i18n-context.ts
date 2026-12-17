@@ -23,10 +23,6 @@ const interpolate = (value: string, params?: Record<string, unknown>) => {
   )
 }
 
-/**
- * Creates the runtime i18n helpers given a prepared configuration.
- * Wraps the raw translation dictionary with a lookup that throws on missing keys.
- */
 export const createI18n = ({
   translations,
   currentLocale,

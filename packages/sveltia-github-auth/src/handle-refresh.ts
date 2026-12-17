@@ -21,11 +21,8 @@ const refreshRequestSchema = z.looseObject({
 
 const maxBodyLength = 8192
 
-/**
- * CORS headers for allowed origins. The `Origin` header can be forged outside
- * a browser, so this only stops other sites from using the worker; the refresh
- * token itself authorizes the refresh.
- */
+// `Origin` can be forged outside a browser, so CORS only stops other sites;
+// the refresh token itself authorizes the refresh.
 const getCorsHeaders = (request: Request, env: Env) => {
   const origin = request.headers.get("Origin")
   if (
