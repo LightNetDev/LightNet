@@ -25,14 +25,14 @@ jobs:
           fetch-depth: 0
 
       - name: Setup pnpm and Node
-        uses: pnpm/setup@v3.0.0
+        uses: pnpm/setup@v3.2.0
         with:
           cache: true
           require-lockfile: true
 
       - name: Create release PR
         id: changesets
-        uses: changesets/action@v2.1.2
+        uses: changesets/action@v2.2.0
         with:
           version-script: pnpm run version
           publish-script: pnpm changeset publish

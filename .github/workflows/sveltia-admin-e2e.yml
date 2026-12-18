@@ -22,19 +22,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: pnpm/setup@v3.0.0
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           require-lockfile: true
+      - name: Read Playwright version
+        id: playwright
+        working-directory: packages/sveltia-admin
+        run: node -p "'version=' + require('@playwright/test/package.json').version" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6.1.0
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-shell-${{ steps.playwright.outputs.version }}
       - if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm --filter @lightnet/sveltia-admin exec playwright install --with-deps chromium
+        run: pnpm --filter @lightnet/sveltia-admin exec playwright install --with-deps --only-shell chromium
       - run: pnpm --filter @lightnet/sveltia-admin e2e
-      - uses: actions/upload-artifact@v7.0.1
+      - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: sveltia-admin-playwright-report
